@@ -15,81 +15,52 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #fffbea; color: #3a2f00; }
-  #menu { min-height: 100%; padding: calc(env(safe-area-inset-top) + 18px) 16px 24px; max-width: 560px; margin: 0 auto; }
-  h1 { margin: 0 0 2px; font-size: 22px; }
-  .sub { color: #8a7a3a; font-size: 13px; margin-bottom: 16px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .tile { border: 0; border-radius: 16px; padding: 16px 12px; text-align: left; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.08); font: inherit; color: inherit; }
-  .tile b { display: block; font-size: 16px; margin: 6px 0 2px; }
-  .tile span { font-size: 12px; opacity: .8; }
-  .tile i { font-style: normal; font-size: 26px; }
-  .y { background: #ffe680; } .y2 { background: #fff1b3; } .p { background: #fbd3e6; } .b { background: #d6e6fb; }
-  .w { background: #e0f2f1; } .s { background: #e7f6ec; } .d { background: #ece6fb; }
-  .sec { font-size: 12px; font-weight: bold; color: #8a7a3a; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
-  #view { position: fixed; inset: 0; display: none; flex-direction: column; background: #fff; }
-  #bar { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 6px) 10px 6px; background: #f5c518; }
-  #bar button { border: 0; background: rgba(255,255,255,.7); border-radius: 18px; padding: 7px 12px; font-weight: bold; font-size: 14px; cursor: pointer; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #bar { display: none; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 6px) 10px 6px; background: #f5c518; }
+  #bar.on { display: flex; }
+  #top { height: env(safe-area-inset-top); background: #fffbea; }
+  #bar.on + #top { display: none; }
+  #bar button { border: 0; background: rgba(255,255,255,.75); border-radius: 18px; padding: 7px 12px; font-weight: bold; font-size: 14px; cursor: pointer; color: #3a2f00; }
   #title { font-weight: bold; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #frameWrap { flex: 1; position: relative; }
-  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #wrap { flex: 1; position: relative; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fffbea; }
   #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a7a3a; font-size: 14px; }
-  .foot { margin-top: 22px; font-size: 11px; color: #a99a5a; text-align: center; }
 </style>
 </head>
 <body>
-<div id="menu">
-  <h1>MKA Store</h1>
-  <div class="sub">MKA Cabinet Design · Material Requisition</div>
-
-  <div class="sec">Request / 申请</div>
-  <div class="grid">
-    <button class="tile y2" onclick="go('yellow2')"><i>🟡</i><b>YELLOW Form</b><span>Need superior approval</span></button>
-    <button class="tile y" onclick="go('yellow')"><i>📝</i><b>YELLOW Form</b><span>Direct to warehouse</span></button>
-    <button class="tile p" onclick="go('production')"><i>🩷</i><b>PINK Form</b><span>Production</span></button>
-    <button class="tile b" onclick="go('blue')"><i>🧰</i><b>BLUE Form</b><span>Accessories bag</span></button>
-  </div>
-
-  <div class="sec">Approve & Warehouse / 批准 & 仓库</div>
-  <div class="grid">
-    <button class="tile s" onclick="go('superior')"><i>🧑‍💼</i><b>Superior</b><span>Approve YELLOW</span></button>
-    <button class="tile w" onclick="go('warehouse')"><i>🏭</i><b>Warehouse</b><span>Prepare & handover</span></button>
-    <button class="tile d" onclick="go('dashboard')"><i>📊</i><b>Dashboard</b><span>Monitor</span></button>
-  </div>
-  <div class="foot">Tip: open <b>…/#yellow2</b> to go straight to one page.</div>
+<div id="app">
+  <div id="bar"><button type="button" onclick="home()">‹ Menu</button><div id="title"></div><button type="button" onclick="reload()">↻</button></div>
+  <div id="top"></div>
+  <div id="wrap"><div id="load">Loading MKA Store…</div><iframe id="fr" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe></div>
 </div>
-
-<div id="view">
-  <div id="bar"><button onclick="back()">‹ Menu</button><div id="title"></div><button onclick="reload()">↻</button></div>
-  <div id="frameWrap"><div id="load">Loading…</div><iframe id="fr" allow="camera; geolocation; clipboard-write" title="MKA"></iframe></div>
-</div>
-
 <script>
+  /* Menu, login & page semua datang dari Google Apps Script (?page=home).
+     Bila tambah / ubah page dalam Apps Script, fail ni TAK perlu diupload semula. */
   var BASE = 'https://script.google.com/macros/s/AKfycbxFhdOWmBzxufssJ9pHGkKkNP2pdJ_28yonY36xhjbzyCicwwwiE1t_D9kJ8UYPD6i_/exec';
-  var PAGES = {
-    yellow2:    { q: '?page=yellow2',    t: '🟡 YELLOW Form (Approval)' },
-    yellow:     { q: '',                 t: '📝 YELLOW Form' },
-    production: { q: '?page=production', t: '🩷 PINK Form' },
-    blue:       { q: '?page=blue',       t: '🧰 BLUE Form' },
-    superior:   { q: '?page=superior',   t: '🧑‍💼 Superior Approval' },
-    warehouse:  { q: '?page=warehouse',  t: '🏭 Warehouse' },
-    dashboard:  { q: '?page=dashboard',  t: '📊 Dashboard' }
-  };
-  var fr = document.getElementById('fr');
+  var PAGES = ['yellow2', 'yellow', 'production', 'blue', 'superior', 'warehouse', 'dashboard'];
+  var fr = document.getElementById('fr'), bar = document.getElementById('bar'), cur = 'home';
   fr.onload = function () { document.getElementById('load').style.display = 'none'; };
-  function open_(k) {
-    var p = PAGES[k];
-    if (!p) { document.getElementById('view').style.display = 'none'; document.getElementById('menu').style.display = 'block'; return; }
-    document.getElementById('title').textContent = p.t;
-    document.getElementById('load').style.display = 'flex';
-    fr.src = BASE + p.q;
-    document.getElementById('menu').style.display = 'none';
-    document.getElementById('view').style.display = 'flex';
+
+  function load(src) { document.getElementById('load').style.display = 'flex'; fr.src = src; }
+  function home() { cur = 'home'; bar.classList.remove('on'); load(BASE + '?page=home'); if (location.hash) history.replaceState(null, '', location.pathname); }
+  function openPage(k, title) {
+    if (PAGES.indexOf(k) < 0) return;
+    cur = k;
+    document.getElementById('title').textContent = title || k;
+    bar.classList.add('on');
+    load(BASE + (k === 'yellow' ? '' : '?page=' + k));
   }
-  function go(k) { location.hash = k; }
-  function back() { location.hash = ''; }
-  function reload() { var k = location.hash.slice(1); fr.src = 'about:blank'; setTimeout(function () { open_(k); }, 50); }
-  window.addEventListener('hashchange', function () { open_(location.hash.slice(1)); });
-  open_(location.hash.slice(1));
+  function reload() { if (cur === 'home') home(); else openPage(cur, document.getElementById('title').textContent); }
+
+  // Mesej dari page home (Apps Script): { mka:'open', page, title }
+  window.addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(String(e.origin).replace(/^https:\/\//, '').replace(/^/, '.'))) return;
+    var d = e.data || {};
+    if (d.mka === 'open') openPage(d.page, d.title);
+    if (d.mka === 'home') home();
+  });
+
+  home();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>
