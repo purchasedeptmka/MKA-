@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5c518">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MKA Store">
+<title>MKA Store</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #fffbea; color: #3a2f00; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #bar { display: none; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 6px) 10px 6px; background: #f5c518; }
+  #bar.on { display: flex; }
+  #top { height: env(safe-area-inset-top); background: #fffbea; }
+  #bar.on + #top { display: none; }
+  #bar button { border: 0; background: rgba(255,255,255,.75); border-radius: 18px; padding: 7px 12px; font-weight: bold; font-size: 14px; cursor: pointer; color: #3a2f00; }
+  #title { font-weight: bold; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #wrap { flex: 1; position: relative; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fffbea; }
+  #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a7a3a; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"><button type="button" onclick="home()">‹ Menu</button><div id="title"></div><button type="button" onclick="reload()">↻</button></div>
+  <div id="top"></div>
+  <div id="wrap"><div id="load">Loading MKA Store…</div><iframe id="fr" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe></div>
+</div>
+<script>
+  /* Menu, login & page semua datang dari Google Apps Script (?page=home).
+     Bila tambah / ubah page dalam Apps Script, fail ni TAK perlu diupload semula. */
+  var BASE = 'https://script.google.com/macros/s/AKfycbxFhdOWmBzxufssJ9pHGkKkNP2pdJ_28yonY36xhjbzyCicwwwiE1t_D9kJ8UYPD6i_/exec';
+  var OK_URL = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?page=\w+)?$/;   // hanya app Apps Script MKA
+  var fr = document.getElementById('fr'), bar = document.getElementById('bar'), cur = 'home';
+  fr.onload = function () { document.getElementById('load').style.display = 'none'; };
+
+  function load(src) { document.getElementById('load').style.display = 'flex'; fr.src = src; }
+  function home() { cur = 'home'; bar.classList.remove('on'); load(BASE + '?page=home'); if (location.hash) history.replaceState(null, '', location.pathname); }
+  function openPage(url, title) {
+    if (!OK_URL.test(String(url || ''))) return;
+    cur = url;
+    document.getElementById('title').textContent = title || 'MKA';
+    bar.classList.add('on');
+    load(url);
+  }
+  function reload() { if (cur === 'home') home(); else openPage(cur, document.getElementById('title').textContent); }
+
+  // Mesej dari page home (Apps Script): { mka:'open', page, title }
+  window.addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(String(e.origin).replace(/^https:\/\//, '').replace(/^/, '.'))) return;
+    var d = e.data || {};
+    if (d.mka === 'open') openPage(d.url || (BASE + (d.page === 'yellow' ? '' : '?page=' + d.page)), d.title);
+    if (d.mka === 'home') home();
+  });
+
+  home();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
