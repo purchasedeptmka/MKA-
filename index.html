@@ -30,6 +30,7 @@
   #backHint { position: fixed; left: 8px; top: 50%; z-index: 9; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: #e85c27; color: #fff;
     font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .15s, transform .15s; }
   iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff6f1; }
+  iframe.off { visibility: hidden; pointer-events: none; }
   #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #b0532c; font-size: 14px; }
   #bell { display: none; position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 9; background: #e85c27; color: #fff;
     border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.2); font-size: 14px; align-items: center; gap: 10px; }
@@ -65,7 +66,7 @@
   <div id="bar"><button type="button" onclick="goBack()">‹ Menu</button><div id="title"></div><button type="button" onclick="reload()">↻</button></div>
   <div id="top"></div>
   <div id="edge"></div><div id="backHint">‹</div>
-  <div id="wrap"><div id="load">Loading MKA Store…</div><iframe id="fr" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe></div>
+  <div id="wrap"><div id="load">Loading MKA Store…</div><iframe id="frH" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe><iframe id="fr" class="off" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe></div>
 </div>
 <div id="bell"><b id="bellTxt">🔔 Turn on notifications?</b><button type="button" id="bellNo" onclick="bellLater()">Later</button><button type="button" id="bellYes" onclick="bellYes()">Turn on</button></div>
 <div id="lock">
@@ -90,19 +91,30 @@
      Bila tambah / ubah page dalam Apps Script, fail ni TAK perlu diupload semula. */
   var BASE = 'https://script.google.com/macros/s/AKfycbxFhdOWmBzxufssJ9pHGkKkNP2pdJ_28yonY36xhjbzyCicwwwiE1t_D9kJ8UYPD6i_/exec';
   var OK_URL = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?page=\w+)?$/;   // hanya app Apps Script MKA
-  var fr = document.getElementById('fr'), bar = document.getElementById('bar'), cur = 'home';
-  fr.onload = function () { document.getElementById('load').style.display = 'none'; };
+  var fr = document.getElementById('fr'), frH = document.getElementById('frH'), bar = document.getElementById('bar'), cur = 'home', HOME_OK = false;
 
   // Token login disimpan dalam app (GitHub) -> dihantar ke setiap page supaya staff tak perlu login semula
   function withTok(src) { var t = ls('mkaTok'); return t && !/[?&]relogin=1/.test(src) ? src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(t) : src; }
   // iframe baru setiap kali: tak tambah sejarah "back" dalam iframe
-  function load(src) {
-    document.getElementById('load').style.display = 'flex';
-    var nf = fr.cloneNode(false); nf.removeAttribute('src');
-    nf.onload = function () { document.getElementById('load').style.display = 'none'; };
-    nf.src = withTok(src); fr.parentNode.replaceChild(nf, fr); fr = nf;
+  function fresh(el, src) {
+    var nf = el.cloneNode(false); nf.removeAttribute('src');
+    if (src) {
+      document.getElementById('load').style.display = 'flex';
+      nf.onload = function () { document.getElementById('load').style.display = 'none'; };
+      nf.src = withTok(src);
+    }
+    el.parentNode.replaceChild(nf, el); return nf;
   }
-  function home() { cur = 'home'; bar.classList.remove('on'); load(BASE + '?page=home'); if (location.hash) history.replaceState(null, '', location.pathname); }
+  function load(src) { frH.classList.add('off'); fr = fresh(fr, src); fr.classList.remove('off'); }
+  // Menu (home) disimpan hidup di belakang -> balik ke menu terus keluar, tak perlu loading semula
+  function home(force) {
+    cur = 'home'; bar.classList.remove('on');
+    if (!fr.classList.contains('off') || fr.getAttribute('src')) { fr = fresh(fr, ''); fr.classList.add('off'); }
+    if (force || !HOME_OK) { frH = fresh(frH, BASE + '?page=home'); HOME_OK = true; }
+    else document.getElementById('load').style.display = 'none';
+    frH.classList.remove('off');
+    if (location.hash) history.replaceState(null, '', location.pathname);
+  }
   function openPage(url, title) {
     if (!OK_URL.test(String(url || ''))) return;
     if (cur === 'home') { try { history.pushState({ mka: 1 }, ''); } catch (e) {} }   // butang / gerak "back" phone -> balik menu
@@ -133,7 +145,7 @@
     }
     edge.addEventListener('touchend', end); edge.addEventListener('touchcancel', end);
   })();
-  function reload() { if (cur === 'home') home(); else openPage(cur, document.getElementById('title').textContent); }
+  function reload() { if (cur === 'home') home(true); else openPage(cur, document.getElementById('title').textContent); }
 
   // Mesej dari page home (Apps Script): { mka:'open', page, title }
   window.addEventListener('message', function (e) {
@@ -282,7 +294,7 @@
   }
   function usePin() {   // buka page login, nama & department dah terisi, masuk PIN
     document.getElementById('lock').classList.remove('on');
-    STARTED = true; cur = 'home'; bar.classList.remove('on'); load(BASE + '?page=home&relogin=1');
+    STARTED = true; cur = 'home'; bar.classList.remove('on'); fr = fresh(fr, ''); fr.classList.add('off'); frH = fresh(frH, BASE + '?page=home&relogin=1'); HOME_OK = true; frH.classList.remove('off');
   }
   function bioSession(ses, name) {
     if (!ses) { BIO = null; ls('mkaBio', null); return; }   // logout = buang Face ID phone ni
