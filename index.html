@@ -305,6 +305,7 @@
         }).catch(function (e) { document.getElementById('rec').classList.remove('on'); REC = null; recMsg(src, id, 'error', String(e && e.message || e)); });
       };
       mr.start();
+      recMsg(src, id, 'recording');   // beritahu borang: app dah mula rakam
       document.getElementById('recT').textContent = bt('recT'); document.getElementById('recS').textContent = bt('recS');
       document.getElementById('recStop').textContent = bt('recStop'); document.getElementById('recStop').style.display = '';
       document.getElementById('rec').classList.add('on');
