@@ -31,6 +31,20 @@
   #bell b { flex: 1; }
   #bell button { border: 0; border-radius: 10px; padding: 8px 12px; font-weight: bold; font-size: 14px; cursor: pointer; }
   #bellYes { background: #fff; color: #c2410c; } #bellNo { background: transparent; color: #fff; }
+  /* Kunci Face ID / cap jari */
+  #lock { display: none; position: fixed; inset: 0; z-index: 20; background: linear-gradient(160deg, #fff6f1, #ffe2d3); flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px); text-align: center; }
+  #lock.on { display: flex; }
+  #lock img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 6px 18px rgba(232,92,39,.3); }
+  #lock h2 { margin: 16px 0 4px; font-size: 20px; } #lock p { margin: 0 0 22px; color: #b0532c; font-size: 14px; min-height: 20px; }
+  .lb { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 320px; margin: 6px 0; border: 0; border-radius: 14px; padding: 15px;
+    font-size: 17px; font-weight: bold; cursor: pointer; background: #e85c27; color: #fff; box-shadow: 0 4px 12px rgba(232,92,39,.25); }
+  .lb.pin { background: #fff; color: #c2410c; border: 1px solid #f0c6b3; box-shadow: none; }
+  .lb span { font-size: 22px; }
+  #bioAsk { display: none; position: fixed; inset: 0; z-index: 15; background: rgba(0,0,0,.35); align-items: center; justify-content: center; padding: 20px; }
+  #bioAsk.on { display: flex; }
+  #bioAsk div.c { background: #fff; border-radius: 18px; padding: 20px; max-width: 340px; width: 100%; text-align: center; }
+  #bioAsk h3 { margin: 6px 0 8px; } #bioAsk p { color: #6b4a3a; font-size: 14px; margin: 0 0 16px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -40,6 +54,20 @@
   <div id="wrap"><div id="load">Loading MKA Store…</div><iframe id="fr" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe></div>
 </div>
 <div id="bell"><b id="bellTxt">🔔 Turn on notifications?</b><button type="button" id="bellNo" onclick="bellLater()">Later</button><button type="button" id="bellYes" onclick="bellYes()">Turn on</button></div>
+<div id="lock">
+  <img src="icon-192.png" alt="MKA">
+  <h2 id="lkHi">MKA Store</h2>
+  <p id="lkMsg"></p>
+  <button class="lb" type="button" onclick="unlock()"><span>🙂</span><b id="lkFace">Face ID</b></button>
+  <button class="lb" type="button" onclick="unlock()"><span>👆</span><b id="lkFinger">Fingerprint</b></button>
+  <button class="lb pin" type="button" onclick="usePin()"><span>🔢</span><b id="lkPin">PIN</b></button>
+</div>
+<div id="bioAsk"><div class="c">
+  <div style="font-size:40px">🙂 👆</div>
+  <h3 id="baT"></h3><p id="baP"></p>
+  <button class="lb" type="button" onclick="bioSetup()" id="baYes"></button>
+  <button class="lb pin" type="button" onclick="bioNo()" id="baNo"></button>
+</div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
 <script>
@@ -68,7 +96,7 @@
     if (d.mka === 'open') openPage(d.url || (BASE + (d.page === 'yellow' ? '' : '?page=' + d.page)), d.title);
     if (d.mka === 'home') home();
     if (d.lang) setLangW(d.lang);
-    if (d.mka === 'ses') onSession(d.ses || '');
+    if (d.mka === 'ses') { onSession(d.ses || ''); bioSession(d.ses || '', d.name || ''); }
     if (d.mka === 'bell') bellAsk();
   });
 
@@ -102,17 +130,26 @@
       noSup: 'This phone/browser cannot get notifications. iPhone: open the app from the Home Screen icon (iOS 16.4+).',
       notSet: 'Notifications are not set up yet. Please try again later.', isOn: '✅ Notifications are ON for this phone.',
       blocked: 'Notifications are blocked. Open phone Settings > Notifications, allow MKA Store / Chrome, then tap 🔔 again.',
-      denied: 'Notifications not allowed. Open phone Settings > Notifications to allow them.', fail: 'Cannot connect. Please try again.' },
+      denied: 'Notifications not allowed. Open phone Settings > Notifications to allow them.', fail: 'Cannot connect. Please try again.',
+      hi: 'Hi, ', face: 'Face ID', finger: 'Fingerprint', pin: 'Use PIN', scan: 'Scan your face or finger to open', retry: 'Not recognised. Tap Face ID or Fingerprint to try again.',
+      askT: 'Open with Face ID / fingerprint?', askP: 'Next time just look at the phone or touch the finger sensor – no need to type PIN.', yes: 'Yes, turn on', no: 'Not now',
+      bioOk: '✅ Face ID / fingerprint is ON for this phone.', bioFail: 'Could not turn on. Make sure Face ID / fingerprint is set up in phone Settings.' },
     zh: { q: '🔔 开启通知？', later: '稍后', on: '开启', ok: '好',
       noSup: '这部手机/浏览器不支持通知。iPhone：请从主屏幕图标打开（iOS 16.4 以上）。',
       notSet: '通知还没设置好，请稍后再试。', isOn: '✅ 这部手机的通知已开启。',
       blocked: '通知被阻止了。请到手机 设置 > 通知，允许 MKA Store / Chrome，然后再按 🔔。',
-      denied: '没有允许通知。请到手机 设置 > 通知 开启。', fail: '无法连接，请再试一次。' },
+      denied: '没有允许通知。请到手机 设置 > 通知 开启。', fail: '无法连接，请再试一次。',
+      hi: '你好，', face: '面容 ID', finger: '指纹', pin: '用 PIN', scan: '扫描面容或指纹打开', retry: '未能识别。请按 面容 ID 或 指纹 再试。',
+      askT: '用面容 ID / 指纹打开？', askP: '下次只要看手机或按指纹，不用输入 PIN。', yes: '好，开启', no: '暂时不用',
+      bioOk: '✅ 这部手机已开启面容 ID / 指纹。', bioFail: '无法开启。请先在手机设置里设定面容 ID / 指纹。' },
     my: { q: '🔔 အသိပေးချက် ဖွင့်မလား?', later: 'နောက်မှ', on: 'ဖွင့်မည်', ok: 'OK',
       noSup: 'ဤဖုန်း/browser တွင် အသိပေးချက် မရနိုင်ပါ။ iPhone: Home Screen အိုင်ကွန်မှ ဖွင့်ပါ (iOS 16.4+)။',
       notSet: 'အသိပေးချက် မပြင်ဆင်ရသေးပါ။ နောက်မှ ထပ်ကြိုးစားပါ။', isOn: '✅ ဤဖုန်းအတွက် အသိပေးချက် ဖွင့်ထားပြီး။',
       blocked: 'အသိပေးချက် ပိတ်ထားသည်။ ဖုန်း Settings > Notifications တွင် MKA Store / Chrome ကို ခွင့်ပြုပြီး 🔔 ကို ထပ်နှိပ်ပါ။',
-      denied: 'အသိပေးချက် ခွင့်မပြုပါ။ ဖုန်း Settings > Notifications တွင် ခွင့်ပြုပါ။', fail: 'ချိတ်ဆက်၍ မရပါ။ ထပ်ကြိုးစားပါ။' }
+      denied: 'အသိပေးချက် ခွင့်မပြုပါ။ ဖုန်း Settings > Notifications တွင် ခွင့်ပြုပါ။', fail: 'ချိတ်ဆက်၍ မရပါ။ ထပ်ကြိုးစားပါ။',
+      hi: 'မင်္ဂလာပါ ', face: 'Face ID', finger: 'လက်ဗွေ', pin: 'PIN သုံးမည်', scan: 'ဖွင့်ရန် မျက်နှာ သို့မဟုတ် လက်ဗွေ စကင်ဖတ်ပါ', retry: 'မသိရှိပါ။ Face ID သို့မဟုတ် လက်ဗွေ ကို ထပ်နှိပ်ပါ။',
+      askT: 'Face ID / လက်ဗွေဖြင့် ဖွင့်မလား?', askP: 'နောက်တစ်ခါ ဖုန်းကိုကြည့်ရုံ သို့မဟုတ် လက်ဗွေထိရုံသာ – PIN ရိုက်စရာမလို။', yes: 'ဖွင့်မည်', no: 'နောက်မှ',
+      bioOk: '✅ ဤဖုန်းအတွက် Face ID / လက်ဗွေ ဖွင့်ပြီး။', bioFail: 'ဖွင့်၍ မရပါ။ ဖုန်း Settings တွင် Face ID / လက်ဗွေ အရင်ထည့်ပါ။' }
   };
   function bt(k) { return (BT[LANG] || BT.en)[k] || BT.en[k]; }
   function setLangW(l) { if (BT[l]) { LANG = l; ls('mkaLangW', l); } }
@@ -156,7 +193,8 @@
 
   // Buka terus page dari notifikasi: .../#warehouse, #superior, #yellow2, #production
   var TITLES = { yellow2: '🟡 YELLOW FORM (APPROVAL)', yellow: '📝 YELLOW FORM', production: '🌸 PINK FORM', blue: '🧰 BLUE FORM',
-    warehouse: '🏭 MATERIAL REQUISITION', superior: '🧑‍💼 APPROVAL (HOD)', dashboard: '📊 MKA DASHBOARD' };
+    warehouse: '🏭 MATERIAL REQUISITION', superior: '🧑‍💼 APPROVAL (HOD)', dashboard: '📊 MKA DASHBOARD',
+    myyellow: '📋 MY YELLOW FORMS', mypink: '📋 MY PINK FORMS' };
   function fromHash() {
     var k = location.hash.slice(1);
     if (TITLES[k]) { openPage(BASE + (k === 'yellow' ? '' : '?page=' + k), TITLES[k]); return true; }
@@ -164,7 +202,71 @@
   }
   window.addEventListener('hashchange', fromHash);
 
-  if (!fromHash()) home();
+  /* ---------- Face ID / cap jari (WebAuthn, kunci dalam phone) ----------
+     Login pertama guna PIN. Lepas tu app tanya nak guna Face ID / cap jari.
+     Phone yang pilih sendiri: iPhone = Face ID / Touch ID, Android = cap jari / muka. PIN sentiasa boleh. */
+  var BIO = null, STARTED = false, HIDDEN_AT = 0, ASKED = false;
+  try { BIO = JSON.parse(ls('mkaBio') || 'null'); } catch (e) {}
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function bioCan() {
+    if (!window.PublicKeyCredential || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return Promise.resolve(false);
+    return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; });
+  }
+  function lockTexts() {
+    document.getElementById('lkHi').textContent = BIO ? bt('hi') + BIO.name : 'MKA Store';
+    document.getElementById('lkFace').textContent = bt('face');
+    document.getElementById('lkFinger').textContent = bt('finger');
+    document.getElementById('lkPin').textContent = bt('pin');
+  }
+  function showLock(msg) { lockTexts(); document.getElementById('lkMsg').textContent = msg || bt('scan'); document.getElementById('lock').classList.add('on'); }
+  function start() { document.getElementById('lock').classList.remove('on'); if (!STARTED) { STARTED = true; if (!fromHash()) home(); } }
+  var BUSY = false;
+  function unlock() {
+    if (BUSY || !BIO) return; BUSY = true;
+    navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(BIO.id) }], userVerification: 'required', timeout: 60000 } })
+      .then(function (c) { BUSY = false; if (c) start(); else showLock(bt('retry')); })
+      .catch(function () { BUSY = false; showLock(bt('retry')); });
+  }
+  function usePin() {   // buka page login, nama & department dah terisi, masuk PIN
+    document.getElementById('lock').classList.remove('on');
+    STARTED = true; cur = 'home'; bar.classList.remove('on'); load(BASE + '?page=home&relogin=1');
+  }
+  function bioSession(ses, name) {
+    if (!ses) { BIO = null; ls('mkaBio', null); return; }   // logout = buang Face ID phone ni
+    if (!name || ASKED || (BIO && BIO.name === name) || ls('mkaBioNo') === name) return;
+    bioCan().then(function (ok) {
+      if (!ok) return;
+      ASKED = true; NAME = name;
+      document.getElementById('baT').textContent = bt('askT');
+      document.getElementById('baP').textContent = bt('askP');
+      document.getElementById('baYes').textContent = bt('yes');
+      document.getElementById('baNo').textContent = bt('no');
+      document.getElementById('bioAsk').classList.add('on');
+    });
+  }
+  var NAME = '';
+  function bioNo() { ls('mkaBioNo', NAME); document.getElementById('bioAsk').classList.remove('on'); }
+  function bioSetup() {
+    document.getElementById('bioAsk').classList.remove('on');
+    navigator.credentials.create({ publicKey: {
+      challenge: rnd(32), rp: { name: 'MKA Store' },
+      user: { id: rnd(16), name: NAME, displayName: NAME },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none' } })
+      .then(function (c) { BIO = { id: b64(c.rawId), name: NAME }; ls('mkaBio', JSON.stringify(BIO)); ls('mkaBioNo', null); bell(true, bt('bioOk')); })
+      .catch(function () { bell(true, bt('bioFail')); });
+  }
+  // Keluar app lebih 3 minit -> kunci semula
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { HIDDEN_AT = Date.now(); return; }
+    if (BIO && HIDDEN_AT && Date.now() - HIDDEN_AT > 3 * 60000 && !document.getElementById('lock').classList.contains('on')) { showLock(); unlock(); }
+  });
+
+  if (BIO) { showLock(); bioCan().then(function (ok) { if (ok) unlock(); else { BIO = null; ls('mkaBio', null); start(); } }); }
+  else start();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>
