@@ -78,7 +78,9 @@
   var fr = document.getElementById('fr'), bar = document.getElementById('bar'), cur = 'home';
   fr.onload = function () { document.getElementById('load').style.display = 'none'; };
 
-  function load(src) { document.getElementById('load').style.display = 'flex'; fr.src = src; }
+  // Token login disimpan dalam app (GitHub) -> dihantar ke setiap page supaya staff tak perlu login semula
+  function withTok(src) { var t = ls('mkaTok'); return t && !/[?&]relogin=1/.test(src) ? src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(t) : src; }
+  function load(src) { document.getElementById('load').style.display = 'flex'; fr.src = withTok(src); }
   function home() { cur = 'home'; bar.classList.remove('on'); load(BASE + '?page=home'); if (location.hash) history.replaceState(null, '', location.pathname); }
   function openPage(url, title) {
     if (!OK_URL.test(String(url || ''))) return;
@@ -96,7 +98,7 @@
     if (d.mka === 'open') openPage(d.url || (BASE + (d.page === 'yellow' ? '' : '?page=' + d.page)), d.title);
     if (d.mka === 'home') home();
     if (d.lang) setLangW(d.lang);
-    if (d.mka === 'ses') { onSession(d.ses || ''); bioSession(d.ses || '', d.name || ''); }
+    if (d.mka === 'ses') { ls('mkaTok', d.ses || null); onSession(d.ses || ''); bioSession(d.ses || '', d.name || ''); }
     if (d.mka === 'bell') bellAsk();
   });
 
