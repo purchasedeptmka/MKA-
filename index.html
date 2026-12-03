@@ -39,7 +39,7 @@
   <div id="top"></div>
   <div id="wrap"><div id="load">Loading MKA Store…</div><iframe id="fr" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe></div>
 </div>
-<div id="bell"><b>🔔 Turn on notifications? / 开启通知？</b><button type="button" id="bellNo" onclick="bellLater()">Later</button><button type="button" id="bellYes" onclick="bellYes()">Turn on</button></div>
+<div id="bell"><b id="bellTxt">🔔 Turn on notifications? / 开启通知？</b><button type="button" id="bellNo" onclick="bellLater()">Later</button><button type="button" id="bellYes" onclick="bellYes()">Turn on</button></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
 <script>
@@ -68,6 +68,7 @@
     if (d.mka === 'open') openPage(d.url || (BASE + (d.page === 'yellow' ? '' : '?page=' + d.page)), d.title);
     if (d.mka === 'home') home();
     if (d.mka === 'ses') onSession(d.ses || '');
+    if (d.mka === 'bell') bellAsk();
   });
 
   /* ---------- Push notification (Firebase Cloud Messaging) ---------- */
@@ -93,11 +94,30 @@
       if (Notification.permission === 'default' && ls('mkaBellLater') !== new Date().toDateString()) bell(true);
     }).catch(function () {});
   }
-  function bell(on) { document.getElementById('bell').classList.toggle('on', !!on); }
-  function bellLater() { ls('mkaBellLater', new Date().toDateString()); bell(false); }
+  var BELL_Q = '🔔 Turn on notifications? / 开启通知？';
+  function bell(on, msg) {
+    document.getElementById('bellTxt').textContent = msg || BELL_Q;
+    document.getElementById('bellYes').style.display = msg ? 'none' : '';
+    document.getElementById('bellNo').textContent = msg ? 'OK' : 'Later';
+    document.getElementById('bell').classList.toggle('on', !!on);
+  }
+  // Butang 🔔 Notifikasi dalam menu: hidupkan semula bila-bila masa
+  function bellAsk() {
+    if (!pushOk()) return bell(true, 'Phone/browser ni tak boleh notifikasi. iPhone: buka app dari icon Home Screen (iOS 16.4+).');
+    getCfg().then(function (c) {
+      if (!c || c.off) return bell(true, 'Notifikasi belum disediakan. Cuba lagi nanti.');
+      if (Notification.permission === 'granted') { ls('mkaRegFor', null); register(); return bell(true, '✅ Notifikasi dah ON untuk phone ni.'); }
+      if (Notification.permission === 'denied') return bell(true, 'Notifikasi disekat. Buka Settings phone > Notifications, benarkan untuk MKA Store / Chrome, lepas tu tekan 🔔 sekali lagi.');
+      bell(true);
+    }).catch(function () { bell(true, 'Tak dapat sambung. Cuba lagi.'); });
+  }
+  function bellLater() { if (document.getElementById('bellYes').style.display !== 'none') ls('mkaBellLater', new Date().toDateString()); bell(false); }
   function bellYes() {
     bell(false);
-    Notification.requestPermission().then(function (p) { if (p === 'granted') register(); });
+    Notification.requestPermission().then(function (p) {
+      if (p === 'granted') { register(); bell(true, '✅ Notifikasi dah ON untuk phone ni.'); }
+      else bell(true, 'Notifikasi tak dibenarkan. Buka Settings phone > Notifications untuk benarkan.');
+    });
   }
   function register() {
     if (!window.firebase || !PUSH || PUSH.off) return setTimeout(register, 800);
