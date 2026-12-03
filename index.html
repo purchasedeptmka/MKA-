@@ -22,7 +22,13 @@
   #bar.on + #top { display: none; }
   #bar button { border: 0; background: rgba(255,255,255,.9); border-radius: 18px; padding: 7px 12px; font-weight: bold; font-size: 14px; cursor: pointer; color: #c2410c; }
   #title { color: #fff; font-weight: bold; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #wrap { flex: 1; position: relative; }
+  #wrap { flex: 1; position: relative; transition: transform .2s ease; }
+  #wrap.drag { transition: none; }
+  /* Slide dari tepi kiri skrin untuk keluar dari form (balik ke menu) */
+  #edge { display: none; position: fixed; left: 0; top: 0; bottom: 0; width: 22px; z-index: 8; touch-action: none; }
+  #bar.on ~ #edge { display: block; }
+  #backHint { position: fixed; left: 8px; top: 50%; z-index: 9; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: #e85c27; color: #fff;
+    font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .15s, transform .15s; }
   iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff6f1; }
   #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #b0532c; font-size: 14px; }
   #bell { display: none; position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 9; background: #e85c27; color: #fff;
@@ -56,8 +62,9 @@
 </head>
 <body>
 <div id="app">
-  <div id="bar"><button type="button" onclick="home()">‹ Menu</button><div id="title"></div><button type="button" onclick="reload()">↻</button></div>
+  <div id="bar"><button type="button" onclick="goBack()">‹ Menu</button><div id="title"></div><button type="button" onclick="reload()">↻</button></div>
   <div id="top"></div>
+  <div id="edge"></div><div id="backHint">‹</div>
   <div id="wrap"><div id="load">Loading MKA Store…</div><iframe id="fr" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe></div>
 </div>
 <div id="bell"><b id="bellTxt">🔔 Turn on notifications?</b><button type="button" id="bellNo" onclick="bellLater()">Later</button><button type="button" id="bellYes" onclick="bellYes()">Turn on</button></div>
@@ -88,15 +95,44 @@
 
   // Token login disimpan dalam app (GitHub) -> dihantar ke setiap page supaya staff tak perlu login semula
   function withTok(src) { var t = ls('mkaTok'); return t && !/[?&]relogin=1/.test(src) ? src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(t) : src; }
-  function load(src) { document.getElementById('load').style.display = 'flex'; fr.src = withTok(src); }
+  // iframe baru setiap kali: tak tambah sejarah "back" dalam iframe
+  function load(src) {
+    document.getElementById('load').style.display = 'flex';
+    var nf = fr.cloneNode(false); nf.removeAttribute('src');
+    nf.onload = function () { document.getElementById('load').style.display = 'none'; };
+    nf.src = withTok(src); fr.parentNode.replaceChild(nf, fr); fr = nf;
+  }
   function home() { cur = 'home'; bar.classList.remove('on'); load(BASE + '?page=home'); if (location.hash) history.replaceState(null, '', location.pathname); }
   function openPage(url, title) {
     if (!OK_URL.test(String(url || ''))) return;
+    if (cur === 'home') { try { history.pushState({ mka: 1 }, ''); } catch (e) {} }   // butang / gerak "back" phone -> balik menu
     cur = url;
     document.getElementById('title').textContent = title || 'MKA';
     bar.classList.add('on');
     load(url);
   }
+  function goBack() { if (cur === 'home') return; home(); if (history.state && history.state.mka) { try { history.back(); } catch (e) {} } }
+  window.addEventListener('popstate', function () { if (cur !== 'home') home(); });
+  // Slide dari tepi kiri ke kanan = balik ke menu
+  (function () {
+    var edge = document.getElementById('edge'), wrap = document.getElementById('wrap'), hint = document.getElementById('backHint'), x0 = 0, y0 = 0, dx = 0, on = false;
+    edge.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; on = true; wrap.classList.add('drag'); }, { passive: true });
+    edge.addEventListener('touchmove', function (e) {
+      if (!on) return;
+      var t = e.touches[0]; dx = Math.max(0, t.clientX - x0);
+      if (Math.abs(t.clientY - y0) > 60 && dx < 30) { on = false; wrap.style.transform = ''; return; }
+      wrap.style.transform = 'translateX(' + Math.min(dx, window.innerWidth) * 0.6 + 'px)';
+      hint.style.opacity = Math.min(1, dx / 90); hint.style.transform = 'scale(' + (dx > 90 ? 1.1 : 0.6 + dx / 225) + ')';
+      e.preventDefault();
+    }, { passive: false });
+    function end() {
+      if (!on) return; on = false; wrap.classList.remove('drag');
+      var go = dx > 90;
+      wrap.style.transform = go ? 'translateX(100%)' : ''; hint.style.opacity = 0; hint.style.transform = 'scale(.6)';
+      if (go) setTimeout(function () { goBack(); wrap.classList.add('drag'); wrap.style.transform = ''; setTimeout(function () { wrap.classList.remove('drag'); }, 50); }, 180);
+    }
+    edge.addEventListener('touchend', end); edge.addEventListener('touchcancel', end);
+  })();
   function reload() { if (cur === 'home') home(); else openPage(cur, document.getElementById('title').textContent); }
 
   // Mesej dari page home (Apps Script): { mka:'open', page, title }
