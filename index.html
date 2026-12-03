@@ -41,6 +41,13 @@
     font-size: 17px; font-weight: bold; cursor: pointer; background: #e85c27; color: #fff; box-shadow: 0 4px 12px rgba(232,92,39,.25); }
   .lb.pin { background: #fff; color: #c2410c; border: 1px solid #f0c6b3; box-shadow: none; }
   .lb span { font-size: 22px; }
+  /* Rakam suara untuk ✨ AI dalam borang */
+  #rec { display: none; position: fixed; inset: 0; z-index: 25; background: rgba(30,10,5,.72); flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 24px; }
+  #rec.on { display: flex; }
+  #recDot { width: 120px; height: 120px; border-radius: 50%; background: #d92d20; box-shadow: 0 0 0 0 rgba(217,45,32,.7); animation: pulse 1.4s infinite; display: flex; align-items: center; justify-content: center; font-size: 46px; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(217,45,32,.7); } 70% { box-shadow: 0 0 0 28px rgba(217,45,32,0); } 100% { box-shadow: 0 0 0 0 rgba(217,45,32,0); } }
+  #recT { margin: 22px 0 6px; font-size: 20px; font-weight: bold; } #recS { font-size: 15px; opacity: .85; min-height: 20px; }
+  #recStop { margin-top: 26px; border: 0; border-radius: 30px; padding: 15px 34px; font-size: 18px; font-weight: bold; background: #fff; color: #c2410c; cursor: pointer; }
   #bioAsk { display: none; position: fixed; inset: 0; z-index: 15; background: rgba(0,0,0,.35); align-items: center; justify-content: center; padding: 20px; }
   #bioAsk.on { display: flex; }
   #bioAsk div.c { background: #fff; border-radius: 18px; padding: 20px; max-width: 340px; width: 100%; text-align: center; }
@@ -62,6 +69,7 @@
   <button class="lb" type="button" onclick="unlock()"><span>👆</span><b id="lkFinger">Fingerprint</b></button>
   <button class="lb pin" type="button" onclick="usePin()"><span>🔢</span><b id="lkPin">PIN</b></button>
 </div>
+<div id="rec"><div id="recDot">🎤</div><div id="recT"></div><div id="recS"></div><button type="button" id="recStop" onclick="recStop()"></button></div>
 <div id="bioAsk"><div class="c">
   <div style="font-size:40px">🙂 👆</div>
   <h3 id="baT"></h3><p id="baP"></p>
@@ -100,6 +108,8 @@
     if (d.lang) setLangW(d.lang);
     if (d.mka === 'ses') { ls('mkaTok', d.ses || null); onSession(d.ses || ''); bioSession(d.ses || '', d.name || ''); }
     if (d.mka === 'bell') bellAsk();
+    if (d.mka === 'rec') recStart(d, e.source);
+    if (d.mka === 'recStop') recStop();
   });
 
   /* ---------- Push notification (Firebase Cloud Messaging) ---------- */
@@ -135,7 +145,8 @@
       denied: 'Notifications not allowed. Open phone Settings > Notifications to allow them.', fail: 'Cannot connect. Please try again.',
       hi: 'Hi, ', face: 'Face ID', finger: 'Fingerprint', pin: 'Use PIN', scan: 'Scan your face or finger to open', retry: 'Not recognised. Tap Face ID or Fingerprint to try again.',
       askT: 'Open with Face ID / fingerprint?', askP: 'Next time just look at the phone or touch the finger sensor – no need to type PIN.', yes: 'Yes, turn on', no: 'Not now',
-      bioOk: '✅ Face ID / fingerprint is ON for this phone.', bioFail: 'Could not turn on. Make sure Face ID / fingerprint is set up in phone Settings.' },
+      bioOk: '✅ Face ID / fingerprint is ON for this phone.', bioFail: 'Could not turn on. Make sure Face ID / fingerprint is set up in phone Settings.',
+      recT: 'Speak now…', recS: 'Say the items and quantity', recStop: '⏹ Done', recSend: 'Sending to AI…', micNo: 'Microphone not allowed. Allow the microphone for MKA Store in phone Settings.' },
     zh: { q: '🔔 开启通知？', later: '稍后', on: '开启', ok: '好',
       noSup: '这部手机/浏览器不支持通知。iPhone：请从主屏幕图标打开（iOS 16.4 以上）。',
       notSet: '通知还没设置好，请稍后再试。', isOn: '✅ 这部手机的通知已开启。',
@@ -143,7 +154,8 @@
       denied: '没有允许通知。请到手机 设置 > 通知 开启。', fail: '无法连接，请再试一次。',
       hi: '你好，', face: '面容 ID', finger: '指纹', pin: '用 PIN', scan: '扫描面容或指纹打开', retry: '未能识别。请按 面容 ID 或 指纹 再试。',
       askT: '用面容 ID / 指纹打开？', askP: '下次只要看手机或按指纹，不用输入 PIN。', yes: '好，开启', no: '暂时不用',
-      bioOk: '✅ 这部手机已开启面容 ID / 指纹。', bioFail: '无法开启。请先在手机设置里设定面容 ID / 指纹。' },
+      bioOk: '✅ 这部手机已开启面容 ID / 指纹。', bioFail: '无法开启。请先在手机设置里设定面容 ID / 指纹。',
+      recT: '请说话…', recS: '说出物品和数量', recStop: '⏹ 完成', recSend: '正在发送给 AI…', micNo: '没有麦克风权限。请在手机设置里允许 MKA Store 使用麦克风。' },
     my: { q: '🔔 အသိပေးချက် ဖွင့်မလား?', later: 'နောက်မှ', on: 'ဖွင့်မည်', ok: 'OK',
       noSup: 'ဤဖုန်း/browser တွင် အသိပေးချက် မရနိုင်ပါ။ iPhone: Home Screen အိုင်ကွန်မှ ဖွင့်ပါ (iOS 16.4+)။',
       notSet: 'အသိပေးချက် မပြင်ဆင်ရသေးပါ။ နောက်မှ ထပ်ကြိုးစားပါ။', isOn: '✅ ဤဖုန်းအတွက် အသိပေးချက် ဖွင့်ထားပြီး။',
@@ -151,7 +163,8 @@
       denied: 'အသိပေးချက် ခွင့်မပြုပါ။ ဖုန်း Settings > Notifications တွင် ခွင့်ပြုပါ။', fail: 'ချိတ်ဆက်၍ မရပါ။ ထပ်ကြိုးစားပါ။',
       hi: 'မင်္ဂလာပါ ', face: 'Face ID', finger: 'လက်ဗွေ', pin: 'PIN သုံးမည်', scan: 'ဖွင့်ရန် မျက်နှာ သို့မဟုတ် လက်ဗွေ စကင်ဖတ်ပါ', retry: 'မသိရှိပါ။ Face ID သို့မဟုတ် လက်ဗွေ ကို ထပ်နှိပ်ပါ။',
       askT: 'Face ID / လက်ဗွေဖြင့် ဖွင့်မလား?', askP: 'နောက်တစ်ခါ ဖုန်းကိုကြည့်ရုံ သို့မဟုတ် လက်ဗွေထိရုံသာ – PIN ရိုက်စရာမလို။', yes: 'ဖွင့်မည်', no: 'နောက်မှ',
-      bioOk: '✅ ဤဖုန်းအတွက် Face ID / လက်ဗွေ ဖွင့်ပြီး။', bioFail: 'ဖွင့်၍ မရပါ။ ဖုန်း Settings တွင် Face ID / လက်ဗွေ အရင်ထည့်ပါ။' }
+      bioOk: '✅ ဤဖုန်းအတွက် Face ID / လက်ဗွေ ဖွင့်ပြီး။', bioFail: 'ဖွင့်၍ မရပါ။ ဖုန်း Settings တွင် Face ID / လက်ဗွေ အရင်ထည့်ပါ။',
+      recT: 'ပြောပါ…', recS: 'ပစ္စည်းနှင့် အရေအတွက် ပြောပါ', recStop: '⏹ ပြီးပြီ', recSend: 'AI သို့ ပို့နေသည်…', micNo: 'မိုက်ခရိုဖုန်း ခွင့်မပြုပါ။ ဖုန်း Settings တွင် ခွင့်ပြုပါ။' }
   };
   function bt(k) { return (BT[LANG] || BT.en)[k] || BT.en[k]; }
   function setLangW(l) { if (BT[l]) { LANG = l; ls('mkaLangW', l); } }
@@ -266,6 +279,60 @@
     if (document.hidden) { HIDDEN_AT = Date.now(); return; }
     if (BIO && HIDDEN_AT && Date.now() - HIDDEN_AT > 3 * 60000 && !document.getElementById('lock').classList.contains('on')) { showLock(); unlock(); }
   });
+
+  /* ---------- ✨ AI: rakam suara (borang dalam iframe tak boleh guna mic) ----------
+     Rakaman ditukar ke WAV 16kHz, dihantar terus ke Apps Script; borang ambil keputusan sendiri. */
+  var REC = null;
+  function recMsg(src, id, state, msg) { try { src.postMessage({ mka: 'recState', id: id, state: state, msg: msg || '' }, '*'); } catch (e) {} }
+  function recStart(d, src) {
+    if (REC) return;
+    var id = String(d.id || '').replace(/[^\w-]/g, '').slice(0, 40), kind = d.kind === 'pink' ? 'pink' : 'yellow';
+    if (!id) return;
+    if (d.lang) setLangW(d.lang === 'ms' ? 'en' : d.lang);
+    if (!navigator.mediaDevices || !window.MediaRecorder) return recMsg(src, id, 'error', bt('micNo'));
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var chunks = [], mr = new MediaRecorder(stream);
+      REC = { mr: mr, stream: stream, id: id, src: src, kind: kind, t: setTimeout(recStop, 45000) };
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        document.getElementById('recT').textContent = bt('recSend'); document.getElementById('recS').textContent = '';
+        document.getElementById('recStop').style.display = 'none';
+        toWav(new Blob(chunks, { type: mr.mimeType || 'audio/mp4' })).then(function (b64) {
+          recMsg(src, id, 'sent');
+          document.getElementById('rec').classList.remove('on'); REC = null;
+          return api({ api: 'aivoice', id: id, kind: kind, mime: 'audio/wav', audio: b64 });
+        }).catch(function (e) { document.getElementById('rec').classList.remove('on'); REC = null; recMsg(src, id, 'error', String(e && e.message || e)); });
+      };
+      mr.start();
+      document.getElementById('recT').textContent = bt('recT'); document.getElementById('recS').textContent = bt('recS');
+      document.getElementById('recStop').textContent = bt('recStop'); document.getElementById('recStop').style.display = '';
+      document.getElementById('rec').classList.add('on');
+    }).catch(function () { recMsg(src, id, 'error', bt('micNo')); });
+  }
+  function recStop() { if (REC && REC.mr.state === 'recording') { clearTimeout(REC.t); REC.mr.stop(); } }
+  // Tukar rakaman (webm / mp4) -> WAV mono 16kHz base64 (format yang AI terima)
+  function toWav(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+      return new Promise(function (ok, bad) { ac.decodeAudioData(buf, ok, bad); }).then(function (ab) {
+        try { ac.close(); } catch (e) {}
+        var rate = 16000, len = Math.max(1, Math.ceil(ab.duration * rate));
+        var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, len, rate), s = oc.createBufferSource();
+        s.buffer = ab; s.connect(oc.destination); s.start(0);
+        return oc.startRendering();
+      });
+    }).then(function (out) {
+      var pcm = out.getChannelData(0), n = pcm.length, dv = new DataView(new ArrayBuffer(44 + n * 2));
+      function w(o, str) { for (var i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); }
+      w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
+      for (var i = 0; i < n; i++) { var v = Math.max(-1, Math.min(1, pcm[i])); dv.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+      var bytes = new Uint8Array(dv.buffer), bin = '', CH = 0x8000;
+      for (var k = 0; k < bytes.length; k += CH) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + CH));
+      return btoa(bin);
+    });
+  }
 
   if (BIO) { showLock(); bioCan().then(function (ok) { if (ok) unlock(); else { BIO = null; ls('mkaBio', null); start(); } }); }
   else start();
