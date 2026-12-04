@@ -105,11 +105,37 @@
     }
     el.parentNode.replaceChild(nf, el); return nf;
   }
-  function load(src) { frH.classList.add('off'); fr = fresh(fr, src); fr.classList.remove('off'); }
+  /* Form yang dah dibuka disimpan hidup di belakang (maks 3, 15 minit) + form utama dimuat awal
+     -> buka form kali kedua / form utama terus keluar tanpa loading */
+  var PG = {}, CURP = null, PG_MAX = 3, PG_AGE = 15 * 60e3;
+  function loadUi(on) { document.getElementById('load').style.display = on ? 'flex' : 'none'; }
+  function mkFrame(src, show) {
+    var f = document.createElement('iframe');
+    f.setAttribute('allow', 'camera; geolocation; clipboard-write'); f.title = 'MKA Store'; f.className = show ? '' : 'off';
+    var rec = { el: f, t: Date.now(), ready: false };
+    f.onload = function () { rec.ready = true; if (CURP === rec) loadUi(false); };
+    f.src = withTok(src); document.getElementById('wrap').appendChild(f);
+    return rec;
+  }
+  function dropPage(url) { if (PG[url]) { try { PG[url].el.remove(); } catch (e) {} delete PG[url]; } }
+  function clearPages() { Object.keys(PG).forEach(dropPage); CURP = null; }
+  function trimPages() {
+    var ks = Object.keys(PG); if (ks.length <= PG_MAX) return;
+    ks.filter(function (k) { return PG[k] !== CURP; }).sort(function (a, b) { return PG[a].t - PG[b].t; }).slice(0, ks.length - PG_MAX).forEach(dropPage);
+  }
+  function hidePages() { Object.keys(PG).forEach(function (k) { PG[k].el.classList.add('off'); }); }
+  function showPage(url, force) {
+    frH.classList.add('off'); hidePages();
+    var p = PG[url];
+    if (p && (force || Date.now() - p.t > PG_AGE)) { dropPage(url); p = null; }
+    if (!p) { p = PG[url] = mkFrame(url, true); trimPages(); }
+    p.el.classList.remove('off'); CURP = p; loadUi(!p.ready);
+  }
+  function preload(url) { if (!OK_URL.test(String(url || '')) || PG[url]) return; PG[url] = mkFrame(url, false); trimPages(); }
+  function load(src) { showPage(src); }
   // Menu (home) disimpan hidup di belakang -> balik ke menu terus keluar, tak perlu loading semula
   function home(force) {
-    cur = 'home'; bar.classList.remove('on');
-    if (!fr.classList.contains('off') || fr.getAttribute('src')) { fr = fresh(fr, ''); fr.classList.add('off'); }
+    cur = 'home'; bar.classList.remove('on'); hidePages(); CURP = null;
     if (force || !HOME_OK) { frH = fresh(frH, BASE + '?page=home'); HOME_OK = true; }
     else document.getElementById('load').style.display = 'none';
     frH.classList.remove('off');
@@ -145,7 +171,7 @@
     }
     edge.addEventListener('touchend', end); edge.addEventListener('touchcancel', end);
   })();
-  function reload() { if (cur === 'home') home(true); else openPage(cur, document.getElementById('title').textContent); }
+  function reload() { if (cur === 'home') home(true); else showPage(cur, true); }
 
   // Mesej dari page home (Apps Script): { mka:'open', page, title }
   window.addEventListener('message', function (e) {
@@ -154,7 +180,8 @@
     if (d.mka === 'open') openPage(d.url || (BASE + (d.page === 'yellow' ? '' : '?page=' + d.page)), d.title);
     if (d.mka === 'home') home();
     if (d.lang) setLangW(d.lang);
-    if (d.mka === 'ses') { ls('mkaTok', d.ses || null); onSession(d.ses || ''); bioSession(d.ses || '', d.name || ''); }
+    if (d.mka === 'pre' && d.urls) setTimeout(function () { [].concat(d.urls).slice(0, 2).forEach(preload); }, 1500);
+    if (d.mka === 'ses') { if ((d.ses || '') !== (ls('mkaTok') || '')) clearPages(); ls('mkaTok', d.ses || null); onSession(d.ses || ''); bioSession(d.ses || '', d.name || ''); }
     if (d.mka === 'bell') bellAsk();
     if (d.mka === 'rec') recStart(d, e.source);
     if (d.mka === 'recStop') recStop();
@@ -294,7 +321,7 @@
   }
   function usePin() {   // buka page login, nama & department dah terisi, masuk PIN
     document.getElementById('lock').classList.remove('on');
-    STARTED = true; cur = 'home'; bar.classList.remove('on'); fr = fresh(fr, ''); fr.classList.add('off'); frH = fresh(frH, BASE + '?page=home&relogin=1'); HOME_OK = true; frH.classList.remove('off');
+    STARTED = true; cur = 'home'; bar.classList.remove('on'); clearPages(); frH = fresh(frH, BASE + '?page=home&relogin=1'); HOME_OK = true; frH.classList.remove('off');
   }
   function bioSession(ses, name) {
     if (!ses) { BIO = null; ls('mkaBio', null); return; }   // logout = buang Face ID phone ni
