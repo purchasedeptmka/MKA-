@@ -268,7 +268,7 @@
     setTimeout(function () { try { Object.keys(SSO_APPS).forEach(function (k) { if ((me.pages || []).indexOf(k) >= 0) extSso(k); }); } catch (e) {} }, 0);   
     if (!PRE_SENT) {   
       PRE_SENT = true;
-      tellApp({ mka: 'pre', urls: (me.pages || []).filter(function (k) { return !(me.ext && me.ext[k]); }).slice(0, 2).map(function (k) { return EXEC + (k === 'yellow' ? '' : '?page=' + k); }) });
+      tellApp({ mka: 'pre', urls: (me.pages || []).filter(function (k) { return !(me.ext && me.ext[k]); }).slice(0, 2).map(function (k) { return (window.V2P && V2P[k]) ? new URL(V2P[k] + location.search, location.href).href : EXEC + (k === 'yellow' ? '' : '?page=' + k); }) });
     }
   }
    
