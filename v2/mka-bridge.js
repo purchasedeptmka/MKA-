@@ -40,5 +40,10 @@
   window.google.script = window.google.script || {};
   window.google.script.run = runner();
   window.google.script.host = window.google.script.host || { close: function () {}, setHeight: function () {}, setWidth: function () {} };
+  window.google.script.url = window.google.script.url || { getLocation: function (cb) {   // sama macam Apps Script
+    var p = {}, ps = {};
+    new URLSearchParams(location.search).forEach(function (v, k) { if (!(k in p)) p[k] = v; (ps[k] = ps[k] || []).push(v); });
+    cb({ parameter: p, parameters: ps, hash: location.hash.replace(/^#/, '') });
+  } };
   window.MKA_BRIDGE = { env: env, api: API, urls: URLS };
 })();
