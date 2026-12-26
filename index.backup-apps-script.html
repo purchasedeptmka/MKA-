@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e85c27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MKA Store">
+<title>MKA Store</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #fff6f1; color: #3a1d10; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #bar { display: none; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 6px) 10px 6px; background: #e85c27; }
+  #bar.on { display: flex; }
+  #top { height: env(safe-area-inset-top); background: #fff6f1; }
+  #bar.on + #top { display: none; }
+  #bar button { border: 0; background: rgba(255,255,255,.9); border-radius: 18px; padding: 7px 12px; font-weight: bold; font-size: 14px; cursor: pointer; color: #c2410c; }
+  #title { color: #fff; font-weight: bold; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #wrap { flex: 1; position: relative; transition: transform .2s ease; }
+  #wrap.drag { transition: none; }
+  /* Slide dari tepi kiri skrin untuk keluar dari form (balik ke menu) */
+  #edge { display: none; position: fixed; left: 0; top: 0; bottom: 0; width: 22px; z-index: 8; touch-action: none; }
+  #bar.on ~ #edge { display: block; }
+  #backHint { position: fixed; left: 8px; top: 50%; z-index: 9; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: #e85c27; color: #fff;
+    font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .15s, transform .15s; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff6f1; }
+  iframe.off { visibility: hidden; pointer-events: none; }
+  #load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #b0532c; font-size: 14px; }
+  #bell { display: none; position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 9; background: #e85c27; color: #fff;
+    border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0,0,0,.2); font-size: 14px; align-items: center; gap: 10px; }
+  #bell.on { display: flex; }
+  #bell b { flex: 1; }
+  #bell button { border: 0; border-radius: 10px; padding: 8px 12px; font-weight: bold; font-size: 14px; cursor: pointer; }
+  #bellYes { background: #fff; color: #c2410c; } #bellNo { background: transparent; color: #fff; }
+  /* Kunci Face ID / cap jari */
+  #lock { display: none; position: fixed; inset: 0; z-index: 20; background: linear-gradient(160deg, #fff6f1, #ffe2d3); flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px); text-align: center; }
+  #lock.on { display: flex; }
+  #lock img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 6px 18px rgba(232,92,39,.3); }
+  #lock h2 { margin: 16px 0 4px; font-size: 20px; } #lock p { margin: 0 0 22px; color: #b0532c; font-size: 14px; min-height: 20px; }
+  .lb { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 320px; margin: 6px 0; border: 0; border-radius: 14px; padding: 15px;
+    font-size: 17px; font-weight: bold; cursor: pointer; background: #e85c27; color: #fff; box-shadow: 0 4px 12px rgba(232,92,39,.25); }
+  .lb.pin { background: #fff; color: #c2410c; border: 1px solid #f0c6b3; box-shadow: none; }
+  .lb span { font-size: 22px; }
+  /* Rakam suara untuk ✨ AI dalam borang */
+  #rec { display: none; position: fixed; inset: 0; z-index: 25; background: rgba(30,10,5,.72); flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 24px; }
+  #rec.on { display: flex; }
+  #recDot { width: 120px; height: 120px; border-radius: 50%; background: #d92d20; box-shadow: 0 0 0 0 rgba(217,45,32,.7); animation: pulse 1.4s infinite; display: flex; align-items: center; justify-content: center; font-size: 46px; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(217,45,32,.7); } 70% { box-shadow: 0 0 0 28px rgba(217,45,32,0); } 100% { box-shadow: 0 0 0 0 rgba(217,45,32,0); } }
+  #recT { margin: 22px 0 6px; font-size: 20px; font-weight: bold; } #recS { font-size: 15px; opacity: .85; min-height: 20px; }
+  #recStop { margin-top: 26px; border: 0; border-radius: 30px; padding: 15px 34px; font-size: 18px; font-weight: bold; background: #fff; color: #c2410c; cursor: pointer; }
+  #bioAsk { display: none; position: fixed; inset: 0; z-index: 15; background: rgba(0,0,0,.35); align-items: center; justify-content: center; padding: 20px; }
+  #bioAsk.on { display: flex; }
+  #bioAsk div.c { background: #fff; border-radius: 18px; padding: 20px; max-width: 340px; width: 100%; text-align: center; }
+  #bioAsk h3 { margin: 6px 0 8px; } #bioAsk p { color: #6b4a3a; font-size: 14px; margin: 0 0 16px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"><button type="button" onclick="goBack()">‹ Menu</button><div id="title"></div><button type="button" onclick="reload()">↻</button></div>
+  <div id="top"></div>
+  <div id="edge"></div><div id="backHint">‹</div>
+  <div id="wrap"><div id="load">Loading MKA Store…</div><iframe id="frH" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe><iframe id="fr" class="off" allow="camera; geolocation; clipboard-write" title="MKA Store"></iframe></div>
+</div>
+<div id="bell"><b id="bellTxt">🔔 Turn on notifications?</b><button type="button" id="bellNo" onclick="bellLater()">Later</button><button type="button" id="bellYes" onclick="bellYes()">Turn on</button></div>
+<div id="lock">
+  <img src="icon-192.png" alt="MKA">
+  <h2 id="lkHi">MKA Store</h2>
+  <p id="lkMsg"></p>
+  <button class="lb" type="button" onclick="unlock()"><span>🙂</span><b id="lkFace">Face ID</b></button>
+  <button class="lb" type="button" onclick="unlock()"><span>👆</span><b id="lkFinger">Fingerprint</b></button>
+  <button class="lb pin" type="button" onclick="usePin()"><span>🔢</span><b id="lkPin">PIN</b></button>
+</div>
+<div id="rec"><div id="recDot">🎤</div><div id="recT"></div><div id="recS"></div><button type="button" id="recStop" onclick="recStop()"></button></div>
+<div id="bioAsk"><div class="c">
+  <div style="font-size:40px">🙂 👆</div>
+  <h3 id="baT"></h3><p id="baP"></p>
+  <button class="lb" type="button" onclick="bioSetup()" id="baYes"></button>
+  <button class="lb pin" type="button" onclick="bioNo()" id="baNo"></button>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
+<script>
+  /* Menu, login & page semua datang dari Google Apps Script (?page=home).
+     Bila tambah / ubah page dalam Apps Script, fail ni TAK perlu diupload semula. */
+  var BASE = 'https://script.google.com/macros/s/AKfycbxFhdOWmBzxufssJ9pHGkKkNP2pdJ_28yonY36xhjbzyCicwwwiE1t_D9kJ8UYPD6i_/exec';
+  var OK_URL = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?page=\w+)?$/;   // hanya app Apps Script MKA
+  var fr = document.getElementById('fr'), frH = document.getElementById('frH'), bar = document.getElementById('bar'), cur = 'home', HOME_OK = false;
+
+  // Token login disimpan dalam app (GitHub) -> dihantar ke setiap page supaya staff tak perlu login semula
+  function withTok(src) { var t = ls('mkaTok'); return t && !/[?&]relogin=1/.test(src) ? src + (src.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(t) : src; }
+  // iframe baru setiap kali: tak tambah sejarah "back" dalam iframe
+  function fresh(el, src) {
+    var nf = el.cloneNode(false); nf.removeAttribute('src');
+    if (src) {
+      document.getElementById('load').style.display = 'flex';
+      nf.onload = function () { document.getElementById('load').style.display = 'none'; };
+      nf.src = withTok(src);
+    }
+    el.parentNode.replaceChild(nf, el); return nf;
+  }
+  /* Form yang dah dibuka disimpan hidup di belakang (maks 3, 15 minit) + form utama dimuat awal
+     -> buka form kali kedua / form utama terus keluar tanpa loading */
+  var PG = {}, CURP = null, PG_MAX = 3, PG_AGE = 15 * 60e3;
+  function loadUi(on) { document.getElementById('load').style.display = on ? 'flex' : 'none'; }
+  function mkFrame(src, show) {
+    var f = document.createElement('iframe');
+    f.setAttribute('allow', 'camera; geolocation; clipboard-write'); f.title = 'MKA Store'; f.className = show ? '' : 'off';
+    var rec = { el: f, t: Date.now(), ready: false };
+    f.onload = function () { rec.ready = true; if (CURP === rec) loadUi(false); };
+    f.src = withTok(src); document.getElementById('wrap').appendChild(f);
+    return rec;
+  }
+  function dropPage(url) { if (PG[url]) { try { PG[url].el.remove(); } catch (e) {} delete PG[url]; } }
+  function clearPages() { Object.keys(PG).forEach(dropPage); CURP = null; }
+  function trimPages() {
+    var ks = Object.keys(PG); if (ks.length <= PG_MAX) return;
+    ks.filter(function (k) { return PG[k] !== CURP; }).sort(function (a, b) { return PG[a].t - PG[b].t; }).slice(0, ks.length - PG_MAX).forEach(dropPage);
+  }
+  function hidePages() { Object.keys(PG).forEach(function (k) { PG[k].el.classList.add('off'); }); }
+  function showPage(url, force) {
+    frH.classList.add('off'); hidePages();
+    var p = PG[url];
+    if (p && (force || Date.now() - p.t > PG_AGE)) { dropPage(url); p = null; }
+    if (!p) { p = PG[url] = mkFrame(url, true); trimPages(); }
+    p.el.classList.remove('off'); CURP = p; loadUi(!p.ready);
+  }
+  function preload(url) { if (!OK_URL.test(String(url || '')) || PG[url]) return; PG[url] = mkFrame(url, false); trimPages(); }
+  function load(src) { showPage(src); }
+  // Menu (home) disimpan hidup di belakang -> balik ke menu terus keluar, tak perlu loading semula
+  function home(force) {
+    cur = 'home'; bar.classList.remove('on'); hidePages(); CURP = null;
+    if (force || !HOME_OK) { frH = fresh(frH, BASE + '?page=home'); HOME_OK = true; }
+    else document.getElementById('load').style.display = 'none';
+    frH.classList.remove('off');
+    if (location.hash) history.replaceState(null, '', location.pathname);
+  }
+  function openPage(url, title) {
+    if (!OK_URL.test(String(url || ''))) return;
+    if (cur === 'home') { try { history.pushState({ mka: 1 }, ''); } catch (e) {} }   // butang / gerak "back" phone -> balik menu
+    cur = url;
+    document.getElementById('title').textContent = title || 'MKA';
+    bar.classList.add('on');
+    load(url);
+  }
+  function goBack() { if (cur === 'home') return; home(); if (history.state && history.state.mka) { try { history.back(); } catch (e) {} } }
+  window.addEventListener('popstate', function () { if (cur !== 'home') home(); });
+  // Slide dari tepi kiri ke kanan = balik ke menu
+  (function () {
+    var edge = document.getElementById('edge'), wrap = document.getElementById('wrap'), hint = document.getElementById('backHint'), x0 = 0, y0 = 0, dx = 0, on = false;
+    edge.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; on = true; wrap.classList.add('drag'); }, { passive: true });
+    edge.addEventListener('touchmove', function (e) {
+      if (!on) return;
+      var t = e.touches[0]; dx = Math.max(0, t.clientX - x0);
+      if (Math.abs(t.clientY - y0) > 60 && dx < 30) { on = false; wrap.style.transform = ''; return; }
+      wrap.style.transform = 'translateX(' + Math.min(dx, window.innerWidth) * 0.6 + 'px)';
+      hint.style.opacity = Math.min(1, dx / 90); hint.style.transform = 'scale(' + (dx > 90 ? 1.1 : 0.6 + dx / 225) + ')';
+      e.preventDefault();
+    }, { passive: false });
+    function end() {
+      if (!on) return; on = false; wrap.classList.remove('drag');
+      var go = dx > 90;
+      wrap.style.transform = go ? 'translateX(100%)' : ''; hint.style.opacity = 0; hint.style.transform = 'scale(.6)';
+      if (go) setTimeout(function () { goBack(); wrap.classList.add('drag'); wrap.style.transform = ''; setTimeout(function () { wrap.classList.remove('drag'); }, 50); }, 180);
+    }
+    edge.addEventListener('touchend', end); edge.addEventListener('touchcancel', end);
+  })();
+  function reload() { if (cur === 'home') home(true); else showPage(cur, true); }
+
+  // Mesej dari page home (Apps Script): { mka:'open', page, title }
+  window.addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(String(e.origin).replace(/^https:\/\//, '').replace(/^/, '.'))) return;
+    var d = e.data || {};
+    if (d.mka === 'open') openPage(d.url || (BASE + (d.page === 'yellow' ? '' : '?page=' + d.page)), d.title);
+    if (d.mka === 'home') home();
+    if (d.lang) setLangW(d.lang);
+    if (d.mka === 'pre' && d.urls) setTimeout(function () { [].concat(d.urls).slice(0, 2).forEach(preload); }, 1500);
+    if (d.mka === 'ses') { if ((d.ses || '') !== (ls('mkaTok') || '')) clearPages(); ls('mkaTok', d.ses || null); onSession(d.ses || ''); bioSession(d.ses || '', d.name || ''); }
+    if (d.mka === 'bell') bellAsk();
+    if (d.mka === 'rec') recStart(d, e.source);
+    if (d.mka === 'recStop') recStop();
+  });
+
+  /* ---------- Push notification (Firebase Cloud Messaging) ---------- */
+  var PUSH = null, SES = '';
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function pushOk() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function getCfg() {
+    if (PUSH) return Promise.resolve(PUSH);
+    return fetch(BASE + '?api=pushcfg&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { PUSH = j; return j; });
+  }
+  function api(body) { return fetch(BASE, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function onSession(ses) {
+    SES = ses;
+    if (!pushOk()) return;
+    if (!ses) {   // logout: buang phone ni dari senarai notifikasi
+      var t = ls('mkaFcm'); ls('mkaRegFor', null); bell(false);
+      if (t) api({ api: 'regpush', fcm: t, off: true }).catch(function () {});
+      return;
+    }
+    getCfg().then(function (c) {
+      if (!c || c.off) return;
+      if (Notification.permission === 'granted') return register();
+      if (Notification.permission === 'default' && ls('mkaBellLater') !== new Date().toDateString()) bell(true);
+    }).catch(function () {});
+  }
+  /* Bahasa ikut pilihan dalam menu MKA Store (English / 中文 / မြန်မာ) */
+  var LANG = ls('mkaLangW') || 'en';
+  var BT = {
+    en: { q: '🔔 Turn on notifications?', later: 'Later', on: 'Turn on', ok: 'OK',
+      noSup: 'This phone/browser cannot get notifications. iPhone: open the app from the Home Screen icon (iOS 16.4+).',
+      notSet: 'Notifications are not set up yet. Please try again later.', isOn: '✅ Notifications are ON for this phone.',
+      blocked: 'Notifications are blocked. Open phone Settings > Notifications, allow MKA Store / Chrome, then tap 🔔 again.',
+      denied: 'Notifications not allowed. Open phone Settings > Notifications to allow them.', fail: 'Cannot connect. Please try again.',
+      hi: 'Hi, ', face: 'Face ID', finger: 'Fingerprint', pin: 'Use PIN', scan: 'Scan your face or finger to open', retry: 'Not recognised. Tap Face ID or Fingerprint to try again.',
+      askT: 'Open with Face ID / fingerprint?', askP: 'Next time just look at the phone or touch the finger sensor – no need to type PIN.', yes: 'Yes, turn on', no: 'Not now',
+      bioOk: '✅ Face ID / fingerprint is ON for this phone.', bioFail: 'Could not turn on. Make sure Face ID / fingerprint is set up in phone Settings.',
+      recT: 'Speak now…', recS: 'Say the items and quantity', recStop: '⏹ Done', recSend: 'Sending to AI…', micNo: 'Microphone not allowed. Allow the microphone for MKA Store in phone Settings.' },
+    zh: { q: '🔔 开启通知？', later: '稍后', on: '开启', ok: '好',
+      noSup: '这部手机/浏览器不支持通知。iPhone：请从主屏幕图标打开（iOS 16.4 以上）。',
+      notSet: '通知还没设置好，请稍后再试。', isOn: '✅ 这部手机的通知已开启。',
+      blocked: '通知被阻止了。请到手机 设置 > 通知，允许 MKA Store / Chrome，然后再按 🔔。',
+      denied: '没有允许通知。请到手机 设置 > 通知 开启。', fail: '无法连接，请再试一次。',
+      hi: '你好，', face: '面容 ID', finger: '指纹', pin: '用 PIN', scan: '扫描面容或指纹打开', retry: '未能识别。请按 面容 ID 或 指纹 再试。',
+      askT: '用面容 ID / 指纹打开？', askP: '下次只要看手机或按指纹，不用输入 PIN。', yes: '好，开启', no: '暂时不用',
+      bioOk: '✅ 这部手机已开启面容 ID / 指纹。', bioFail: '无法开启。请先在手机设置里设定面容 ID / 指纹。',
+      recT: '请说话…', recS: '说出物品和数量', recStop: '⏹ 完成', recSend: '正在发送给 AI…', micNo: '没有麦克风权限。请在手机设置里允许 MKA Store 使用麦克风。' },
+    my: { q: '🔔 အသိပေးချက် ဖွင့်မလား?', later: 'နောက်မှ', on: 'ဖွင့်မည်', ok: 'OK',
+      noSup: 'ဤဖုန်း/browser တွင် အသိပေးချက် မရနိုင်ပါ။ iPhone: Home Screen အိုင်ကွန်မှ ဖွင့်ပါ (iOS 16.4+)။',
+      notSet: 'အသိပေးချက် မပြင်ဆင်ရသေးပါ။ နောက်မှ ထပ်ကြိုးစားပါ။', isOn: '✅ ဤဖုန်းအတွက် အသိပေးချက် ဖွင့်ထားပြီး။',
+      blocked: 'အသိပေးချက် ပိတ်ထားသည်။ ဖုန်း Settings > Notifications တွင် MKA Store / Chrome ကို ခွင့်ပြုပြီး 🔔 ကို ထပ်နှိပ်ပါ။',
+      denied: 'အသိပေးချက် ခွင့်မပြုပါ။ ဖုန်း Settings > Notifications တွင် ခွင့်ပြုပါ။', fail: 'ချိတ်ဆက်၍ မရပါ။ ထပ်ကြိုးစားပါ။',
+      hi: 'မင်္ဂလာပါ ', face: 'Face ID', finger: 'လက်ဗွေ', pin: 'PIN သုံးမည်', scan: 'ဖွင့်ရန် မျက်နှာ သို့မဟုတ် လက်ဗွေ စကင်ဖတ်ပါ', retry: 'မသိရှိပါ။ Face ID သို့မဟုတ် လက်ဗွေ ကို ထပ်နှိပ်ပါ။',
+      askT: 'Face ID / လက်ဗွေဖြင့် ဖွင့်မလား?', askP: 'နောက်တစ်ခါ ဖုန်းကိုကြည့်ရုံ သို့မဟုတ် လက်ဗွေထိရုံသာ – PIN ရိုက်စရာမလို။', yes: 'ဖွင့်မည်', no: 'နောက်မှ',
+      bioOk: '✅ ဤဖုန်းအတွက် Face ID / လက်ဗွေ ဖွင့်ပြီး။', bioFail: 'ဖွင့်၍ မရပါ။ ဖုန်း Settings တွင် Face ID / လက်ဗွေ အရင်ထည့်ပါ။',
+      recT: 'ပြောပါ…', recS: 'ပစ္စည်းနှင့် အရေအတွက် ပြောပါ', recStop: '⏹ ပြီးပြီ', recSend: 'AI သို့ ပို့နေသည်…', micNo: 'မိုက်ခရိုဖုန်း ခွင့်မပြုပါ။ ဖုန်း Settings တွင် ခွင့်ပြုပါ။' }
+  };
+  function bt(k) { return (BT[LANG] || BT.en)[k] || BT.en[k]; }
+  function setLangW(l) { if (BT[l]) { LANG = l; ls('mkaLangW', l); } }
+  function bell(on, msg) {
+    document.getElementById('bellTxt').textContent = msg || bt('q');
+    document.getElementById('bellYes').textContent = bt('on');
+    document.getElementById('bellYes').style.display = msg ? 'none' : '';
+    document.getElementById('bellNo').textContent = msg ? bt('ok') : bt('later');
+    document.getElementById('bell').classList.toggle('on', !!on);
+  }
+  // Butang 🔔 dalam menu: hidupkan semula bila-bila masa
+  function bellAsk() {
+    if (!pushOk()) return bell(true, bt('noSup'));
+    getCfg().then(function (c) {
+      if (!c || c.off) return bell(true, bt('notSet'));
+      if (Notification.permission === 'granted') { ls('mkaRegFor', null); register(); return bell(true, bt('isOn')); }
+      if (Notification.permission === 'denied') return bell(true, bt('blocked'));
+      bell(true);
+    }).catch(function () { bell(true, bt('fail')); });
+  }
+  function bellLater() { if (document.getElementById('bellYes').style.display !== 'none') ls('mkaBellLater', new Date().toDateString()); bell(false); }
+  function bellYes() {
+    bell(false);
+    Notification.requestPermission().then(function (p) {
+      if (p === 'granted') { register(); bell(true, bt('isOn')); }
+      else bell(true, bt('denied'));
+    });
+  }
+  function register() {
+    if (!window.firebase || !PUSH || PUSH.off) return setTimeout(register, 800);
+    if (!firebase.apps.length) firebase.initializeApp(PUSH.cfg);
+    navigator.serviceWorker.ready.then(function (reg) {
+      return firebase.messaging().getToken({ vapidKey: PUSH.vapid, serviceWorkerRegistration: reg });
+    }).then(function (tok) {
+      if (!tok) return;
+      var key = tok + '|' + SES;
+      if (ls('mkaRegFor') === key) return;   // dah daftar
+      return api({ api: 'regpush', fcm: tok, ses: SES }).then(function (r) { if (r && r.ok) { ls('mkaFcm', tok); ls('mkaRegFor', key); } });
+    }).catch(function (e) { console.warn('push', e); });
+  }
+
+  // Buka terus page dari notifikasi: .../#warehouse, #superior, #yellow2, #production
+  var TITLES = { yellow2: '🟡 YELLOW FORM (APPROVAL)', yellow: '📝 YELLOW FORM', production: '🌸 PINK FORM', blue: '🧰 BLUE FORM',
+    warehouse: '🏭 MATERIAL REQUISITION', superior: '🧑‍💼 APPROVAL (HOD)', dashboard: '📊 MKA DASHBOARD',
+    myyellow: '📋 MY YELLOW FORMS', mypink: '📋 MY PINK FORMS' };
+  function fromHash() {
+    var k = location.hash.slice(1);
+    if (TITLES[k]) { openPage(BASE + (k === 'yellow' ? '' : '?page=' + k), TITLES[k]); return true; }
+    return false;
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  /* ---------- Face ID / cap jari (WebAuthn, kunci dalam phone) ----------
+     Login pertama guna PIN. Lepas tu app tanya nak guna Face ID / cap jari.
+     Phone yang pilih sendiri: iPhone = Face ID / Touch ID, Android = cap jari / muka. PIN sentiasa boleh. */
+  var BIO = null, STARTED = false, HIDDEN_AT = 0, ASKED = false;
+  try { BIO = JSON.parse(ls('mkaBio') || 'null'); } catch (e) {}
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function bioCan() {
+    if (!window.PublicKeyCredential || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return Promise.resolve(false);
+    return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; });
+  }
+  function lockTexts() {
+    document.getElementById('lkHi').textContent = BIO ? bt('hi') + BIO.name : 'MKA Store';
+    document.getElementById('lkFace').textContent = bt('face');
+    document.getElementById('lkFinger').textContent = bt('finger');
+    document.getElementById('lkPin').textContent = bt('pin');
+  }
+  function showLock(msg) { lockTexts(); document.getElementById('lkMsg').textContent = msg || bt('scan'); document.getElementById('lock').classList.add('on'); }
+  function start() { document.getElementById('lock').classList.remove('on'); if (!STARTED) { STARTED = true; if (!fromHash()) home(); } }
+  var BUSY = false;
+  function unlock() {
+    if (BUSY || !BIO) return; BUSY = true;
+    navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(BIO.id) }], userVerification: 'required', timeout: 60000 } })
+      .then(function (c) { BUSY = false; if (c) start(); else showLock(bt('retry')); })
+      .catch(function () { BUSY = false; showLock(bt('retry')); });
+  }
+  function usePin() {   // buka page login, nama & department dah terisi, masuk PIN
+    document.getElementById('lock').classList.remove('on');
+    STARTED = true; cur = 'home'; bar.classList.remove('on'); clearPages(); frH = fresh(frH, BASE + '?page=home&relogin=1'); HOME_OK = true; frH.classList.remove('off');
+  }
+  function bioSession(ses, name) {
+    if (!ses) { BIO = null; ls('mkaBio', null); return; }   // logout = buang Face ID phone ni
+    if (!name || ASKED || (BIO && BIO.name === name) || ls('mkaBioNo') === name) return;
+    bioCan().then(function (ok) {
+      if (!ok) return;
+      ASKED = true; NAME = name;
+      document.getElementById('baT').textContent = bt('askT');
+      document.getElementById('baP').textContent = bt('askP');
+      document.getElementById('baYes').textContent = bt('yes');
+      document.getElementById('baNo').textContent = bt('no');
+      document.getElementById('bioAsk').classList.add('on');
+    });
+  }
+  var NAME = '';
+  function bioNo() { ls('mkaBioNo', NAME); document.getElementById('bioAsk').classList.remove('on'); }
+  function bioSetup() {
+    document.getElementById('bioAsk').classList.remove('on');
+    navigator.credentials.create({ publicKey: {
+      challenge: rnd(32), rp: { name: 'MKA Store' },
+      user: { id: rnd(16), name: NAME, displayName: NAME },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none' } })
+      .then(function (c) { BIO = { id: b64(c.rawId), name: NAME }; ls('mkaBio', JSON.stringify(BIO)); ls('mkaBioNo', null); bell(true, bt('bioOk')); })
+      .catch(function () { bell(true, bt('bioFail')); });
+  }
+  // Keluar app lebih 3 minit -> kunci semula
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { HIDDEN_AT = Date.now(); return; }
+    if (BIO && HIDDEN_AT && Date.now() - HIDDEN_AT > 3 * 60000 && !document.getElementById('lock').classList.contains('on')) { showLock(); unlock(); }
+  });
+
+  /* ---------- ✨ AI: rakam suara (borang dalam iframe tak boleh guna mic) ----------
+     Rakaman ditukar ke WAV 16kHz, dihantar terus ke Apps Script; borang ambil keputusan sendiri. */
+  var REC = null;
+  function recMsg(src, id, state, msg) { try { src.postMessage({ mka: 'recState', id: id, state: state, msg: msg || '' }, '*'); } catch (e) {} }
+  function recStart(d, src) {
+    if (REC) return;
+    var id = String(d.id || '').replace(/[^\w-]/g, '').slice(0, 40), kind = d.kind === 'pink' ? 'pink' : 'yellow';
+    if (!id) return;
+    if (d.lang) setLangW(d.lang === 'ms' ? 'en' : d.lang);
+    if (!navigator.mediaDevices || !window.MediaRecorder) return recMsg(src, id, 'error', bt('micNo'));
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var chunks = [], mr = new MediaRecorder(stream);
+      REC = { mr: mr, stream: stream, id: id, src: src, kind: kind, t: setTimeout(recStop, 45000) };
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        document.getElementById('recT').textContent = bt('recSend'); document.getElementById('recS').textContent = '';
+        document.getElementById('recStop').style.display = 'none';
+        toWav(new Blob(chunks, { type: mr.mimeType || 'audio/mp4' })).then(function (b64) {
+          recMsg(src, id, 'sent');
+          document.getElementById('rec').classList.remove('on'); REC = null;
+          return api({ api: 'aivoice', id: id, kind: kind, mime: 'audio/wav', audio: b64 });
+        }).catch(function (e) { document.getElementById('rec').classList.remove('on'); REC = null; recMsg(src, id, 'error', String(e && e.message || e)); });
+      };
+      mr.start();
+      recMsg(src, id, 'recording');   // beritahu borang: app dah mula rakam
+      document.getElementById('recT').textContent = bt('recT'); document.getElementById('recS').textContent = bt('recS');
+      document.getElementById('recStop').textContent = bt('recStop'); document.getElementById('recStop').style.display = '';
+      document.getElementById('rec').classList.add('on');
+    }).catch(function () { recMsg(src, id, 'error', bt('micNo')); });
+  }
+  function recStop() { if (REC && REC.mr.state === 'recording') { clearTimeout(REC.t); REC.mr.stop(); } }
+  // Tukar rakaman (webm / mp4) -> WAV mono 16kHz base64 (format yang AI terima)
+  function toWav(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+      return new Promise(function (ok, bad) { ac.decodeAudioData(buf, ok, bad); }).then(function (ab) {
+        try { ac.close(); } catch (e) {}
+        var rate = 16000, len = Math.max(1, Math.ceil(ab.duration * rate));
+        var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(1, len, rate), s = oc.createBufferSource();
+        s.buffer = ab; s.connect(oc.destination); s.start(0);
+        return oc.startRendering();
+      });
+    }).then(function (out) {
+      var pcm = out.getChannelData(0), n = pcm.length, dv = new DataView(new ArrayBuffer(44 + n * 2));
+      function w(o, str) { for (var i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); }
+      w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
+      for (var i = 0; i < n; i++) { var v = Math.max(-1, Math.min(1, pcm[i])); dv.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+      var bytes = new Uint8Array(dv.buffer), bin = '', CH = 0x8000;
+      for (var k = 0; k < bytes.length; k += CH) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + CH));
+      return btoa(bin);
+    });
+  }
+
+  if (BIO) { showLock(); bioCan().then(function (ok) { if (ok) unlock(); else { BIO = null; ls('mkaBio', null); start(); } }); }
+  else start();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
