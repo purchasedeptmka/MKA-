@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head><script>window.V2P = {"production":"production.html","mypink":"mypink.html","myprodrsc":"myprodrsc.html","myqcrsc":"myqcrsc.html","yellow2":"yellow2.html","myyellow":"myyellow.html","returnform":"returnform.html","rsc":"rsc.html","myrsc":"myrsc.html","warehouse":"warehouse.html","blue":"blue.html"};</script><meta charset="utf-8"><title>MKA Store</title><script>window.MKA_RELOGIN=/[?&]relogin=1\b/.test(location.search);</script><script src="mka-bridge.js"></script>
+<head><script>window.V2P = {"production":"production.html","mypink":"mypink.html","myprodrsc":"myprodrsc.html","myqcrsc":"myqcrsc.html","yellow2":"yellow2.html","myyellow":"myyellow.html","returnform":"returnform.html","rsc":"rsc.html","myrsc":"myrsc.html","warehouse":"warehouse.html","blue":"blue.html","pocheck":"pocheck.html","stockcount":"stockcount.html","scboard":"scboard.html"};function v2u(k,u,url){if(!(window.V2P&&V2P[k])||!u)return u||url;var q=u.split("?")[1]||"";return q?url+(url.indexOf("?")>=0?"&":"?")+q:url;}</script><meta charset="utf-8"><title>MKA Store</title><script>window.MKA_RELOGIN=/[?&]relogin=1\b/.test(location.search);</script><script src="mka-bridge.js"></script>
 <base target="_top">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -324,8 +324,8 @@
     var url = (window.V2P && V2P[k]) ? new URL(V2P[k] + location.search, location.href).href : (ME && ME.ext && ME.ext[k]) || (EXEC + (k === 'yellow' ? '?' : '?page=' + k + '&') + 't=' + encodeURIComponent((ME && ME.token) || ''));
     if (SSO_APPS[k] && ME && ME.ext && ME.ext[k]) {
       var c = EXT_SSO[k];
-      if (c && c.u && Date.now() - c.t < 8 * 60000) { delete EXT_SSO[k]; extSso(k); return goPage(k, c.u); }
-      return extSso(k, function (u) { goPage(k, u || url); });
+      if (c && c.u && Date.now() - c.t < 8 * 60000) { delete EXT_SSO[k]; extSso(k); return goPage(k, v2u(k, c.u, url)); }
+      return extSso(k, function (u) { goPage(k, v2u(k, u, url)); });
     }
     goPage(k, url);
   }
