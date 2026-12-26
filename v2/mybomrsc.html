@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MKA – My BOM RSC</title><script>window.MKA_MODE = 'mybomrsc';</script><script src="mka-bridge.js"></script>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --b:#4338ca; --b2:#6366f1; --g:#6b6b78; --bd:#dcdcf0; --red:#c0392b; --ok:#2e8b57; --warn:#d9822b; --new:#0f766e; --mod:#b45309; }
+  * { box-sizing:border-box; }
+  html { background:#f4f4fb; }
+  body { font-family:Arial,Helvetica,"Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif; margin:0; color:#222; padding-bottom:40px; min-height:100vh; text-transform:uppercase;
+    background:linear-gradient(180deg,#dfe0fb 0,#eff0fb 260px,#f4f4fb 700px) no-repeat; }
+  header { position:sticky; top:0; z-index:5; background:#fff; box-shadow:0 2px 12px rgba(40,40,120,.08); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  header::after { content:''; position:absolute; left:0; right:0; bottom:0; height:4px; background:linear-gradient(90deg,#4338ca,#8b5cf6,#4338ca); }
+  header h1 { margin:0; font-size:18px; color:var(--b); }
+  header .sub { color:var(--g); font-size:12px; margin-top:2px; }
+  header select { width:auto; padding:7px; border-radius:8px; border:1px solid var(--bd); font-size:14px; text-transform:none; }
+  .tag { display:inline-block; background:var(--b); color:#fff; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:bold; margin-right:6px; vertical-align:middle; }
+  main { max-width:900px; margin:0 auto; padding:14px 12px; }
+  .card { background:#fff; border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 4px 18px rgba(40,40,120,.07); border:1px solid #e2e2f3; }
+  .card h2 { margin:0 0 6px; font-size:15px; color:var(--b); }
+  .hint { color:var(--g); font-size:12px; margin:4px 0 8px; }
+  label { display:block; font-size:12px; font-weight:bold; letter-spacing:.4px; color:#3b3b7a; margin:10px 0 4px; }
+  label.rq::after { content:' *'; color:var(--red); }
+  input, select, textarea { width:100%; padding:11px; border:1px solid var(--bd); border-radius:10px; font-size:15px; background:#fcfcff; font-family:inherit; text-transform:uppercase; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--b); box-shadow:0 0 0 3px rgba(67,56,202,.16); background:#fff; }
+  input[readonly] { background:#eeeef8; color:#345; }
+  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 12px; }
+  .s2 { grid-column:span 2; } .s3 { grid-column:1/-1; }
+  .hide { display:none !important; }
+  .btn { background:var(--b); color:#fff; border:none; padding:13px 20px; border-radius:12px; font-size:15px; font-weight:bold; cursor:pointer; box-shadow:0 6px 16px rgba(67,56,202,.28); text-transform:uppercase; }
+  .btn.full { width:100%; margin-top:14px; }
+  .btn.sec { background:#fff; color:var(--g); border:1px solid var(--bd); font-weight:normal; box-shadow:none; }
+  .btn.red { background:var(--red); box-shadow:none; }
+  .btn.ok { background:var(--ok); }
+  .btn:disabled { opacity:.5; }
+  .msg { padding:12px; border-radius:12px; margin-bottom:12px; display:none; font-size:14px; text-transform:none; }
+  .okm { background:#e7f6ec; color:#1d6b35; } .err { background:#fdeaea; color:#a12020; }
+   
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .duo button { padding:12px 6px; border-radius:10px; border:2px solid var(--bd); background:#fff; font-weight:bold; font-size:14px; cursor:pointer; color:#555; text-transform:uppercase; }
+  .duo button.on.n { border-color:var(--new); background:#e3f5f2; color:var(--new); }
+  .duo button.on.m { border-color:var(--mod); background:#fdf1e1; color:var(--mod); }
+  .duo button.on.a { border-color:var(--ok); background:#e7f6ec; color:var(--ok); }
+  .duo button.on.r { border-color:var(--red); background:#fdeaea; color:var(--red); }
+  .duo.three { grid-template-columns:1fr 1fr 1fr; }
+  .duo button.on.x { border-color:#ea580c; background:#fff1e6; color:#c2410c; }
+  .btn.warn { background:#ea580c; }
+  .pdbox { border:2px dashed #0891b2; border-radius:12px; padding:10px 12px; margin-top:12px; background:#f0fbff; }
+  .pdbox h4 { margin:0 0 4px; color:#0e7490; font-size:14px; }
+  .pdr { border:1px solid #bae6fd; background:#f0f9ff; border-radius:10px; padding:8px 10px; font-size:12px; margin-top:8px; }
+  .miss { background:#fff1e6; color:#9a3412; border:1px solid #fdba74; border-radius:10px; padding:8px 10px; font-size:13px; margin-top:8px; font-weight:bold; }
+  .phBtns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btn2 { display:block; text-align:center; background:#f0f0fd; color:var(--b); border:1px dashed var(--b); padding:13px 10px; border-radius:12px; cursor:pointer; font-size:14px; font-weight:bold; margin:0; letter-spacing:0; }
+  .phGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:10px; }
+  .phCard { border:1px solid var(--bd); border-radius:12px; padding:8px; background:#fff; }
+  .phCard.n { border-color:var(--new); box-shadow:inset 0 4px 0 var(--new); } .phCard.m { border-color:var(--mod); box-shadow:inset 0 4px 0 var(--mod); }
+  .phCard .duo button { padding:8px 4px; font-size:12px; }
+  .phImg { position:relative; border-radius:10px; overflow:hidden; aspect-ratio:1/1; background:#f0f0f0; margin:6px 0; }
+  .phImg img { width:100%; height:100%; object-fit:cover; display:block; }
+  .phImg .x { position:absolute; top:4px; right:4px; width:28px; height:28px; border-radius:50%; border:none; background:rgba(0,0,0,.6); color:#fff; font-size:16px; cursor:pointer; }
+  .phImg span { position:absolute; left:4px; bottom:4px; background:rgba(0,0,0,.6); color:#fff; font-size:11px; padding:1px 6px; border-radius:8px; }
+  .phCard input { padding:8px; font-size:13px; }
+  .need { color:var(--red); font-size:12px; font-weight:bold; margin-top:6px; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .colh { font-size:12px; font-weight:bold; padding:6px 10px; border-radius:8px; margin-bottom:6px; }
+  .colh.n { background:#e3f5f2; color:var(--new); } .colh.m { background:#fdf1e1; color:var(--mod); }
+  .vph { border:1px solid var(--bd); border-radius:10px; overflow:hidden; margin-bottom:8px; background:#fff; }
+  .vph a { display:block; aspect-ratio:4/3; background:#eee center/cover no-repeat; }
+  .vph div { padding:6px 8px; font-size:12px; text-transform:none; }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; margin-top:6px; }
+  .thumbs a { display:block; aspect-ratio:1/1; border-radius:10px; background:#eee center/cover no-repeat; border:1px solid var(--bd); }
+   
+  .sec { background:#fff; border-radius:14px; margin-bottom:10px; border:1px solid #e2e2f3; box-shadow:0 3px 12px rgba(40,40,120,.05); overflow:hidden; }
+  .sec > .hd { display:flex; align-items:center; gap:10px; padding:13px 14px; cursor:pointer; }
+  .sec .num { flex:0 0 32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; background:#e6e6f3; color:#777; }
+  .sec.done .num { background:var(--ok); color:#fff; } .sec.cur .num { background:var(--b); color:#fff; box-shadow:0 0 0 4px rgba(67,56,202,.2); }
+  .sec .tt { flex:1; min-width:0; } .sec .tt b { display:block; font-size:14px; } .sec .tt small { display:block; color:var(--g); font-size:12px; margin-top:2px; text-transform:none; }
+  .sec .ar { color:#999; font-size:14px; }
+  .sec.cur { border:2px solid var(--b); } .sec.wait { opacity:.6; }
+  .sec > .bd { padding:0 14px 14px; border-top:1px solid #eee; }
+  .kv { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:13px; margin-top:10px; }
+  .kv div span { display:block; color:var(--g); font-size:11px; } .kv div b { word-break:break-word; }
+  .pill { display:inline-block; font-size:11px; font-weight:bold; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .st-TO.FACTORY, .st-TOFACTORY { background:#fff4d6; color:#8a6100; } .st-BOM { background:#e6ecfd; color:#3949ab; } .st-WAITASSIGN, .st-ASSIGNED { background:#fde8f1; color:#a3245c; }
+  .st-INPROCESS { background:#fce4d6; color:#a14b12; } .st-QC { background:#efe6fb; color:#6b2fb3; } .st-COMPLETE { background:#e7f6ec; color:#1d6b35; } .st-RECEIVED { background:#1d6b35; color:#fff; }
+  .steps { display:flex; gap:4px; margin-top:8px; } .steps i { flex:1; height:6px; border-radius:4px; background:#e3e3f0; } .steps i.on { background:var(--b2); } .steps i.ok { background:var(--ok); }
+  .fc { border:1px solid #e2e2f3; border-radius:14px; padding:12px 14px; margin-bottom:10px; background:#fff; cursor:pointer; box-shadow:0 2px 10px rgba(40,40,120,.04); }
+  .fc.act { border:2px solid var(--b); background:#f6f6ff; }
+  .fc .r1 { display:flex; justify-content:space-between; gap:8px; align-items:center; font-weight:bold; }
+  .fc .mt { color:var(--g); font-size:12px; margin-top:4px; }
+  .fc .todo { color:var(--b); font-size:12px; font-weight:bold; margin-top:6px; }
+  .chips { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; align-items:center; }
+  .chip { padding:8px 12px; border-radius:999px; border:1px solid var(--bd); background:#fff; font-size:13px; cursor:pointer; text-transform:uppercase; }
+  .chip.on { background:var(--b); color:#fff; border-color:var(--b); }
+  .scan { border:2px dashed var(--warn); border-radius:12px; padding:12px; background:#fff9f0; margin-top:10px; }
+  .scan.okd { border-color:var(--ok); background:#ecf8f0; border-style:solid; }
+  .scan .lb { font-weight:bold; font-size:14px; margin-bottom:8px; }
+  .scan .lnk { font-size:12px; color:var(--g); text-decoration:underline; cursor:pointer; margin-top:8px; display:inline-block; }
+  .wait { color:var(--g); font-size:13px; padding:10px 0 2px; }
+  .hist { font-size:12px; color:#555; margin-top:6px; text-transform:none; } .hist div { padding:3px 0; border-bottom:1px dashed #eee; }
+  .back { margin-bottom:10px; }
+  .fhd { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+  .fhd h2 { font-size:18px; margin:0; }
+  .rej { background:#fdeaea; color:#a12020; border-radius:10px; padding:8px 10px; font-size:13px; margin-top:8px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+  .modal .box { background:#fff; border-radius:16px; max-width:460px; width:100%; padding:18px; box-shadow:0 8px 30px rgba(0,0,0,.25); font-size:14px; line-height:1.5; }
+  .modal h3 { margin:0 0 8px; color:var(--b); } .modal .acts { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+  .hright { display:flex; align-items:center; gap:6px; }
+  .tbtn { border:1px dashed #999; background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; cursor:pointer; }
+  .testbar { display:none; background:repeating-linear-gradient(45deg,#fff3cd,#fff3cd 10px,#ffe69c 10px,#ffe69c 20px); color:#6d4c00; font-weight:bold; text-align:center; padding:8px; font-size:13px; }
+  .testbar .tbtn { margin-left:8px; }
+  body.testmode .testbar { display:block; } body.testmode .tbtn.ton { background:#ffe69c; border-style:solid; }
+  .empty { color:var(--g); font-size:13px; padding:6px 2px; }
+  @media (max-width:640px) { .grid { grid-template-columns:1fr 1fr; } .s2 { grid-column:span 2; } .kv { grid-template-columns:1fr; } .phGrid { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body><script>if(window.MKA_BRIDGE&&MKA_BRIDGE.env==="stg")document.write('<div style="background:repeating-linear-gradient(45deg,#6d28d9,#6d28d9 12px,#7c3aed 12px,#7c3aed 24px);color:#fff;padding:8px 14px;font:700 13px/1.35 system-ui,sans-serif;text-align:center">🧪 STAGING (GitHub v2) – versi test · semua borang jadi TEST</div>')</script><style>#mkaMenuBar,#mkaMenuBar *{text-transform:none!important;letter-spacing:normal}#mkaMenuBar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:12px;padding:10px 14px 12px;background:linear-gradient(135deg,#f05a22 0%,#ff8a3d 100%);border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(240,90,34,.28);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin-bottom:8px}#mkaMenuBar .mb-back{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#c2410c;text-decoration:none;border-radius:999px;padding:7px 15px 7px 8px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .12s}#mkaMenuBar .mb-back:active{transform:scale(.95)}#mkaMenuBar .mb-back i{font-style:normal;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f05a22,#ff8a3d);color:#fff;display:grid;place-items:center;font-size:16px;line-height:1;padding-bottom:2px}#mkaMenuBar .mb-logo{width:34px;height:34px;border-radius:10px;background:#fff;padding:3px;box-shadow:0 2px 6px rgba(0,0,0,.15);flex:none}#mkaMenuBar .mb-t{color:#fff;line-height:1.15}#mkaMenuBar .mb-t b{display:block;font-size:16px;letter-spacing:.2px}#mkaMenuBar .mb-t small{font-size:11.5px;opacity:.88}</style><div id="mkaMenuBar"><a class="mb-back" href="home.html" target="_top" onclick="try{window.open(this.href,'_top');return false;}catch(e){}"><i>‹</i>Menu</a><img class="mb-logo" alt="MKA" src="data:image/png;base64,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"><div class="mb-t"><b>MKA Store</b><small>MKA Cabinet Design</small></div></div><script>(function(){try{var ao=location.ancestorOrigins;if(ao&&ao.length&&!/script\.google\.com$/.test(ao[ao.length-1])){var b=document.getElementById("mkaMenuBar");if(b)b.remove();}}catch(e){}})();</script><script>try{document.querySelector("#mkaMenuBar a").href="home.html"+location.search;}catch(e){}</script>
+<header>
+  <div><h1><span class="tag">RSC</span><span id="ttl"></span></h1><div class="sub" id="who"></div></div>
+  <div class="hright"><button type="button" class="tbtn ton" onclick="testOn()" title="Admin TEST mode">🧪</button>
+    <select id="lang" onchange="setLang(this.value)" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="my">မြန်မာ</option></select></div>
+</header>
+<div class="testbar">🧪 TEST MODE – ADMIN · NO. RSC-90001+ · 测试模式<button type="button" class="tbtn" onclick="testOff()">✖ EXIT TEST</button></div>
+<main>
+  <div id="msg" class="msg"></div>
+  <div id="view"><div class="empty">LOADING…</div></div>
+</main>
+<div id="modal" class="modal hide"><div class="box">
+  <h3 id="mTitle"></h3><div id="mBody"></div>
+  <div class="acts"><button id="mNo" class="btn sec"></button><button id="mGo" class="btn"></button></div>
+</div></div>
+<script>
+  var MODE = window.MKA_MODE || 'rsc';
+  var T = {
+    en: { t_rsc:'RSC FORM / REWORK SC FORM', t_myrsc:'MY INSTALLER RSC', t_mybomrsc:'MY BOM RSC', t_myprodrsc:'MY PRODUCTION RSC', t_myqcrsc:'MY QC PRODUCTION RSC',
+      s1:'INSTALLER', s2:'LOGISTIC – BRING BACK', s3:'BOM', s4:'PRODUCTION', s5:'QC', s6:'COMPLETE',
+      w1:'Installer submits photos (MAKE NEW / MODIFY)', w2:'Bring item to factory, scan PENDING RSC + photo', w3:'BOM draws new drawing', w4:'Supervisor assigns, staff scans & works on item',
+      w5:'QC accept / reject, scan DONE RSC', w6:'Installer gets notification: ready at DONE RSC', s7:'DONE RECEIVED (INSTALLER)', w7:'Installer collects own item at DONE RSC with photo proof', pdHead:'UPDATED DRAWING (PRODUCTION)', pdHint:'Upload the updated drawing photos (can add many) and remark. You can update again later.', pdPh:'Drawing photos', pdBtn:'💾 SAVE DRAWING', recvHint:'Collect your item at DONE RSC, scan the location QR and take photo as proof.', recvBtn:'✅ DONE RECEIVED', waitRecv:'Waiting {n} to collect at DONE RSC.', recvBy:'Received by',
+      login:'Login', loginHint:'Login with your department, name and PIN (same as MKA Store).', dept:'Department', name:'Name', pin:'PIN', pickName:'-- choose name --', pick:'-- choose --',
+      sc:'SC number', date:'Date', set:'Set', carrier:'Bring back by (lorry / installer)', carrierHint:'This person will see the form in MY INSTALLER RSC and must scan PENDING RSC at the factory.',
+      remark:'Remark', photos:'Photos', addCam:'📷 Take photo', addGal:'🖼 Gallery', mkNew:'MAKE NEW', modify:'MODIFY', phRemark:'Remark for this photo', needPh:'At least 1 photo is required.',
+      needKind:'Choose MAKE NEW or MODIFY for every photo.', submitRsc:'SUBMIT RSC', sending:'SENDING…', fill:'Please fill in:', cNo:'Back', cGo:'Submit',
+      scanPend:'📷 SCAN QR: PENDING RSC', scanDone:'📷 SCAN QR: DONE RSC', scanned:'✅ Location scanned', notScanned:'Not scanned yet', typeCode:'Scan not working? Type backup code',
+      askCode:'Type the backup code printed under the QR:', badQr:'Wrong QR. Please scan the {loc} location QR.', noQr:'No QR found in photo. Take a closer photo of the QR.',
+      arriveHint:'Put the item at PENDING RSC, scan the location QR, take photo, then submit.', arriveBtn:'SUBMIT – SEND TO BOM', waitCarrier:'Waiting {n} to bring item to factory.',
+      bomName:'BOM staff', bomType:'Type', bomPh:'New drawing (photo)', bomBtn:'SUBMIT – SEND TO PRODUCTION', waitBom:'Waiting BOM (ONN / HAZIQ / ARIEN).',
+      assignTo:'Assign to production staff', assignBtn:'ASSIGN', reassign:'Change staff', waitAssign:'Waiting production supervisor to assign.',
+      pickHint:'Go to PENDING RSC, take the item and scan the location QR.', pickBtn:'I TAKE THIS ITEM', waitPick:'Waiting {n} to take the item.',
+      qcTo:'Send to QC (name)', prodPh:'Photo after work', prodBtn:'SUBMIT – SEND TO QC', waitProd:'{n} is working on this item.',
+      qcRes:'QC result', accept:'ACCEPT', reject:'REJECT', missing:'ITEM MISSING', missWhat:'Which item is missing?', missHint:'Write the missing item(s), take photo as proof, put the item at DONE RSC and scan the location QR.', rejReason:'Reject reason', doneHint:'Put the item at DONE RSC, scan the location QR, take photo.', qcBtn:'SUBMIT QC', waitQc:'Waiting QC: {n}.',
+      completeAt:'Ready at location', by:'By', at:'At', assignedTo:'Assigned to', pickedAt:'Picked up', qcBy:'QC', result:'Result', type:'Type',
+      submittedBy:'Submitted by', status:'Status', location:'Location', history:'History', back:'← BACK', refresh:'⟳ REFRESH', del:'🗑 DELETE', delAsk:'Delete this RSC form?',
+      f_todo:'To do', f_open:'In progress', f_done:'Complete', f_all:'All', none:'No RSC form here.', todo:'👉 Action needed from you', myForms:'My RSC forms (status)',
+      newForm:'+ NEW RSC FORM', okSent:'{no} submitted. {n} will get a notification.', okDone:'Saved: {no} → {s}', rejHist:'QC reject', loading:'Loading…',
+      'TO FACTORY':'TO FACTORY', 'BOM':'AT BOM', 'WAIT ASSIGN':'WAIT ASSIGN', 'ASSIGNED':'ASSIGNED', 'IN PROCESS':'IN PRODUCTION', 'QC':'AT QC', 'COMPLETE':'COMPLETE – COLLECT', 'RECEIVED':'RECEIVED',
+      noLogin:'Please login first.', photosOf:'{n} photo(s)' },
+    zh: { t_rsc:'RSC 返工单', t_myrsc:'我的安装 RSC', t_mybomrsc:'我的 BOM RSC', t_myprodrsc:'我的生产 RSC', t_myqcrsc:'我的 QC 生产 RSC',
+      s1:'安装员', s2:'物流 – 带回工厂', s3:'BOM', s4:'生产', s5:'QC 质检', s6:'完成',
+      w1:'安装员提交照片（新做 / 修改）', w2:'带回工厂，扫描 PENDING RSC + 拍照', w3:'BOM 画新图', w4:'主管分配，员工扫描取货并制作', w5:'QC 接受 / 拒绝，扫描 DONE RSC', w6:'安装员收到通知：在 DONE RSC 取货', s7:'已领取（安装员）', w7:'安装员本人到 DONE RSC 领取并拍照作证明', pdHead:'更新图纸（生产）', pdHint:'上传更新后的图纸照片（可多张）和备注，之后可再更新。', pdPh:'图纸照片', pdBtn:'💾 保存图纸', recvHint:'到 DONE RSC 领取你的货，扫描位置 QR 并拍照作证明。', recvBtn:'✅ 已领取 DONE RECEIVED', waitRecv:'等待 {n} 到 DONE RSC 领取。', recvBy:'领取人',
+      login:'登录', loginHint:'用部门、姓名和 PIN 登录（与 MKA Store 相同）。', dept:'部门', name:'姓名', pin:'PIN', pickName:'-- 选择姓名 --', pick:'-- 选择 --',
+      sc:'SC 编号', date:'日期', set:'套 (SET)', carrier:'由谁带回（罗厘 / 安装员）', carrierHint:'此人会在“我的安装 RSC”看到此单，到工厂后必须扫描 PENDING RSC。',
+      remark:'备注', photos:'照片', addCam:'📷 拍照', addGal:'🖼 相册', mkNew:'新做', modify:'修改', phRemark:'此照片备注', needPh:'至少需要 1 张照片。',
+      needKind:'每张照片请选择 新做 或 修改。', submitRsc:'提交 RSC', sending:'提交中…', fill:'请填写：', cNo:'返回', cGo:'提交',
+      scanPend:'📷 扫描 QR：PENDING RSC', scanDone:'📷 扫描 QR：DONE RSC', scanned:'✅ 位置已扫描', notScanned:'还没扫描', typeCode:'扫描不了？输入备用代码',
+      askCode:'输入 QR 下方的备用代码：', badQr:'QR 不对，请扫描 {loc} 位置 QR。', noQr:'照片里找不到 QR，请靠近再拍。',
+      arriveHint:'把货放在 PENDING RSC，扫描位置 QR，拍照后提交。', arriveBtn:'提交 – 交给 BOM', waitCarrier:'等待 {n} 把货带回工厂。',
+      bomName:'BOM 员工', bomType:'类型', bomPh:'新图（照片）', bomBtn:'提交 – 交给生产', waitBom:'等待 BOM（ONN / HAZIQ / ARIEN）。',
+      assignTo:'分配给生产员工', assignBtn:'分配', reassign:'更换员工', waitAssign:'等待生产主管分配。',
+      pickHint:'到 PENDING RSC 取货并扫描位置 QR。', pickBtn:'我已取货', waitPick:'等待 {n} 取货。',
+      qcTo:'交给 QC（姓名）', prodPh:'完成后照片', prodBtn:'提交 – 交给 QC', waitProd:'{n} 正在制作。',
+      qcRes:'QC 结果', accept:'接受', reject:'拒绝', missing:'缺少物品', missWhat:'缺少哪些物品？', missHint:'写下缺少的物品，拍照作证明，把货放在 DONE RSC 并扫描位置 QR。', rejReason:'拒绝原因', doneHint:'把货放在 DONE RSC，扫描位置 QR 并拍照。', qcBtn:'提交 QC', waitQc:'等待 QC：{n}。',
+      completeAt:'取货位置', by:'由', at:'时间', assignedTo:'分配给', pickedAt:'取货时间', qcBy:'QC', result:'结果', type:'类型',
+      submittedBy:'提交人', status:'状态', location:'位置', history:'记录', back:'← 返回', refresh:'⟳ 刷新', del:'🗑 删除', delAsk:'删除这张 RSC 单？',
+      f_todo:'待办', f_open:'进行中', f_done:'已完成', f_all:'全部', none:'没有 RSC 单。', todo:'👉 需要你处理', myForms:'我的 RSC 单（状态）',
+      newForm:'+ 新 RSC 单', okSent:'{no} 已提交，{n} 会收到通知。', okDone:'已保存：{no} → {s}', rejHist:'QC 拒绝', loading:'加载中…',
+      'TO FACTORY':'待带回', 'BOM':'BOM 处理中', 'WAIT ASSIGN':'待分配', 'ASSIGNED':'已分配', 'IN PROCESS':'生产中', 'QC':'QC 中', 'COMPLETE':'完成 – 待领取', 'RECEIVED':'已领取',
+      noLogin:'请先登录。', photosOf:'{n} 张照片' },
+    my: { t_rsc:'RSC FORM / REWORK SC FORM', t_myrsc:'MY INSTALLER RSC', t_mybomrsc:'MY BOM RSC', t_myprodrsc:'MY PRODUCTION RSC', t_myqcrsc:'MY QC PRODUCTION RSC',
+      s1:'INSTALLER', s2:'LOGISTIC – စက်ရုံသို့ ပြန်ယူ', s3:'BOM', s4:'PRODUCTION', s5:'QC', s6:'ပြီးဆုံး',
+      w1:'Installer ဓာတ်ပုံတင် (အသစ်လုပ် / ပြင်ဆင်)', w2:'စက်ရုံသို့ ယူလာ၊ PENDING RSC scan + ဓာတ်ပုံ', w3:'BOM ပုံအသစ်ဆွဲ', w4:'Supervisor တာဝန်ပေး၊ ဝန်ထမ်း scan ပြီး လုပ်', w5:'QC လက်ခံ / ငြင်း၊ DONE RSC scan', w6:'Installer ထံ အသိပေး: DONE RSC တွင် အသင့်', s7:'လက်ခံပြီး (INSTALLER)', w7:'Installer ကိုယ်တိုင် DONE RSC မှ ယူပြီး ဓာတ်ပုံ အထောက်အထား', pdHead:'ပုံဆွဲ အသစ် (PRODUCTION)', pdHint:'ပုံဆွဲ အသစ် ဓာတ်ပုံများ (အများအပြား) နှင့် မှတ်ချက် တင်ပါ။ နောက်မှ ထပ်ပြင်နိုင်သည်။', pdPh:'ပုံဆွဲ ဓာတ်ပုံ', pdBtn:'💾 ပုံဆွဲ သိမ်းရန်', recvHint:'DONE RSC မှ သင့်ပစ္စည်းယူ၊ QR scan ပြီး ဓာတ်ပုံရိုက်ပါ။', recvBtn:'✅ DONE RECEIVED', waitRecv:'{n} DONE RSC မှ ယူရန် စောင့်နေသည်။', recvBy:'လက်ခံသူ',
+      login:'Login', loginHint:'ဌာန၊ အမည်၊ PIN ဖြင့် login ဝင်ပါ (MKA Store နှင့်တူ)။', dept:'ဌာန', name:'အမည်', pin:'PIN', pickName:'-- အမည်ရွေးပါ --', pick:'-- ရွေးပါ --',
+      sc:'SC နံပါတ်', date:'ရက်စွဲ', set:'SET', carrier:'ပြန်ယူလာမည့်သူ (lorry / installer)', carrierHint:'ဤသူသည် MY INSTALLER RSC တွင် မြင်ရပြီး စက်ရုံတွင် PENDING RSC scan ရမည်။',
+      remark:'မှတ်ချက်', photos:'ဓာတ်ပုံ', addCam:'📷 ဓာတ်ပုံရိုက်', addGal:'🖼 Gallery', mkNew:'အသစ်လုပ် (MAKE NEW)', modify:'ပြင်ဆင် (MODIFY)', phRemark:'ဤပုံအတွက် မှတ်ချက်', needPh:'ဓာတ်ပုံ အနည်းဆုံး 1 ပုံ လိုသည်။',
+      needKind:'ပုံတိုင်းအတွက် MAKE NEW သို့ MODIFY ရွေးပါ။', submitRsc:'RSC တင်ရန်', sending:'ပို့နေသည်…', fill:'ဖြည့်ရန်:', cNo:'နောက်သို့', cGo:'တင်ရန်',
+      scanPend:'📷 QR SCAN: PENDING RSC', scanDone:'📷 QR SCAN: DONE RSC', scanned:'✅ နေရာ scan ပြီး', notScanned:'မ scan ရသေး', typeCode:'Scan မရပါက backup code ရိုက်ပါ',
+      askCode:'QR အောက်ရှိ backup code ရိုက်ပါ:', badQr:'QR မှားသည်။ {loc} QR ကို scan ပါ။', noQr:'ပုံထဲတွင် QR မတွေ့ပါ။ နီးကပ်စွာ ပြန်ရိုက်ပါ။',
+      arriveHint:'ပစ္စည်းကို PENDING RSC တွင်ထား၊ QR scan၊ ဓာတ်ပုံရိုက်ပြီး တင်ပါ။', arriveBtn:'တင်ရန် – BOM သို့', waitCarrier:'{n} စက်ရုံသို့ ယူလာရန် စောင့်နေသည်။',
+      bomName:'BOM ဝန်ထမ်း', bomType:'အမျိုးအစား', bomPh:'ပုံအသစ် (ဓာတ်ပုံ)', bomBtn:'တင်ရန် – PRODUCTION သို့', waitBom:'BOM စောင့်နေသည် (ONN / HAZIQ / ARIEN)။',
+      assignTo:'Production ဝန်ထမ်းထံ တာဝန်ပေး', assignBtn:'တာဝန်ပေး', reassign:'ဝန်ထမ်း ပြောင်း', waitAssign:'Production supervisor တာဝန်ပေးရန် စောင့်နေသည်။',
+      pickHint:'PENDING RSC သို့သွား၊ ပစ္စည်းယူပြီး QR scan ပါ။', pickBtn:'ပစ္စည်း ယူပြီ', waitPick:'{n} ပစ္စည်းယူရန် စောင့်နေသည်။',
+      qcTo:'QC ထံပို့ (အမည်)', prodPh:'ပြီးနောက် ဓာတ်ပုံ', prodBtn:'တင်ရန် – QC သို့', waitProd:'{n} လုပ်နေသည်။',
+      qcRes:'QC ရလဒ်', accept:'လက်ခံ (ACCEPT)', reject:'ငြင်း (REJECT)', missing:'ပစ္စည်း ပျောက် (ITEM MISSING)', missWhat:'မည်သည့်ပစ္စည်း ပျောက်သနည်း?', missHint:'ပျောက်သော ပစ္စည်းကို ရေး၊ အထောက်အထား ဓာတ်ပုံရိုက်၊ DONE RSC တွင်ထားပြီး QR scan ပါ။', rejReason:'ငြင်းရသည့် အကြောင်း', doneHint:'ပစ္စည်းကို DONE RSC တွင်ထား၊ QR scan ပြီး ဓာတ်ပုံရိုက်ပါ။', qcBtn:'QC တင်ရန်', waitQc:'QC စောင့်နေသည်: {n}။',
+      completeAt:'ယူရမည့်နေရာ', by:'သူ', at:'အချိန်', assignedTo:'တာဝန်ယူသူ', pickedAt:'ယူသည့်အချိန်', qcBy:'QC', result:'ရလဒ်', type:'အမျိုးအစား',
+      submittedBy:'တင်သူ', status:'အခြေအနေ', location:'နေရာ', history:'မှတ်တမ်း', back:'← နောက်သို့', refresh:'⟳ REFRESH', del:'🗑 ဖျက်', delAsk:'ဤ RSC ကို ဖျက်မလား?',
+      f_todo:'လုပ်ရန်', f_open:'လုပ်ဆဲ', f_done:'ပြီးဆုံး', f_all:'အားလုံး', none:'RSC မရှိပါ။', todo:'👉 သင်လုပ်ရန် ရှိသည်', myForms:'ကျွန်ုပ်၏ RSC (အခြေအနေ)',
+      newForm:'+ RSC အသစ်', okSent:'{no} တင်ပြီး။ {n} အသိပေးချက် ရမည်။', okDone:'သိမ်းပြီး: {no} → {s}', rejHist:'QC ငြင်း', loading:'Loading…',
+      'TO FACTORY':'စက်ရုံသို့ ယူရန်', 'BOM':'BOM တွင်', 'WAIT ASSIGN':'တာဝန်ပေးရန်', 'ASSIGNED':'တာဝန်ပေးပြီး', 'IN PROCESS':'PRODUCTION လုပ်ဆဲ', 'QC':'QC တွင်', 'COMPLETE':'ပြီးဆုံး – ယူရန်', 'RECEIVED':'လက်ခံပြီး',
+      noLogin:'Login အရင်ဝင်ပါ။', photosOf:'ဓာတ်ပုံ {n}' }
+  };
+</script>
+<script>
+  var LANG = 'en', SES = null, INIT = null, LIST = null, CUR = null, OPEN = {}, PH = {}, SCAN = {}, VAL = {}, busy = false, TEST_PIN = '', FILTER = '', NEWF = false;
+  var STI = { 'TO FACTORY': 1, 'BOM': 2, 'WAIT ASSIGN': 3, 'ASSIGNED': 3, 'IN PROCESS': 3, 'QC': 4, 'COMPLETE': 6, 'RECEIVED': 7 };
+  var LOC = { 'PENDING RSC': ['MKA-LOC:PENDING RSC', 'PRSC'], 'DONE RSC': ['MKA-LOC:DONE RSC', 'DRSC'] };
+
+  function t(k, v) { var s = (T[LANG] && T[LANG][k]) || T.en[k] || k; if (v) for (var x in v) s = String(s).split('{' + x + '}').join(v[x]); return s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function show(type, html) { var m = $('msg'); m.className = 'msg ' + type; m.innerHTML = html; m.style.display = 'block'; window.scrollTo(0, 0); }
+  function hideMsg() { $('msg').style.display = 'none'; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function nk(s) { return String(s || '').toUpperCase().replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function dt(ms) { if (!ms) return ''; var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function dIso(s) { return String(s || '').split('-').reverse().join('/'); }
+  function thumb(u) { var m = /\/d\/([\w-]+)/.exec(u || '') || /[?&]id=([\w-]+)/.exec(u || ''); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w600' : u; }
+  function tok() { return SES ? SES.token : ''; }
+  function ME() { if (TEST_PIN && !(SES && SES.dept === 'TEST')) return { name: SES ? SES.name : 'TEST ADMIN', all: true, isBom: true, isSup: true, test: true }; return INIT && INIT.me; }
+  function confirmBox(title, html, goText, onGo) {
+    $('mTitle').textContent = title; $('mBody').innerHTML = html; $('mGo').textContent = goText; $('mNo').textContent = t('cNo');
+    $('modal').classList.remove('hide');
+    $('mGo').onclick = function () { $('modal').classList.add('hide'); onGo(); };
+    $('mNo').onclick = function () { $('modal').classList.add('hide'); };
+  }
+  function setLang(l) { LANG = T[l] ? l : 'en'; try { localStorage.setItem('mkaLang', LANG); } catch (e) {} $('lang').value = LANG; render(); }
+
+   
+  function testOn() {
+    if (TEST_PIN) return testOff();
+    var pin = window.prompt('🧪 TEST MODE (admin)\nMasukkan PIN warehouse / admin:');
+    if (!pin) return;
+    google.script.run.withSuccessHandler(function () { TEST_PIN = pin; document.body.classList.add('testmode'); window.mkaTestChanged(); window.scrollTo(0, 0); })
+      .withFailureHandler(function (e) { show('err', esc((e && e.message) || e)); }).checkTestPin(pin);
+  }
+  function testOff() { TEST_PIN = ''; document.body.classList.remove('testmode'); window.mkaTestChanged(); }
+  window.mkaTestChanged = function () { if (!BOOTED) return; LIST = null; CUR = null; INIT = null; render(); boot(); };
+
+   
+  function fld(lb, inner, cls, rq) { return '<div class="' + (cls || '') + '"><label' + (rq ? ' class="rq"' : '') + '>' + esc(lb) + '</label>' + inner + '</div>'; }
+  function inpHtml(id, type, extra) { return '<input type="' + type + '" value="' + esc(VAL[id] || '') + '" oninput="VAL[\'' + id + '\']=this.value" ' + (extra || '') + '>'; }
+  function txtHtml(id) { return '<textarea rows="2" oninput="VAL[\'' + id + '\']=this.value">' + esc(VAL[id] || '') + '</textarea>'; }
+  function selHtml(id, opts, ph, onch) {
+    var v = VAL[id] || ''; if (!ph && !v && opts.length) v = VAL[id] = opts[0];
+    return '<select onchange="VAL[\'' + id + '\']=this.value;' + (onch || '') + '">' + (ph ? '<option value="">' + esc(ph) + '</option>' : '') +
+      opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+  }
+  function duo(id, opts) {
+    return '<div class="duo' + (opts.length === 3 ? ' three' : '') + '">' + opts.map(function (o) { return '<button type="button" class="' + o[2] + (VAL[id] === o[0] ? ' on' : '') + '" onclick="VAL[\'' + id + '\']=\'' + o[0] + '\';render()">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
+  }
+  function kv(a) { var x = a.filter(function (p) { return p[1]; }); return x.length ? '<div class="kv">' + x.map(function (p) { return '<div><span>' + esc(p[0]) + '</span><b>' + esc(p[1]) + '</b></div>'; }).join('') + '</div>' : ''; }
+  function thumbs(urls) { return (urls && urls.length) ? '<div class="thumbs">' + urls.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" style="background-image:url(\'' + thumb(u) + '\')"></a>'; }).join('') + '</div>' : ''; }
+  function pill(st) { return '<span class="pill st-' + String(st).replace(/\s/g, '') + '">' + esc(t(st)) + '</span>'; }
+  function stepsHtml(f) { var c = STI[f.status] || 0, h = ''; for (var i = 0; i <= 6; i++) h += '<i class="' + (f.status === 'RECEIVED' || i < c ? 'ok' : i === c ? 'on' : '') + '"></i>'; return '<div class="steps">' + h + '</div>'; }
+  function actBtn(act, label, cls) { return '<button type="button" class="btn full ' + (cls || '') + '" onclick="doAct(\'' + act + '\')">' + esc(label) + '</button>'; }
+  function setF(k) { FILTER = k; render(); }
+  function tog(k, isOpen) { OPEN[k] = !isOpen; render(); }
+
+   
+  function phBox(key, kind) {
+    return '<div class="phBtns"><label class="btn2">' + esc(t('addCam')) + '<input type="file" accept="image/*" capture="environment" style="display:none" onchange="pickPh(this,\'' + key + '\')"></label>' +
+      '<label class="btn2">' + esc(t('addGal')) + '<input type="file" accept="image/*" multiple style="display:none" onchange="pickPh(this,\'' + key + '\')"></label></div>' +
+      '<div class="phGrid">' + (PH[key] || []).map(function (p, i) {
+        var top = kind ? '<div class="duo"><button type="button" class="n' + (p.k === 'NEW' ? ' on' : '') + '" onclick="setK(\'' + key + '\',' + i + ',\'NEW\')">' + esc(t('mkNew')) + '</button>' +
+          '<button type="button" class="m' + (p.k === 'MODIFY' ? ' on' : '') + '" onclick="setK(\'' + key + '\',' + i + ',\'MODIFY\')">' + esc(t('modify')) + '</button></div>' : '';
+        return '<div class="phCard' + (p.k === 'NEW' ? ' n' : p.k === 'MODIFY' ? ' m' : '') + '">' + top +
+          '<div class="phImg"><img src="' + p.d + '" alt=""><button type="button" class="x" onclick="delPh(\'' + key + '\',' + i + ')">×</button><span>' + (i + 1) + '</span></div>' +
+          (kind ? '<input placeholder="' + esc(t('phRemark')) + '" value="' + esc(p.r || '') + '" oninput="PH[\'' + key + '\'][' + i + '].r=this.value">' : '') + '</div>';
+      }).join('') + '</div>' + ((PH[key] || []).length ? '' : '<div class="need">' + esc(t('needPh')) + '</div>');
+  }
+  function pickPh(input, key) {
+    var files = [].slice.call(input.files || []); input.value = '';
+    files.forEach(function (file) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1024, s = Math.min(1, max / Math.max(img.width, img.height));   
+        var cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        var l = PH[key] = PH[key] || [];
+        if (l.length < 12) l.push({ d: cv.toDataURL('image/jpeg', 0.65), k: '', r: '' });
+        URL.revokeObjectURL(url); render();
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); };
+      img.src = url;
+    });
+  }
+  function delPh(key, i) { PH[key].splice(i, 1); render(); }
+  function setK(key, i, k) { PH[key][i].k = k; render(); }
+  function phData(k) { return (PH[k] || []).map(function (x) { return x.d; }); }
+
+   
+  function locOk(code, loc) { var s = String(code || '').toUpperCase().replace(/\s+/g, ' ').trim(); return LOC[loc].indexOf(s) >= 0; }
+  function scanBox(key, loc) {
+    var ok = !!SCAN[key];
+    return '<div class="scan' + (ok ? ' okd' : '') + '"><div class="lb">📍 ' + esc(loc) + ' – ' + esc(ok ? t('scanned') : t('notScanned')) + '</div>' +
+      (ok ? '' : '<label class="btn2">' + esc(t(loc === 'DONE RSC' ? 'scanDone' : 'scanPend')) + '<input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanQr(this,\'' + key + '\',\'' + loc + '\')"></label>' +
+      '<span class="lnk" onclick="typeCode(\'' + key + '\',\'' + loc + '\')">' + esc(t('typeCode')) + '</span>') + '</div>';
+  }
+  function typeCode(key, loc) {
+    var c = window.prompt(t('askCode')); if (!c) return;
+    if (locOk(c, loc)) { SCAN[key] = c.toUpperCase().trim(); hideMsg(); render(); } else show('err', esc(t('badQr', { loc: loc })));
+  }
+   
+  var QRWAIT = null;
+  function needQr(cb) {
+    if (window.jsQR) return cb();
+    if (QRWAIT) { QRWAIT.push(cb); return; }
+    QRWAIT = [cb];
+    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+    s.onload = s.onerror = function () { var l = QRWAIT; QRWAIT = null; l.forEach(function (f) { f(); }); };
+    document.head.appendChild(s);
+  }
+  function scanQr(input, key, loc) {
+    var file = input.files && input.files[0]; input.value = ''; if (!file) return;
+    needQr(function () { scanFile(file, key, loc); });
+  }
+  function scanFile(file, key, loc) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var dec = function (max) {
+        try {
+          var s = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+          var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, cv.width, cv.height);
+          var d = cx.getImageData(0, 0, cv.width, cv.height), r = window.jsQR ? window.jsQR(d.data, cv.width, cv.height, { inversionAttempts: 'attemptBoth' }) : null;
+          return r && r.data;
+        } catch (e) { return null; }
+      };
+      var done = function (code) {
+        URL.revokeObjectURL(url);
+        if (!code) return show('err', esc(t('noQr')));
+        if (!locOk(code, loc)) return show('err', esc(t('badQr', { loc: loc })) + ' (' + esc(code) + ')');
+        SCAN[key] = code; hideMsg(); render();
+      };
+      var slow = function () { return dec(1000) || dec(1600) || dec(600); };
+      if (window.BarcodeDetector) {
+        try { new window.BarcodeDetector({ formats: ['qr_code'] }).detect(img).then(function (a) { done((a && a[0] && a[0].rawValue) || slow()); }, function () { done(slow()); }); return; } catch (e) {}
+      }
+      done(slow());
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); show('err', esc(t('noQr'))); };
+    img.src = url;
+  }
+
+   
+  function canAct(f) {
+    var m = ME(); if (!m) return false;
+    var me = function (n) { return !!n && nk(n) === nk(m.name); };
+    switch (f.status) {
+      case 'TO FACTORY': return m.all || me(f.carrier) || me(f.by);
+      case 'BOM': return m.all || m.isBom;
+      case 'WAIT ASSIGN': return m.all || m.isSup;
+      case 'ASSIGNED': return m.all || m.isSup || me((f.assign || {}).staff);
+      case 'IN PROCESS': return m.all || me((f.assign || {}).staff);
+      case 'QC': return m.all || me((f.prod || {}).qc);
+      case 'COMPLETE': return m.all || me(f.by);   
+    }
+    return false;
+  }
+  function relevant(f) {
+    var st = f.status;
+    if (MODE === 'mybomrsc') return st === 'BOM';
+    if (MODE === 'myprodrsc') return st === 'WAIT ASSIGN' || st === 'ASSIGNED' || st === 'IN PROCESS';
+    if (MODE === 'myqcrsc') return st === 'QC';
+    return st === 'TO FACTORY' || st === 'COMPLETE';
+  }
+  function isTodo(f) { return relevant(f) && canAct(f); }
+  function isDone(f) { return f.status === 'COMPLETE' || f.status === 'RECEIVED'; }
+
+   
+  function render() {
+    $('ttl').textContent = t('t_' + MODE);
+    $('who').textContent = SES ? '👤 ' + SES.name + ' · ' + SES.dept : (TEST_PIN ? '🧪 TEST ADMIN' : '');
+    var v = $('view');
+    if (!INIT) { v.innerHTML = '<div class="empty">' + esc(t('loading')) + '</div>'; return; }
+    if (!SES && !TEST_PIN) { v.innerHTML = viewLogin(); return; }
+    if (CUR) { v.innerHTML = viewForm(CUR); return; }
+    v.innerHTML = MODE === 'rsc' ? viewForm(null) : viewList();
+  }
+  function viewLogin() {
+    var depts = INIT.depts || [], d = VAL.lgDept || (depts[0] && depts[0].dept) || '';
+    var names = ((depts.filter(function (x) { return x.dept === d; })[0]) || { names: [] }).names;
+    return '<div class="card"><h2>🔐 ' + esc(t('login')) + '</h2><p class="hint">' + esc(t('loginHint')) + '</p>' +
+      '<label>' + esc(t('dept')) + '</label>' + selHtml('lgDept', depts.map(function (x) { return x.dept; }), '', "VAL.lgName='';render()") +
+      '<label>' + esc(t('name')) + '</label>' + selHtml('lgName', names, t('pickName')) +
+      '<label>' + esc(t('pin')) + '</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="off">' +
+      '<button type="button" class="btn full" onclick="doLogin()">' + esc(t('login')) + '</button></div>';
+  }
+  function viewList() {
+    if (!LIST) return '<div class="empty">' + esc(t('loading')) + '</div>';
+    var todo = LIST.filter(isTodo), fl = FILTER || (MODE === 'rsc' ? 'all' : todo.length ? 'todo' : 'open');
+    var arr = LIST.filter(function (f) { return fl === 'todo' ? isTodo(f) : fl === 'open' ? !isDone(f) : fl === 'done' ? isDone(f) : true; });
+    var chips = ['todo', 'open', 'done', 'all'].map(function (k) {
+      var n = k === 'todo' ? todo.length : 0;
+      return '<span class="chip' + (k === fl ? ' on' : '') + '" onclick="setF(\'' + k + '\')">' + esc(t('f_' + k)) + (n ? ' (' + n + ')' : '') + '</span>';
+    }).join('') + '<span class="chip" onclick="loadList()">' + esc(t('refresh')) + '</span>';
+    return '<div class="chips">' + chips + '</div>' + (arr.length ? arr.map(cardHtml).join('') : '<div class="empty">' + esc(t('none')) + '</div>');
+  }
+  function cardHtml(f) {
+    var td = isTodo(f);
+    return '<div class="fc' + (td ? ' act' : '') + '" onclick="openF(\'' + esc(f.no) + '\')"><div class="r1"><span>' + esc(f.no) + (f.test ? ' 🧪' : '') + '</span>' + pill(f.status) + '</div>' +
+      '<div class="mt">SC ' + esc(f.sc) + ' · SET ' + esc(f.set) + ' · ' + esc(dIso(f.date)) + ' · ' + esc(f.by) + '</div>' +
+      '<div class="mt">🚚 ' + esc(f.carrier) + (f.assign && f.assign.staff ? ' · 👷 ' + esc(f.assign.staff) : '') + (f.prod && f.prod.qc ? ' · 🔍 ' + esc(f.prod.qc) : '') + (f.loc ? ' · 📍 ' + esc(f.loc) : '') + '</div>' +
+      stepsHtml(f) + (f.qc && f.qc.result === 'ITEM MISSING' && isDone(f) ? '<div class="miss">⚠️ ' + esc(t('missing')) + ': ' + esc(f.qc.remark) + '</div>' : '') + (td ? '<div class="todo">' + esc(t('todo')) + '</div>' : '') + '</div>';
+  }
+  function openF(no) { CUR = (LIST || []).filter(function (x) { return x.no === no; })[0] || null; PH = {}; SCAN = {}; VAL = { nDate: VAL.nDate || today() }; OPEN = {}; hideMsg(); render(); window.scrollTo(0, 0); }
+  function backF() { CUR = null; PH = {}; SCAN = {}; VAL = { nDate: today() }; OPEN = {}; hideMsg(); render(); }
+
+  function viewForm(f) {
+    var cur = f ? (STI[f.status] || 0) : 0, h = '';
+    var secs = [secInst(f), secArrive(f), secBom(f), secProd(f), secQc(f), secDone(f), secRecv(f)];
+    if (f) h += '<button type="button" class="btn sec back" onclick="backF()">' + esc(t('back')) + '</button>' +
+      '<div class="card"><div class="fhd"><h2>' + esc(f.no) + (f.test ? ' 🧪' : '') + '</h2>' + pill(f.status) + '</div>' +
+      '<div class="hint">SC ' + esc(f.sc) + ' · SET ' + esc(f.set) + ' · ' + esc(dIso(f.date)) + (f.loc ? ' · 📍 ' + esc(f.loc) : '') + '</div>' + stepsHtml(f) +
+      '<details class="hist"><summary>' + esc(t('history')) + '</summary>' + (f.hist || []).map(function (x) { return '<div>' + esc(dt(x.t)) + ' · <b>' + esc(x.a) + '</b> · ' + esc(x.by) + (x.n ? ' · ' + esc(x.n) : '') + '</div>'; }).join('') + '</details></div>';
+    secs.forEach(function (s, i) {
+      var state = !f ? (i === 0 ? 'cur' : 'wait') : f.status === 'RECEIVED' ? 'done' : i < cur ? 'done' : i === cur ? 'cur' : 'wait';
+      var key = 'S' + i, open = OPEN[key] !== undefined ? OPEN[key] : state === 'cur';
+      h += '<div class="sec ' + state + '"><div class="hd" onclick="tog(\'' + key + '\',' + open + ')"><div class="num">' + (state === 'done' ? '✓' : (i + 1)) + '</div>' +
+        '<div class="tt"><b>' + esc(t('s' + (i + 1))) + '</b><small>' + (s.sum || esc(t('w' + (i + 1)))) + '</small></div><div class="ar">' + (open ? '▲' : '▼') + '</div></div>' +
+        (open ? '<div class="bd">' + (s.body || '<div class="wait">' + esc(t('w' + (i + 1))) + '</div>') + '</div>' : '') + '</div>';
+    });
+    if (f && ME() && ME().all) h += '<button type="button" class="btn sec" onclick="delF()">' + esc(t('del')) + '</button>';
+    if (!f) h += '<div class="card" style="margin-top:16px"><h2>' + esc(t('myForms')) + '</h2>' + viewList() + '</div>';
+    return h;
+  }
+
+   
+  function newFormBody() {
+    var h = '<div class="grid">';
+    if (SES && (!TEST_PIN || SES.dept === 'TEST')) h += fld(t('dept'), '<input readonly value="' + esc(SES.dept) + '">') + fld(t('name'), '<input readonly value="' + esc(SES.name) + '">', 's2');
+    else {
+      if (!VAL.nDept) VAL.nDept = 'INSTALLER';
+      var names = (INIT.depts.filter(function (x) { return x.dept === VAL.nDept; })[0] || { names: [] }).names;
+      h += fld(t('dept'), selHtml('nDept', INIT.depts.map(function (x) { return x.dept; }), '', "VAL.nName='';render()"), '', true) + fld(t('name'), selHtml('nName', names, t('pickName')), 's2', true);
+    }
+    h += fld(t('sc'), inpHtml('nSc', 'text', 'inputmode="numeric" autocomplete="off"'), '', true) + fld(t('date'), inpHtml('nDate', 'date'), '', true) + fld(t('set'), inpHtml('nSet', 'text', 'autocomplete="off"'), '', true);
+    h += fld(t('carrier'), selHtml('nCarrier', INIT.carriers || [], t('pickName')) + '<p class="hint">' + esc(t('carrierHint')) + '</p>', 's3', true);
+    h += fld(t('remark'), txtHtml('nRem'), 's3') + '</div>';
+    h += '<label class="rq">' + esc(t('photos')) + '</label>' + phBox('inst', true);
+    return h + '<button type="button" class="btn full" id="goBtn" onclick="submitNew()">' + esc(t('submitRsc')) + '</button>';
+  }
+  function secInst(f) {
+    if (!f) return { body: newFormBody() };
+    var ph = f.photos || [];
+    var col = function (k) {
+      var l = ph.map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return x.p.k === k; });
+      return l.length ? l.map(function (x) { return '<div class="vph"><a href="' + esc(x.p.u) + '" target="_blank" style="background-image:url(\'' + thumb(x.p.u) + '\')"></a><div>#' + (x.i + 1) + (x.p.r ? ' · ' + esc(x.p.r) : '') + '</div></div>'; }).join('') : '<div class="empty">–</div>';
+    };
+    return { sum: esc(f.by) + ' · ' + esc(dt(f.subAt)),
+      body: kv([[t('sc'), f.sc], [t('date'), dIso(f.date)], [t('set'), f.set], [t('dept'), f.dept], [t('submittedBy'), f.by], [t('carrier'), f.carrier], [t('remark'), f.remark]]) +
+        '<div class="cols2" style="margin-top:12px"><div><div class="colh n">🆕 ' + esc(t('mkNew')) + '</div>' + col('NEW') + '</div><div><div class="colh m">🔧 ' + esc(t('modify')) + '</div>' + col('MODIFY') + '</div></div>' };
+  }
+   
+  function secArrive(f) {
+    if (!f) return {};
+    var A = f.arrive;
+    if (A) return { sum: esc(A.by) + ' · ' + esc(dt(A.at)) + ' · 📍 PENDING RSC', body: kv([[t('by'), A.by], [t('at'), dt(A.at)], [t('location'), 'PENDING RSC']]) + thumbs(A.photos) };
+    var s = { sum: '🚚 ' + esc(f.carrier) };
+    if (f.status === 'TO FACTORY' && canAct(f)) s.body = '<p class="hint">' + esc(t('arriveHint')) + '</p>' + scanBox('arrive', 'PENDING RSC') +
+      '<label class="rq">' + esc(t('photos')) + '</label>' + phBox('arrive') + actBtn('arrive', t('arriveBtn'));
+    else s.body = '<div class="wait">' + esc(t('waitCarrier', { n: f.carrier })) + '</div>';
+    return s;
+  }
+   
+  function secBom(f) {
+    if (!f) return {};
+    var B = f.bom, s = {};
+    if (B) return { sum: esc(B.by) + ' · ' + esc(B.type === 'NEW' ? t('mkNew') : t('modify')) + ' · ' + esc(dt(B.at)),
+      body: kv([[t('bomName'), B.by], [t('type'), B.type === 'NEW' ? t('mkNew') : t('modify')], [t('at'), dt(B.at)], [t('remark'), B.remark]]) + thumbs(B.photos) };
+    if (f.status === 'BOM' && canAct(f)) {
+      var m = ME();
+      if (!VAL.bomBy) { var mine = INIT.bom.filter(function (n) { return nk(n) === nk(m.name); })[0]; if (mine) VAL.bomBy = mine; }
+      s.body = '<label class="rq">' + esc(t('bomName')) + '</label>' + selHtml('bomBy', INIT.bom, t('pickName')) +
+        '<label class="rq">' + esc(t('bomType')) + '</label>' + duo('bomType', [['NEW', t('mkNew'), 'n'], ['MODIFY', t('modify'), 'm']]) +
+        '<label class="rq">' + esc(t('bomPh')) + '</label>' + phBox('bom') + '<label>' + esc(t('remark')) + '</label>' + txtHtml('bomRem') + actBtn('bom', t('bomBtn'));
+    } else if (f.status === 'BOM') s.body = '<div class="wait">' + esc(t('waitBom')) + '</div>';
+    return s;
+  }
+   
+  function pdList(f) {
+    return (f.pdraw || []).map(function (d) { return '<div class="pdr">✏️ <b>' + esc(t('pdHead')) + '</b> · ' + esc(d.by) + ' · ' + esc(dt(d.at)) + (d.remark ? '<br>💬 ' + esc(d.remark) : '') + thumbs(d.photos) + '</div>'; }).join('');
+  }
+   
+  function secProd(f) {
+    if (!f) return {};
+    var S = f.assign || {}, P = f.prod || {}, st = f.status, m = ME(), h = '';
+    var mine = m && (m.all || nk(S.staff) === nk(m.name)), fin = st === 'QC' || isDone(f);
+    h += kv([[t('assignedTo'), S.staff], [t('by'), S.by], [t('at'), dt(S.at)], [t('pickedAt'), f.pick ? dt(f.pick.at) : ''], [t('qcTo'), fin ? P.qc : ''], [t('remark'), fin ? P.remark : '']]);
+    if (fin) h += thumbs(P.photos);
+    h += pdList(f);
+    if ((st === 'WAIT ASSIGN' || st === 'ASSIGNED' || st === 'IN PROCESS') && m && (m.all || m.isSup || mine))
+      h += '<div class="pdbox"><h4>✏️ ' + esc(t('pdHead')) + '</h4><p class="hint">' + esc(t('pdHint')) + '</p><label class="rq">' + esc(t('pdPh')) + '</label>' + phBox('pdraw') +
+        '<label>' + esc(t('remark')) + '</label>' + txtHtml('pdRem') + actBtn('proddraw', t('pdBtn'), 'sec') + '</div>';
+    (f.rejects || []).forEach(function (r) { h += '<div class="rej">❌ ' + esc(t('rejHist')) + ' · ' + esc(r.by) + ' · ' + esc(dt(r.at)) + '<br>' + esc(r.remark) + '</div>'; });
+    if ((st === 'WAIT ASSIGN' || st === 'ASSIGNED') && m && (m.all || m.isSup)) {
+      h += '<label class="rq">' + esc(st === 'ASSIGNED' ? t('reassign') : t('assignTo')) + '</label>' + selHtml('staff', INIT.prodStaff || [], t('pickName')) + actBtn('assign', t('assignBtn'), st === 'ASSIGNED' ? 'sec' : '');
+    } else if (st === 'WAIT ASSIGN') h += '<div class="wait">' + esc(t('waitAssign')) + '</div>';
+    if (st === 'ASSIGNED') {
+      if (mine) h += '<p class="hint" style="margin-top:14px">' + esc(t('pickHint')) + '</p>' + scanBox('pick', 'PENDING RSC') + actBtn('pickup', t('pickBtn'));
+      else h += '<div class="wait">' + esc(t('waitPick', { n: S.staff })) + '</div>';
+    }
+    if (st === 'IN PROCESS') {
+      if (mine) {
+        if (!VAL.qc && P.qc) VAL.qc = P.qc;
+        h += '<label class="rq">' + esc(t('qcTo')) + '</label>' + selHtml('qc', INIT.qc || [], t('pickName')) + '<label class="rq">' + esc(t('prodPh')) + '</label>' + phBox('prod') +
+          '<label>' + esc(t('remark')) + '</label>' + txtHtml('prodRem') + actBtn('proddone', t('prodBtn'));
+      } else h += '<div class="wait">' + esc(t('waitProd', { n: S.staff })) + '</div>';
+    }
+    return { sum: S.staff ? '👷 ' + esc(S.staff) + (fin ? ' · 🔍 ' + esc(P.qc) : '') : '', body: h };
+  }
+   
+  function secQc(f) {
+    if (!f) return {};
+    var Q = f.qc, st = f.status, m = ME(), P = f.prod || {};
+    if (isDone(f) && Q) { var mi = Q.result === 'ITEM MISSING';
+      return { sum: (mi ? '⚠️ ' + esc(t('missing')) + ' · ' : '✅ ') + esc(Q.by) + ' · ' + esc(dt(Q.at)), body: kv([[t('qcBy'), Q.by], [t('result'), mi ? t('missing') : t('accept')], [t('at'), dt(Q.at)], [mi ? t('missWhat') : t('remark'), Q.remark]]) + (mi ? '<div class="miss">⚠️ ' + esc(t('missing')) + ': ' + esc(Q.remark) + '</div>' : '') + thumbs(Q.photos) }; }
+    if (st !== 'QC') return {};
+    if (!(m && (m.all || nk(P.qc) === nk(m.name)))) return { sum: '🔍 ' + esc(P.qc), body: '<div class="wait">' + esc(t('waitQc', { n: P.qc })) + '</div>' };
+    var h = kv([[t('by'), P.by], [t('at'), dt(P.at)], [t('remark'), P.remark]]) + thumbs(P.photos) + pdList(f) +
+      '<label class="rq">' + esc(t('qcRes')) + '</label>' + duo('qcRes', [['ACCEPT', t('accept'), 'a'], ['MISSING', t('missing'), 'x'], ['REJECT', t('reject'), 'r']]);
+    if (VAL.qcRes === 'REJECT') h += '<label class="rq">' + esc(t('rejReason')) + '</label>' + txtHtml('qcRem') + actBtn('qc', t('qcBtn'), 'red');
+    else if (VAL.qcRes === 'MISSING') h += '<p class="hint" style="margin-top:14px">' + esc(t('missHint')) + '</p><label class="rq">' + esc(t('missWhat')) + '</label>' + txtHtml('qcRem') +
+      '<label class="rq">' + esc(t('photos')) + '</label>' + phBox('qc') + scanBox('done', 'DONE RSC') + actBtn('qc', t('qcBtn'), 'warn');
+    else if (VAL.qcRes === 'ACCEPT') h += '<p class="hint" style="margin-top:14px">' + esc(t('doneHint')) + '</p>' + scanBox('done', 'DONE RSC') +
+      '<label class="rq">' + esc(t('photos')) + '</label>' + phBox('qc') + '<label>' + esc(t('remark')) + '</label>' + txtHtml('qcRem') + actBtn('qc', t('qcBtn'), 'ok');
+    return { sum: '🔍 ' + esc(P.qc), body: h };
+  }
+   
+  function secDone(f) {
+    if (!f || !isDone(f)) return {};
+    var mi = f.qc && f.qc.result === 'ITEM MISSING';
+    return { sum: (mi ? '⚠️ ' + esc(t('missing')) + ' · ' : '') + '📍 DONE RSC · ' + esc(dt(f.doneAt)), body: '<div class="scan okd"><div class="lb">✅ ' + esc(t('completeAt')) + ': DONE RSC</div><div class="hint">' + esc(dt(f.doneAt)) + '</div></div>' +
+      (mi ? '<div class="miss">⚠️ ' + esc(t('missing')) + ': ' + esc(f.qc.remark) + '</div>' : '') };
+  }
+
+   
+  function secRecv(f) {
+    if (!f || !isDone(f)) return {};
+    var R = f.recv;
+    if (R) return { sum: '✅ ' + esc(R.by) + ' · ' + esc(dt(R.at)), body: kv([[t('recvBy'), R.by], [t('at'), dt(R.at)]]) + thumbs(R.photos) };
+    if (canAct(f)) return { sum: '📦 ' + esc(f.by), body: '<p class="hint">' + esc(t('recvHint')) + '</p>' + scanBox('recv', 'DONE RSC') +
+      '<label class="rq">' + esc(t('photos')) + '</label>' + phBox('recv') + actBtn('receive', t('recvBtn'), 'ok') };
+    return { sum: '📦 ' + esc(f.by), body: '<div class="wait">' + esc(t('waitRecv', { n: f.by })) + '</div>' };
+  }
+
+   
+  function submitNew() {
+    if (busy) return; hideMsg();
+    var own = SES && (!TEST_PIN || SES.dept === 'TEST');
+    var d = { name: own ? SES.name : (VAL.nName || ''), dept: own ? SES.dept : (VAL.nDept || ''), sc: String(VAL.nSc || '').trim(), date: VAL.nDate || '',
+      set: String(VAL.nSet || '').trim(), carrier: VAL.nCarrier || '', remark: VAL.nRem || '' }, miss = [];
+    if (!d.name) miss.push(t('name'));
+    if (!d.sc || /^0*$/.test(d.sc)) miss.push(t('sc'));
+    if (!d.date) miss.push(t('date'));
+    if (!d.set) miss.push(t('set'));
+    if (!d.carrier) miss.push(t('carrier'));
+    if (miss.length) return show('err', esc(t('fill')) + ' <b>' + miss.map(esc).join(', ') + '</b>');
+    var ph = PH.inst || [];
+    if (!ph.length) return show('err', esc(t('needPh')));
+    if (ph.some(function (x) { return !x.k; })) return show('err', esc(t('needKind')));
+    var nN = ph.filter(function (x) { return x.k === 'NEW'; }).length;
+    var html = 'SC <b>' + esc(d.sc) + '</b> · SET <b>' + esc(d.set) + '</b> · ' + esc(dIso(d.date)) + '<br>' + esc(d.name) + ' · ' + esc(d.dept) + '<br>🚚 ' + esc(d.carrier) +
+      '<br>📷 ' + ph.length + ' (' + nN + ' ' + esc(t('mkNew')) + ' / ' + (ph.length - nN) + ' ' + esc(t('modify')) + ')' + (TEST_PIN ? '<br>🧪 TEST' : '');
+    confirmBox(t('submitRsc') + '?', html, t('cGo'), function () {
+      busy = true; var b = $('goBtn'); if (b) { b.disabled = true; b.textContent = t('sending'); }
+      google.script.run.withSuccessHandler(function (r) {
+          busy = false; PH = {}; VAL = { nDate: today(), nDept: VAL.nDept };
+          LIST = [r].concat(LIST || []); saveC(); render(); show('okm', esc(t('okSent', { no: r.no, n: r.carrier })));
+        }).withFailureHandler(function (e) { busy = false; render(); show('err', esc((e && e.message) || e)); })
+        .submitRsc({ token: tok(), test: !!TEST_PIN, testPin: TEST_PIN, name: d.name, dept: d.dept, sc: d.sc, date: d.date, set: d.set, carrier: d.carrier, remark: d.remark,
+          photos: ph.map(function (x) { return { d: x.d, k: x.k, r: x.r || '' }; }) });
+    });
+  }
+  function doAct(act) {
+    if (busy || !CUR) return; hideMsg();
+    var p = { token: tok(), test: !!TEST_PIN, testPin: TEST_PIN, formNo: CUR.no, act: act }, err = '';
+    if (act === 'arrive') { p.scan = SCAN.arrive; p.photos = phData('arrive'); if (!p.scan) err = t('notScanned') + ': PENDING RSC'; else if (!p.photos.length) err = t('needPh'); }
+    if (act === 'bom') { p.bomBy = VAL.bomBy; p.type = VAL.bomType; p.remark = VAL.bomRem || ''; p.photos = phData('bom');
+      if (!p.bomBy) err = t('fill') + ' ' + t('bomName'); else if (!p.type) err = t('fill') + ' ' + t('bomType'); else if (!p.photos.length) err = t('needPh'); }
+    if (act === 'assign') { p.staff = VAL.staff; if (!p.staff) err = t('fill') + ' ' + t('assignTo'); }
+    if (act === 'pickup') { p.scan = SCAN.pick; if (!p.scan) err = t('notScanned') + ': PENDING RSC'; }
+    if (act === 'proddone') { p.qc = VAL.qc; p.remark = VAL.prodRem || ''; p.photos = phData('prod'); if (!p.qc) err = t('fill') + ' ' + t('qcTo'); else if (!p.photos.length) err = t('needPh'); }
+    if (act === 'qc') {
+      p.result = VAL.qcRes; p.remark = VAL.qcRem || '';
+      if (p.result === 'REJECT' && !String(p.remark).trim()) err = t('fill') + ' ' + t('rejReason');
+      if (p.result === 'MISSING' && !String(p.remark).trim()) err = t('fill') + ' ' + t('missWhat');
+      if (!err && (p.result === 'ACCEPT' || p.result === 'MISSING')) { p.scan = SCAN.done; p.photos = phData('qc'); if (!p.photos.length) err = t('needPh'); else if (!p.scan) err = t('notScanned') + ': DONE RSC'; }
+    }
+    if (act === 'proddraw') { p.photos = phData('pdraw'); p.remark = VAL.pdRem || ''; if (!p.photos.length) err = t('needPh'); }
+    if (act === 'receive') { p.scan = SCAN.recv; p.photos = phData('recv'); if (!p.photos.length) err = t('needPh'); else if (!p.scan) err = t('notScanned') + ': DONE RSC'; }
+    if (err) return show('err', esc(err));
+    run(p);
+  }
+  function delF() { if (!CUR) return; confirmBox(t('del'), esc(t('delAsk')) + '<br><b>' + esc(CUR.no) + '</b>', t('del'), function () { run({ token: tok(), test: !!TEST_PIN, testPin: TEST_PIN, formNo: CUR.no, act: 'delete' }); }); }
+  function run(p) {
+    busy = true; var bs = document.querySelectorAll('#view .btn'); for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+    google.script.run.withSuccessHandler(function (r) {
+        busy = false;
+        if (r && r.deleted) { LIST = (LIST || []).filter(function (x) { return x.no !== r.no; }); CUR = null; render(); return; }
+        CUR = r; PH = {}; SCAN = {}; VAL = { nDate: today() }; OPEN = {};
+        LIST = (LIST || []).map(function (x) { return x.no === r.no ? r : x; });
+        saveC(); render(); show('okm', esc(t('okDone', { no: r.no, s: t(r.status) })));
+      }).withFailureHandler(function (e) { busy = false; render(); show('err', esc((e && e.message) || e)); })
+      .rscAction(p);
+  }
+
+   
+  function doLogin() {
+    var depts = INIT.depts || [], d = VAL.lgDept || (depts[0] && depts[0].dept), n = VAL.lgName, pin = ($('lgPin').value || '').trim();
+    if (!n || !pin) return show('err', esc(t('fill')) + ' ' + esc(t('name')) + ' / PIN');
+    google.script.run.withSuccessHandler(function (me) {
+        SES = { token: me.token, name: me.name, dept: me.dept, role: me.role, pages: me.pages };
+        try { localStorage.setItem('mkaSes', JSON.stringify(SES)); } catch (e) {}
+        hideMsg(); INIT = null; render(); loadInit();
+      }).withFailureHandler(function (e) { show('err', esc((e && e.message) || e)); }).appLogin(d, n, pin);
+  }
+   
+  var BOOTED = false;
+  function ckey() { return 'mkaRsc_' + MODE + '_' + (SES ? SES.name : '-') + (TEST_PIN ? '_T' : ''); }
+  function saveC() { if (!SES && !TEST_PIN) return; try { localStorage.setItem(ckey(), JSON.stringify({ i: INIT, l: LIST, t: Date.now() })); } catch (e) {} }
+  function loadC() {
+    try { var c = JSON.parse(localStorage.getItem(ckey()) || 'null'); if (c && c.i && Date.now() - c.t < 7 * 864e5) { if (!INIT) INIT = c.i; if (!LIST && c.l) LIST = c.l; return true; } } catch (e) {}
+    return false;
+  }
+  function typing() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $('view').contains(a); }
+  function boot() {
+    BOOTED = true;
+    if (!INIT || !LIST) { loadC(); render(); }
+    google.script.run.withSuccessHandler(function (d) {
+        INIT = d.init; if (SES && !INIT.me) SES = null;   
+        if (d.list) { LIST = d.list; if (CUR) CUR = LIST.filter(function (x) { return x.no === CUR.no; })[0] || CUR; }
+        saveC();
+        if (typing()) { var a = document.activeElement; a.addEventListener('blur', function () { setTimeout(render, 50); }, { once: true }); } else render();
+      }).withFailureHandler(function (e) { if (!INIT) show('err', esc((e && e.message) || e)); }).getRscBoot(tok(), MODE, TEST_PIN);
+    setTimeout(function () { needQr(function () {}); }, 4000);   
+  }
+  function loadInit() { boot(); }
+  function loadList() { boot(); }
+  (function init() {
+    try { SES = JSON.parse(localStorage.getItem('mkaSes') || 'null'); } catch (e) {}
+    if (SES && !SES.token) SES = null;
+    var saved = 'en'; try { saved = localStorage.getItem('mkaLang') || 'en'; } catch (e) {}
+    VAL.nDate = today();
+    LANG = T[saved] ? saved : 'en'; $('lang').value = LANG;
+    loadC(); render();
+    setTimeout(boot, 0);   
+  })();
+</script>
+<script>
+   
+  (function () {
+    var AUTO = '';
+    function ses() { try { return JSON.parse(localStorage.getItem('mkaSes') || 'null'); } catch (e) { return null; } }
+    function want() {
+      var s = ses(); if (!s || !s.token) return '';
+      if (String(s.dept || '').toUpperCase() === 'TEST') return s.token;
+      try { if (s.role === 'ALL' && localStorage.getItem('mkaTestAll') === '1') return s.token; } catch (e) {}
+      return '';
+    }
+    function sync() {
+      var tk = want();
+      if (tk && TEST_PIN !== tk) { AUTO = tk; TEST_PIN = tk; document.body.classList.add('testmode'); if (window.mkaTestChanged) window.mkaTestChanged(); }
+      else if (!tk && AUTO && TEST_PIN === AUTO) { AUTO = ''; TEST_PIN = ''; document.body.classList.remove('testmode'); if (window.mkaTestChanged) window.mkaTestChanged(); }
+    }
+    var off = window.testOff;
+    window.testOff = function () {
+      var s = ses(); if (s && String(s.dept || '').toUpperCase() === 'TEST') return;   
+      if (AUTO && TEST_PIN === AUTO) { try { localStorage.removeItem('mkaTestAll'); } catch (e) {} AUTO = ''; }
+      return off.apply(this, arguments);
+    };
+    sync();
+    window.addEventListener('storage', function (e) { if (!e.key || e.key === 'mkaTestAll' || e.key === 'mkaSes') sync(); });
+  })();
+</script>
+</body>
+</html>
