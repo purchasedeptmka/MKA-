@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MKA Warehouse – Material Requisition</title><script src="mka-bridge.js"></script>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --o:#E8622C; --g:#6b6b6b; --bd:#d9d9d9; }
+  * { box-sizing:border-box; }
+  body { font-family:Arial,Helvetica,"Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif; margin:0; background:#f4f4f4; color:#222; }
+  header { background:#fff; border-bottom:4px solid var(--o); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:18px; }
+  header .sub { color:var(--g); font-size:13px; }
+  header .r { display:flex; gap:8px; align-items:center; }
+  header select { padding:7px; border-radius:8px; border:1px solid var(--bd); font-size:14px; }
+  main { max-width:900px; margin:0 auto; padding:12px; }
+  .card { background:#fff; border-radius:10px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  input, select.f { padding:9px; border:1px solid var(--bd); border-radius:8px; font-size:14px; background:#fff; }
+  .btn { background:var(--o); color:#fff; border:none; padding:10px 14px; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; }
+  .btn.sec { background:#fff; color:var(--o); border:1px solid var(--o); }
+  .btn.blue { background:#1a56c4; }
+  .btn.green { background:#2e8b57; }
+  .btn.red { background:#fff; color:#b3261e; border:1px solid #b3261e; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .tab { padding:9px 14px; border-radius:20px; background:#fff; border:1px solid var(--bd); cursor:pointer; font-size:14px; }
+  .tab.on { background:var(--o); color:#fff; border-color:var(--o); }
+  .search { width:100%; margin-bottom:12px; font-size:15px; }
+  .head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; align-items:center; }
+  .fno { font-weight:bold; font-size:17px; }
+  .meta { font-size:13px; color:var(--g); line-height:1.7; margin-top:4px; }
+  .badge { display:inline-block; padding:3px 9px; border-radius:12px; font-size:12px; font-weight:bold; margin:2px 0 2px 4px; }
+  .PENDING { background:#fff4e5; color:#b35c00; } .PREPARED { background:#e8f0fe; color:#1a56c4; } .ISSUED { background:#e7f6ec; color:#1d6b35; }
+  .kIN { background:#d4f4dd; color:#1d6b35; } .kOUT { background:#fadbd8; color:#a12020; } .kBLUE { background:#e3ecfb; color:#1f5fbf; } .kMRF { background:#fff0e6; color:#b34a14; }
+  .row.kr-IN { border-left-color:#2e8b57; } .row.kr-OUT { border-left-color:#c0392b; } .row.kr-BLUE { border-left-color:#1f5fbf; }
+  .subf { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:-2px 0 10px; }
+  .chip { padding:6px 11px; border-radius:16px; background:#fff; border:1px solid var(--bd); cursor:pointer; font-size:13px; }
+  .chip.on { background:#333; color:#fff; border-color:#333; }
+  .subf select { padding:6px 8px; border-radius:8px; border:1px solid var(--bd); font-size:13px; margin-left:auto; }
+  .late { background:#fdeaea; color:#a12020; } .dept { background:#eee; color:#444; } .nb { background:#fff3c4; color:#7a5a00; }
+  .row { cursor:pointer; border-left:5px solid transparent; transition:box-shadow .15s; }
+  .row:hover { box-shadow:0 3px 10px rgba(0,0,0,.12); }
+  .row.PENDING { border-left-color:#f0a24a; } .row.PREPARED { border-left-color:#1a56c4; } .row.ISSUED { border-left-color:#2e8b57; }
+  .row .open { color:var(--o); font-weight:bold; font-size:13px; }
+  .back { margin-bottom:12px; }
+  .item { border:1px solid #eee; border-radius:10px; padding:10px 12px; margin:8px 0; display:flex; gap:10px; align-items:flex-start; }
+  .item.done { background:#f1faf4; border-color:#b7e1c3; }
+  .item .chk { width:26px; height:26px; margin-top:2px; flex:0 0 auto; accent-color:#2e8b57; }
+  .item .body { flex:1; }
+  .item .code { font-weight:bold; }
+  .item .desc { font-size:14px; }
+  .item .info { font-size:12px; color:var(--g); margin-top:3px; }
+  .item .qty { text-align:right; flex:0 0 auto; font-size:13px; color:var(--g); }
+  .item .qty b { display:block; font-size:22px; color:#222; }
+  .item .qty input { width:70px; font-size:16px; text-align:center; margin-top:2px; }
+  .remark { margin-top:6px; background:#fff3c4; border-left:4px solid #e0a800; color:#5c4300; border-radius:6px; padding:6px 10px; font-size:15px; font-weight:bold; }
+  .remark small { display:block; font-size:11px; font-weight:normal; color:#8a6d00; letter-spacing:.5px; }
+  .hint { font-size:13px; color:#1d6b35; background:#e7f6ec; border-radius:8px; padding:8px 10px; margin:6px 0; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-top:1px solid #eee; padding-top:12px; margin-top:10px; }
+  .actions .grow { flex:1; min-width:160px; }
+  .danger { margin-top:14px; text-align:right; }
+  .msg { padding:12px; border-radius:8px; margin-bottom:12px; display:none; font-size:14px; }
+  .ok { background:#e7f6ec; color:#1d6b35; } .err { background:#fdeaea; color:#a12020; }
+  .empty { text-align:center; color:var(--g); padding:30px; }
+  .hide { display:none !important; }
+  #pinBox { max-width:320px; margin:60px auto; text-align:center; }
+  #pinBox input { width:100%; font-size:20px; text-align:center; margin:10px 0; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+  .modal .box { background:#fff; border-radius:12px; max-width:420px; width:100%; padding:18px; box-shadow:0 8px 30px rgba(0,0,0,.25); font-size:14px; line-height:1.5; }
+  .modal .acts { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+  .dchips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .chip.dp { border-color:#d81b60; color:#d81b60; font-weight:bold; } .chip.dp.on { background:#d81b60; color:#fff; }
+  .chip.dy { border-color:#d9a800; color:#7a5a00; font-weight:bold; } .chip.dy.on { background:#f5c400; border-color:#f5c400; color:#3a2c00; }
+  .chip.db { border-color:#1f5fbf; color:#1f5fbf; font-weight:bold; } .chip.db.on { background:#1f5fbf; color:#fff; }
+  .dPROD { background:#fde4ef; color:#d81b60; } .fYEL { background:#fff4c2; color:#6b5200; } .fBLUE { background:#e3ecfb; color:#1f5fbf; } .loc { background:#e6f4f1; color:#0b6b5a; margin-left:6px; }
+  .cat { font-size:11px; font-weight:bold; color:#d81b60; letter-spacing:.5px; }
+  .locin { width:120px; font-size:14px; text-transform:uppercase; padding:6px 8px; }
+  .row.prod { background:#fff6fa; }
+  .row.HOLD { border-left-color:#8e24aa; } .badge.HOLD { background:#f3e5f5; color:#6a1b9a; }
+  .nostock { margin-top:4px; font-size:11px; padding:4px 6px; border:1px solid #c62828; color:#c62828; background:#fff; border-radius:6px; cursor:pointer; }
+  .hnote { width:100%; margin-top:6px; font-size:13px; padding:6px 8px; border-color:#ce93d8; }
+   
+  html { background:#f3f2ef; }
+  body { min-height:100vh; background:linear-gradient(180deg,#fde9df 0,#f7f3ef 240px,#f3f2ef 640px) no-repeat; }
+  header { position:sticky; top:0; z-index:5; border-bottom:none; box-shadow:0 2px 12px rgba(0,0,0,.06); padding:14px 18px; }
+  header::after { content:''; position:absolute; left:0; right:0; bottom:0; height:4px; background:linear-gradient(90deg,#f5c400 0 33.3%,#e87ba4 33.3% 66.6%,#2a78d6 66.6% 100%); }
+  header h1 { font-size:20px; }
+  header select, #refreshBtn { border-radius:10px; }
+  .card { border-radius:16px; box-shadow:0 4px 16px rgba(40,30,20,.06); border:1px solid #ece6df; }
+  .chip { border-radius:999px; padding:7px 14px; transition:transform .15s, box-shadow .15s; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .chip:hover { transform:translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,.08); }
+  .badge { border-radius:999px; }
+  input:focus, select:focus { outline:none; border-color:var(--o); box-shadow:0 0 0 3px rgba(232,98,44,.18); }
+  .btn { border-radius:10px; transition:filter .15s, box-shadow .15s; }
+  .btn:hover:not(:disabled) { filter:brightness(1.05); }
+  #pinBox { margin:70px auto; padding:28px 22px; border-top:4px solid var(--o); }
+  #pinBox input { border-radius:12px; padding:12px; letter-spacing:6px; }
+  .msg { border-radius:12px; }
+  .modal .box { border-radius:16px; }
+  main { padding:16px 12px 40px; }
+  .card { padding:16px 18px; }
+  .dchips { gap:8px; margin-bottom:12px; }
+  .tabs { background:#fff; border:1px solid #ece6df; border-radius:14px; padding:5px; gap:4px; width:fit-content; max-width:100%; box-shadow:0 2px 8px rgba(0,0,0,.04); margin-bottom:12px; }
+  .tab { border:none; border-radius:10px; padding:9px 16px; font-weight:bold; color:#666; background:transparent; }
+  .tab:hover { background:#fff3ec; }
+  .tab.on { background:var(--o); color:#fff; box-shadow:0 4px 12px rgba(232,98,44,.3); }
+  .subf { margin:0 0 12px; }
+  .search { padding:12px 14px; border-radius:12px; border-color:#e6dfd8; background:#fff; }
+  .row { border-left-width:6px; transition:box-shadow .15s, transform .15s; }
+  .row:hover { transform:translateY(-1px); box-shadow:0 8px 20px rgba(40,30,20,.1); }
+  .fno { font-size:18px; letter-spacing:.2px; }
+  .badge { padding:3px 10px; }
+  .row .open { background:#fff1ea; padding:4px 12px; border-radius:999px; }
+  .item { border-radius:12px; border-color:#efeae4; background:#fffdfb; padding:12px 14px; }
+  .item.done { background:#eefaf2; border-color:#9fd8b2; }
+  .item .qty b { font-size:24px; }
+  .remark { border-radius:8px; }
+  .hint { border-radius:10px; }
+  .actions { border-top:1px dashed #e6dfd8; }
+  .actions input, .actions select { border-radius:10px; padding:10px; }
+  .card.row.PENDING:not(.prod), .card.row.PREPARED:not(.prod), .card.row.ISSUED:not(.prod) { background:#fff; color:#222; }
+  .row.READY { border-left-color:#00897b; } .badge.READY { background:#e0f2f1; color:#00695c; text-decoration:none; }
+  .photoBtn { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+  #photoPrev { height:96px; border-radius:10px; border:2px solid #b2dfdb; }
+  .phList { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
+  .phItem { position:relative; }
+  .phItem img { width:96px; height:96px; object-fit:cover; border-radius:10px; border:2px solid #b2dfdb; display:block; }
+  .phItem button { position:absolute; top:-8px; right:-8px; width:26px; height:26px; border-radius:13px; border:none; background:#c62828; color:#fff; font-weight:bold; cursor:pointer; }
+  .phItem span { position:absolute; left:6px; bottom:6px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; padding:1px 6px; border-radius:8px; }
+
+  .ttag { display:inline-block; background:#fff3cd; color:#6d4c00; border:1px solid #f0c36d; border-radius:6px; padding:1px 6px; font-size:11px; font-weight:bold; margin-left:6px; vertical-align:middle; }
+</style>
+</head>
+<body><script>if(window.MKA_BRIDGE&&MKA_BRIDGE.env==="stg")document.write('<div style="background:repeating-linear-gradient(45deg,#6d28d9,#6d28d9 12px,#7c3aed 12px,#7c3aed 24px);color:#fff;padding:8px 14px;font:700 13px/1.35 system-ui,sans-serif;text-align:center">🧪 STAGING (GitHub v2) – versi test · semua borang jadi TEST</div>')</script><style>#mkaMenuBar,#mkaMenuBar *{text-transform:none!important;letter-spacing:normal}#mkaMenuBar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:12px;padding:10px 14px 12px;background:linear-gradient(135deg,#f05a22 0%,#ff8a3d 100%);border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(240,90,34,.28);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin-bottom:8px}#mkaMenuBar .mb-back{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#c2410c;text-decoration:none;border-radius:999px;padding:7px 15px 7px 8px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .12s}#mkaMenuBar .mb-back:active{transform:scale(.95)}#mkaMenuBar .mb-back i{font-style:normal;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f05a22,#ff8a3d);color:#fff;display:grid;place-items:center;font-size:16px;line-height:1;padding-bottom:2px}#mkaMenuBar .mb-logo{width:34px;height:34px;border-radius:10px;background:#fff;padding:3px;box-shadow:0 2px 6px rgba(0,0,0,.15);flex:none}#mkaMenuBar .mb-t{color:#fff;line-height:1.15}#mkaMenuBar .mb-t b{display:block;font-size:16px;letter-spacing:.2px}#mkaMenuBar .mb-t small{font-size:11.5px;opacity:.88}</style><div id="mkaMenuBar"><a class="mb-back" href="home.html" target="_top" onclick="try{window.open(this.href,'_top');return false;}catch(e){}"><i>‹</i>Menu</a><img class="mb-logo" alt="MKA" src="data:image/png;base64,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"><div class="mb-t"><b>MKA Store</b><small>MKA Cabinet Design</small></div></div><script>(function(){try{var ao=location.ancestorOrigins;if(ao&&ao.length&&!/script\.google\.com$/.test(ao[ao.length-1])){var b=document.getElementById("mkaMenuBar");if(b)b.remove();}}catch(e){}})();</script><script>try{document.querySelector("#mkaMenuBar a").href="home.html"+location.search;}catch(e){}</script>
+<header>
+  <div><h1 data-i="title"></h1><div class="sub">MKA Cabinet Design</div></div>
+  <div class="r">
+    <select id="lang" onchange="setLang(this.value)" aria-label="Language">
+      <option value="en">English</option>
+      <option value="zh">简体中文</option>
+      <option value="my">မြန်မာ</option>
+    </select>
+    <button id="refreshBtn" class="btn sec hide" onclick="load()" data-i="refresh"></button>
+      <button id="testDelBtn" class="btn sec hide" type="button" onclick="delTests(this)" title="Delete all TEST forms (90001&#43;)">🧪🗑 TEST</button>
+  </div>
+</header>
+
+<main>
+  <div id="msg" class="msg"></div>
+
+  <div id="pinBox" class="card">
+    <b data-i="pin"></b>
+    <input id="pin" type="password" inputmode="numeric" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn" style="width:100%" onclick="login()" data-i="enter"></button>
+  </div>
+
+  <div id="app" class="hide">
+    <div id="listView">
+      <div class="dchips" id="dchips"></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="subf hide" id="subf"></div>
+      <input id="search" class="search" oninput="renderList()">
+      <div id="list"></div>
+    </div>
+    <div id="detailView" class="hide"></div>
+  </div>
+</main>
+
+<div id="modal" class="modal hide"><div class="box">
+  <div id="mBody"></div>
+  <div class="acts"><button id="mNo" class="btn sec"></button><button id="mGo" class="btn"></button></div>
+</div></div>
+
+<script>
+  var T = {
+    en: { title:'Warehouse – Material Requisition', pin:'Enter warehouse PIN', enter:'Enter', refresh:'↻ Refresh',
+      PENDING:'Pending', PREPARED:'Prepared', ISSUED:'Issued', READY:'Ready (pass)', readyBtn:'✅ Ready – move to Ready tab', okReady:'✅ {no} moved to Ready. When production collects, take a photo and Issue.', readyHint:'Items are on the rack. When production collects: fill in Received by, take a photo of the items, then press Issue & Stock Out.', photo:'📷 Take / choose photo', photoReq:'Please take a photo of the items first.', viewPhoto:'Photo',
+      kAll:'All', kMRF:'Material request', kIN:'Stock In', kOUT:'Stock Out', kBLUE:'Accessories Bag', days7:'Last 7 days', days30:'Last 30 days', today:'Today', doneBy:'Done by', ref:'SC / Ref', date:'Date', none:'No forms.', sc:'SC', need:'Date needed', reqBy:'Requested by',
+      sent:'Submitted', prepBy:'Picked by', recvBy:'Received by', set:'Set', qtyReq:'Qty', qtyIssue:'Qty to issue',
+      qtyGiven:'Given', chooseStaff:'-- Choose name --', otherStaff:'Other (type name)', otherPh:'Type name', pick:'Pick task',
+      recvPh:'Received by (installer name)', recvPick:'-- Received by (choose name) --', issue:'Issue & Stock Out', del:'Delete form', cancel:'Cancel', yes:'Yes',
+      confirmIssue:'Issue <b>{no}</b> to <b>{name}</b>? Stock will be deducted (OUT).',
+      confirmDel:'Delete <b>{no}</b>? All related records (including stock out in DAILY UPDATE) will be removed.',
+      okPick:'{no} picked by {name}.', okIssue:'✅ {no} issued. {n} STOCK OUT line(s) recorded in {sheet}.', okDel:'🗑 {no} deleted.',
+      errName:'Please choose a name.', errRecv:'Please fill in received by.', late:'LATE',
+      back:'‹ Back to list', open:'Open ›', nItems:'{n} item(s)', noteBadge:'📝 {n} remark', searchPh:'🔍 Search form no / SC / name / item code',
+      tickHint:'Tick ✔ each item after you take it from the shelf. Issue button unlocks when all items are ticked.',
+      mustTick:'Please tick all items first.', remarkLbl:'REMARK', dAll:'All', dWh:'BLUE FORM · Warehouse', dOther:'YELLOW FORM · Other', line:'Line', loc:'Location', locPh:'Rack / location', locAll:'Same location for all items', saveLoc:'💾 Save location', okLoc:'📍 Location saved for {no}. Production can see it now.', locHint:'PINK FORM (Production): after Pick task, prepare the items, put them on an EMPTY rack slot, choose the location (A-1…A-20 / B-1…B-20 / BOARD RACK) for every item and press Save. Slots used by another form are locked. Choose one location in the long box to apply it to ALL items, or choose per item. Press Save so production can see it; Issue will also save it automatically.', chooseLoc:'-- Location --', 'ON HOLD':'On Hold', noStock:'⛔ No stock', holdPh:'If not enough stock: hold note / ETA (optional)', holdHint:'Waiting for stock. When the items arrive, press Release – the form goes back to Pending and Telegram will notify.', release:'🔓 Stock arrived – Release', confirmRelease:'Stock for <b>{no}</b> has arrived? It will go back to Pending.', okRelease:'🔓 {no} released → back to Pending.', okHold:'⏳ {n} item(s) not enough stock → moved to ON HOLD as <b>{no}</b>.', stockHint:'Not enough stock? Put the qty you have (or press ⛔ No stock). The balance goes to ON HOLD automatically.', mustLoc:'Please choose and SAVE location for all items before issue.', cBOARD:'BOARD', cABS:'ABS', cACCESSORIES:'ACCESSORIES / STEEL / RUNNER', reason:'Reason',
+      st:{ PENDING:'PENDING', PREPARED:'PREPARED', ISSUED:'ISSUED', 'ON HOLD':'ON HOLD', READY:'READY' }, dp:{ INSTALLER:'YELLOW FORM · Installer', PRODUCTION:'PINK FORM · Production' } },
+    zh: { title:'仓库 – 物料申请', pin:'输入仓库密码', enter:'进入', refresh:'↻ 刷新',
+      PENDING:'待处理', PREPARED:'已备货', ISSUED:'已发放', READY:'待交接', readyBtn:'✅ 已备好 – 移到“待交接”', okReady:'✅ {no} 已移到“待交接”。生产部领取时请拍照并发放。', readyHint:'物品已放上货架。生产部领取时：填写领取人，拍下物品照片，再按“发放并出库”。', photo:'📷 拍照 / 选择照片', photoReq:'请先拍下物品照片。', viewPhoto:'照片',
+      kAll:'全部', kMRF:'物料申请', kIN:'入库', kOUT:'出库', kBLUE:'配件袋', days7:'最近7天', days30:'最近30天', today:'今天', doneBy:'经办人', ref:'SC / 参考号', date:'日期', none:'没有表格。', sc:'SC', need:'所需日期', reqBy:'申请人',
+      sent:'提交时间', prepBy:'接任务人', recvBy:'领取人', set:'套', qtyReq:'数量', qtyIssue:'发放数量',
+      qtyGiven:'已发', chooseStaff:'-- 选择名字 --', otherStaff:'其他（输入名字）', otherPh:'输入名字', pick:'接任务',
+      recvPh:'领取人（安装工名字）', recvPick:'-- 领取人（选择名字）--', issue:'发放并出库', del:'删除表格', cancel:'取消', yes:'确定',
+      confirmIssue:'确定把 <b>{no}</b> 发放给 <b>{name}</b>？库存将被扣除（出库）。',
+      confirmDel:'确定删除 <b>{no}</b>？所有相关记录（包括 DAILY UPDATE 的出库记录）都会被删除。',
+      okPick:'{no} 已由 {name} 接任务。', okIssue:'✅ {no} 已发放，{n} 行出库记录已写入 {sheet}。', okDel:'🗑 {no} 已删除。',
+      errName:'请选择名字。', errRecv:'请填写领取人。', late:'迟交',
+      back:'‹ 返回列表', open:'打开 ›', nItems:'{n} 项物品', noteBadge:'📝 {n} 条备注', searchPh:'🔍 搜索表格编号 / SC / 名字 / 物品编号',
+      tickHint:'从货架拿到物品后，请逐项打勾 ✔。全部打勾后才能发放。',
+      mustTick:'请先把所有物品打勾。', remarkLbl:'备注', dAll:'全部', dWh:'BLUE FORM · 仓库', dOther:'YELLOW FORM · 其他', line:'生产线', loc:'位置', locPh:'货架 / 位置', locAll:'所有物品同一位置', saveLoc:'💾 保存位置', okLoc:'📍 {no} 位置已保存，生产部现在可以看到。', locHint:'粉色表格（生产）：接任务后备货，把物品放到空的货架位置，为每项物品选择位置（A-1…A-20 / B-1…B-20 / BOARD RACK）并按保存。已被其他表格占用的位置不能选。全部位置保存后才能发放。', chooseLoc:'-- 位置 --', 'ON HOLD':'暂缺货', noStock:'⛔ 没货', holdPh:'库存不足：备注 / 预计到货（可选）', holdHint:'等待到货。物品到了后按“放行”——表格回到待处理，并发送 Telegram 通知。', release:'🔓 已到货 – 放行', confirmRelease:'<b>{no}</b> 的物品已到货？表格将回到待处理。', okRelease:'🔓 {no} 已放行 → 回到待处理。', okHold:'⏳ {n} 项库存不足 → 已转为暂缺货 <b>{no}</b>。', stockHint:'库存不足？填写现有数量（或按 ⛔ 没货），差额会自动转为暂缺货。', mustLoc:'发放前请为所有物品选择并保存位置。', cBOARD:'板材', cABS:'ABS', cACCESSORIES:'配件 / 钢材 / 路轨', reason:'原因',
+      st:{ PENDING:'待处理', PREPARED:'已备货', ISSUED:'已发放', 'ON HOLD':'暂缺货', READY:'待交接' }, dp:{ INSTALLER:'YELLOW FORM · 安装', PRODUCTION:'PINK FORM · 生产' } },
+    my: { title:'ဂိုဒေါင် – ပစ္စည်းတောင်းခံမှု', pin:'ဂိုဒေါင် PIN နံပါတ် ထည့်ပါ', enter:'ဝင်မည်', refresh:'↻ ပြန်ဖွင့်ရန်',
+      PENDING:'စောင့်ဆိုင်းဆဲ', PREPARED:'ပြင်ဆင်ပြီး', ISSUED:'ထုတ်ပေးပြီး', READY:'လွှဲပေးရန်', readyBtn:'✅ အဆင်သင့် – Ready သို့ ရွှေ့မည်', okReady:'✅ {no} ကို Ready သို့ ရွှေ့ပြီး။ ထုတ်လုပ်ရေး လာယူလျှင် ဓာတ်ပုံရိုက်ပြီး Issue လုပ်ပါ။', readyHint:'ပစ္စည်းများ စင်ပေါ်တွင် ရှိသည်။ ထုတ်လုပ်ရေး လာယူလျှင် လက်ခံသူ ဖြည့်၊ ပစ္စည်းဓာတ်ပုံ ရိုက်ပြီး Issue နှိပ်ပါ။', photo:'📷 ဓာတ်ပုံ ရိုက် / ရွေး', photoReq:'ပစ္စည်းဓာတ်ပုံ အရင် ရိုက်ပါ။', viewPhoto:'ဓာတ်ပုံ',
+      kAll:'အားလုံး', kMRF:'ပစ္စည်းတောင်းခံမှု', kIN:'Stock In', kOUT:'Stock Out', kBLUE:'Accessories Bag', days7:'နောက်ဆုံး ၇ ရက်', days30:'နောက်ဆုံး ၃၀ ရက်', today:'ယနေ့', doneBy:'လုပ်ဆောင်သူ', ref:'SC / ရည်ညွှန်း', date:'ရက်စွဲ', none:'ဖောင် မရှိပါ။', sc:'SC', need:'လိုအပ်သည့်ရက်', reqBy:'တောင်းခံသူ',
+      sent:'ပို့သည့်အချိန်', prepBy:'တာဝန်ယူသူ', recvBy:'လက်ခံသူ', set:'Set', qtyReq:'အရေအတွက်', qtyIssue:'ထုတ်ပေးမည့်အရေအတွက်',
+      qtyGiven:'ထုတ်ပေးပြီး', chooseStaff:'-- အမည် ရွေးပါ --', otherStaff:'အခြား (အမည် ရိုက်ပါ)', otherPh:'အမည် ရိုက်ပါ', pick:'တာဝန်ယူမည်',
+      recvPh:'လက်ခံသူ (တပ်ဆင်သူအမည်)', recvPick:'-- လက်ခံသူ (အမည် ရွေးပါ) --', issue:'ထုတ်ပေးပြီး Stock Out လုပ်မည်', del:'ဖောင်ကို ဖျက်မည်', cancel:'မလုပ်တော့ပါ', yes:'သေချာသည်',
+      confirmIssue:'<b>{no}</b> ကို <b>{name}</b> ထံ ထုတ်ပေးမလား? စတော့မှ နုတ်ပါမည် (OUT)။',
+      confirmDel:'<b>{no}</b> ကို ဖျက်မလား? ဆက်စပ်မှတ်တမ်းအားလုံး (DAILY UPDATE ထဲမှ Stock Out အပါအဝင်) ဖျက်ပါမည်။',
+      okPick:'{no} ကို {name} တာဝန်ယူပြီး။', okIssue:'✅ {no} ထုတ်ပေးပြီး။ STOCK OUT {n} ကြောင်း {sheet} တွင် မှတ်ထားသည်။', okDel:'🗑 {no} ဖျက်ပြီးပါပြီ။',
+      errName:'အမည် ရွေးပါ။', errRecv:'လက်ခံသူ အမည် ဖြည့်ပါ။', late:'နောက်ကျ',
+      back:'‹ စာရင်းသို့ ပြန်ရန်', open:'ဖွင့်ရန် ›', nItems:'ပစ္စည်း {n} မျိုး', noteBadge:'📝 မှတ်ချက် {n} ခု', searchPh:'🔍 ဖောင်နံပါတ် / SC / အမည် / ပစ္စည်းကုဒ် ရှာရန်',
+      tickHint:'စင်ပေါ်မှ ပစ္စည်းယူပြီးတိုင်း ✔ အမှန်ခြစ်ပါ။ အားလုံးခြစ်ပြီးမှ ထုတ်ပေးခလုတ် နှိပ်လို့ရမည်။',
+      mustTick:'ပစ္စည်းအားလုံးကို အရင် အမှန်ခြစ်ပါ။', remarkLbl:'မှတ်ချက်', dAll:'အားလုံး', dWh:'BLUE FORM · ဂိုဒေါင်', dOther:'YELLOW FORM · အခြား', line:'Line', loc:'နေရာ', locPh:'စင် / နေရာ', locAll:'ပစ္စည်းအားလုံး နေရာတူ', saveLoc:'💾 နေရာ သိမ်းမည်', okLoc:'📍 {no} နေရာ သိမ်းပြီး။ ထုတ်လုပ်ရေးက ယခု မြင်နိုင်ပြီ။', locHint:'PINK FORM (ထုတ်လုပ်ရေး): တာဝန်ယူပြီးနောက် ပစ္စည်းပြင်ဆင်၍ လွတ်နေသော စင်နေရာတွင် ထားပါ။ ပစ္စည်းတိုင်းအတွက် နေရာ (A-1…A-20 / B-1…B-20 / BOARD RACK) ရွေးပြီး သိမ်းပါ။ အခြားဖောင်သုံးထားသော နေရာများကို ရွေး၍မရပါ။ နေရာအားလုံး သိမ်းပြီးမှ ထုတ်ပေးနိုင်မည်။', chooseLoc:'-- နေရာ --', 'ON HOLD':'စတော့မရှိ (Hold)', noStock:'⛔ စတော့မရှိ', holdPh:'စတော့မလုံလောက်ပါက: မှတ်ချက် / ရောက်မည့်ရက် (မဖြည့်လည်းရ)', holdHint:'စတော့ စောင့်နေသည်။ ပစ္စည်းရောက်လျှင် Release နှိပ်ပါ – ဖောင် Pending သို့ ပြန်သွားပြီး Telegram အကြောင်းကြားမည်။', release:'🔓 ပစ္စည်းရောက်ပြီ – Release', confirmRelease:'<b>{no}</b> ပစ္စည်း ရောက်ပြီလား? Pending သို့ ပြန်သွားမည်။', okRelease:'🔓 {no} Release ပြီး → Pending သို့ ပြန်ရောက်။', okHold:'⏳ ပစ္စည်း {n} မျိုး စတော့မလုံလောက် → ON HOLD <b>{no}</b> အဖြစ် ရွှေ့ပြီး။', stockHint:'စတော့ မလုံလောက်ပါက ရှိသည့်အရေအတွက် ထည့်ပါ (သို့) ⛔ နှိပ်ပါ။ ကျန်သည်ကို ON HOLD သို့ အလိုအလျောက် ရွှေ့မည်။', mustLoc:'ထုတ်ပေးခြင်းမပြုမီ ပစ္စည်းအားလုံးအတွက် နေရာ ရွေးပြီး သိမ်းပါ။', cBOARD:'BOARD', cABS:'ABS', cACCESSORIES:'ဆက်စပ်ပစ္စည်း / သံမဏိ / အံဆွဲအပြေးသမား', reason:'အကြောင်းပြချက်',
+      st:{ PENDING:'စောင့်ဆိုင်းဆဲ', PREPARED:'ပြင်ဆင်ပြီး', ISSUED:'ထုတ်ပေးပြီး', 'ON HOLD':'ON HOLD', READY:'READY' }, dp:{ INSTALLER:'YELLOW FORM · တပ်ဆင်ရေး', PRODUCTION:'PINK FORM · ထုတ်လုပ်ရေး' } }
+  };
+  (function () {   
+    var o = {
+      en: { READY:'Handover', readyBtn:'✅ Ready – move to Handover', okReady:'✅ {no} moved to Handover. When the receiver collects, take a photo and Issue.',
+        readyHint:'Items are ready. When the installer / production collects: fill in Received by, take a photo of the items, then press Issue & Stock Out. Issue is locked until a photo is taken.',
+        tickHint:'Tick ✔ each item after you take it from the shelf, then press Ready – move to Handover.' },
+      zh: { READY:'交接', readyBtn:'✅ 已备好 – 移到“交接”', okReady:'✅ {no} 已移到“交接”。领取时请拍照并发放。',
+        readyHint:'物品已备好。安装工 / 生产部领取时：填写领取人，拍物品照片，然后按发放并出库。未拍照前不能发放。',
+        tickHint:'从货架取货后逐项打勾 ✔，然后按“已备好 – 移到交接”。' }
+    };
+    for (var l in o) for (var k in o[l]) T[l][k] = o[l][k];
+    T.en.st.READY = 'HANDOVER'; T.zh.st.READY = '交接';
+    T.en.photoMore = '➕ Add more photo'; T.zh.photoMore = '➕ 再加照片';
+    T.en.photoHint = 'Items in 2–3 locations? Take one photo for each location (up to 8). Tap × to remove a photo.';
+    T.zh.photoHint = '物品放在2–3个位置？每个位置拍一张（最多8张）。按 × 删除照片。';
+  })();
+  var LANG = 'en', PIN = '', DATA = [], TAB = 'PENDING', busy = false, STAFF = [], VIEW = null, TICK = {}, KIND = 'ALL', DAYS = '7', DEPT = 'ALL', LOCS = [], PHOTO = [], PSTAFF = [];
+
+  function t(k, v) { var s = (T[LANG] && T[LANG][k]) || T.en[k] || k; if (v) for (var x in v) s = String(s).split('{' + x + '}').join(v[x]); return s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function show(type, html) { var m = $('msg'); m.className = 'msg ' + type; m.innerHTML = html; m.style.display = 'block'; window.scrollTo(0, 0); }
+  function hideMsg() { $('msg').style.display = 'none'; }
+
+  function setLang(l) {
+    LANG = T[l] ? l : 'en';
+    try { localStorage.setItem('mkaLang', LANG); } catch (e) {}
+    $('lang').value = LANG;
+    var els = document.querySelectorAll('[data-i]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i'));
+    $('search').placeholder = t('searchPh');
+    if (PIN) render();
+  }
+
+  function confirmBox(html, goText, goClass, onGo) {
+    $('mBody').innerHTML = html;
+    $('mGo').textContent = goText; $('mGo').className = 'btn ' + (goClass || '');
+    $('mNo').textContent = t('cancel');
+    $('mGo').onclick = function () { $('modal').classList.add('hide'); onGo(); };
+    $('mNo').onclick = function () { $('modal').classList.add('hide'); };
+    $('modal').classList.remove('hide');
+  }
+
+  function login() {
+    PIN = $('pin').value.trim();
+    if (!PIN) return;
+    load(function () {
+      $('pinBox').classList.add('hide');
+      $('app').classList.remove('hide');
+      $('refreshBtn').classList.remove('hide'); $('testDelBtn').classList.remove('hide');
+    });
+  }
+
+  function load(onOk) {
+    google.script.run
+      .withSuccessHandler(function (d) { DATA = d; render(); if (onOk) onOk(); })
+      .withFailureHandler(function (e) { if (!onOk) return show('err', esc(e.message || e)); PIN = ''; var a0 = document.getElementById('autoLd'); if (a0) { a0.remove(); $('pinBox').classList.remove('hide'); } show('err', esc(e.message || e)); })
+      .getRequests(PIN);
+  }
+
+  function find(no) { for (var i = 0; i < DATA.length; i++) if (DATA[i].formNo === no) return DATA[i]; return null; }
+  function deptLabel(d) { var m = t('dp'); return (m && m[d]) || d; }
+  function noteCount(f) { return f.items.filter(function (it) { return it.note; }).length; }
+  function lateBadge(f) {
+    var ph = (f.photos && f.photos.length) ? f.photos : (f.photo ? [f.photo] : []);
+    return ph.map(function (u, k) { return '<a class="badge READY" href="' + esc(u) + '" target="_blank" onclick="event.stopPropagation()">📷 ' + esc(t('viewPhoto')) + (ph.length > 1 ? ' ' + (k + 1) : '') + '</a>'; }).join('') + (f.parent ? '<span class="badge HOLD">⏳ ' + esc(f.remark) + '</span>' : '') + (/^(LATE|LEWAT)/i.test(f.remark)
+      ? '<span class="badge late">' + esc(t('late')) + ' ' + esc((f.remark.match(/\(\d\d:\d\d\)/) || [''])[0]) + '</span>' : '');
+  }
+
+  function render() {
+    if (VIEW && !find(VIEW)) VIEW = null;
+    $('listView').classList.toggle('hide', !!VIEW);
+    $('detailView').classList.toggle('hide', !VIEW);
+    if (VIEW) renderDetail(find(VIEW)); else renderList();
+  }
+
+  function setTab(x) { TAB = x; renderList(); }
+  function setKind(k) { KIND = k; renderList(); }
+  function setDays(d) { DAYS = d; renderList(); }
+  function isProd(f) { return !f.kind && String(f.dept || '').toUpperCase() === 'PRODUCTION'; }
+  function catOf(code) { code = String(code).toUpperCase(); return /^ITEM-/.test(code) ? 'ACCESSORIES' : /^ABS-/.test(code) ? 'ABS' : 'BOARD'; }
+  function deptGrp(f) { var d = String(f.dept || '').toUpperCase(); return f.kind ? 'WAREHOUSE' : d === 'PRODUCTION' ? 'PRODUCTION' : d === 'INSTALLER' ? 'INSTALLER' : 'OTHER'; }
+  function deptOk(f) { return DEPT === 'ALL' || deptGrp(f) === DEPT; }
+  function setDept(d) { DEPT = d; renderList(); }
+  function takenMap(no) {
+    var m = {};
+    DATA.forEach(function (f) {
+      if (f.formNo === no || (f.status !== 'PENDING' && f.status !== 'PREPARED' && f.status !== 'READY')) return;
+      f.items.forEach(function (it) { var l = String(it.loc || '').toUpperCase(); if (l && l !== 'BOARD RACK') m[l] = f.formNo; });
+    });
+    return m;
+  }
+  function locSelect(attr, val, taken, first) {
+    return '<select class="locin" ' + attr + ' onclick="event.stopPropagation()" onchange="locChanged(this)"><option value="">' + esc(first || t('chooseLoc')) + '</option>' +
+      LOCS.map(function (l) {
+        var by = taken[l];
+        return '<option value="' + esc(l) + '"' + (l === val ? ' selected' : '') + (by ? ' disabled' : '') + '>' + esc(l) + (by ? ' · ' + esc(by) : '') + '</option>';
+      }).join('') + '</select>';
+  }
+   
+  function ready(id, btn) {
+    var f = find(id), ticks = TICK[id] || {};
+    if (!f.items.every(function (it) { return ticks[it.row]; })) return show('err', esc(t('mustTick')));
+    var loc = isProd(f) ? locVals() : {}, qty = {}, hold = {};
+    for (var j = 0; j < f.items.length; j++) {
+      var it = f.items[j], v = loc[it.row] !== undefined ? loc[it.row] : it.loc;
+      if (isProd(f) && !v && qv(it.row) > 0) return show('err', esc(t('mustLoc')));
+    }
+    var ins = document.querySelectorAll('#detailView input[data-row]');
+    for (var i = 0; i < ins.length; i++) qty[ins[i].getAttribute('data-row')] = ins[i].value;
+    var hns = document.querySelectorAll('#detailView [data-hn]');
+    for (var h = 0; h < hns.length; h++) hold[hns[h].getAttribute('data-hn')] = hns[h].value.trim();
+    run(btn, 'markReady', [PIN, id, loc, qty, hold], function (r) { TAB = 'READY'; delete TICK[id]; return esc(t('okReady', { no: id })) + (r && r.holdNo ? '<br>' + t('okHold', { no: esc(r.holdNo), n: r.holdCount }) : ''); });
+  }
+   
+  function pickPhoto(input) {
+    var files = [].slice.call(input.files || []);
+    files.forEach(function (file) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1280, s = Math.min(1, max / Math.max(img.width, img.height));
+        var cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        if (PHOTO.length < 8) PHOTO.push(cv.toDataURL('image/jpeg', 0.7));
+        URL.revokeObjectURL(url);
+        drawPhotos(); readyChanged();
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); show('err', 'Photo cannot be read. Please try again.'); };
+      img.src = url;
+    });
+    input.value = '';
+  }
+  function delPhoto(k) { PHOTO.splice(k, 1); drawPhotos(); readyChanged(); }
+  function drawPhotos() {
+    var box = $('photoList'); if (!box) return;
+    box.innerHTML = PHOTO.map(function (p, k) {
+      return '<div class="phItem"><img src="' + p + '" alt="photo ' + (k + 1) + '"><button type="button" onclick="delPhoto(' + k + ')">×</button><span>' + (k + 1) + '</span></div>';
+    }).join('');
+    var lb = $('photoLbl'); if (lb) lb.textContent = PHOTO.length ? t('photoMore') + ' (' + PHOTO.length + ')' : t('photo');
+  }
+  var INST = [];
+  function recvPicked(s) {
+    var i = $('recv'); if (!i) return;
+    if (s.value === '__o') { i.value = ''; i.classList.remove('hide'); i.focus(); }
+    else { i.value = s.value; i.classList.add('hide'); }
+    readyChanged();
+  }
+  function recvSelect(f) {
+    if (f && !isProd(f)) return '<select class="f grow" id="recvSel" onchange="recvPicked(this)"><option value="">' + esc(t('recvPick')) + '</option>' +
+      INST.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') +
+      '<option value="__o">' + esc(t('otherStaff')) + '</option></select>' +
+      '<input class="grow hide" id="recv" placeholder="' + esc(t('otherPh')) + '" oninput="readyChanged()">';
+    return '<select class="f grow" id="recv" onchange="readyChanged()"><option value="">' + esc(t('recvPick')) + '</option>' +
+      PSTAFF.map(function (g) {
+        return '<optgroup label="' + esc(g.group) + '">' + g.names.map(function (n) {
+          return '<option value="' + esc(n[0]) + '">' + esc(n[0] + ' – ' + n[1]) + '</option>'; }).join('') + '</optgroup>';
+      }).join('') + '</select>';
+  }
+  function readyChanged() {
+    var f = VIEW && find(VIEW), b = $('issueBtn'); if (!f || !b || f.status !== 'READY') return;
+    var anyQ = f.items.some(function (it) { return Number(it.issuedQty === '' ? it.qty : it.issuedQty) > 0; });
+    b.disabled = anyQ ? !(PHOTO.length && $('recv').value.trim()) : false;
+  }
+  function issueReady(id, btn) {
+    var f = find(id), name = $('recv').value.trim();
+    var anyQ = f.items.some(function (it) { return Number(it.issuedQty === '' ? it.qty : it.issuedQty) > 0; });
+    if (!name && !anyQ) name = '-';
+    if (!name) return show('err', esc(t('errRecv')));
+    if (anyQ && !PHOTO.length) return show('err', esc(t('photoReq')));
+    var qty = {}, hold = {};
+    f.items.forEach(function (it) { qty[it.row] = it.issuedQty === '' ? it.qty : it.issuedQty; hold[it.row] = it.holdNote || ''; });
+    confirmBox(t('confirmIssue', { no: esc(id), name: esc(name) }), t('issue'), 'green', function () {
+      run(btn, 'issueForm', [PIN, id, name, qty, hold, anyQ ? PHOTO : []], function (r) {
+        TAB = 'ISSUED'; PHOTO = [];
+        return t('okIssue', { no: esc(id), n: r.lines, sheet: '<b>' + esc(r.sheet) + '</b>' }) +
+          (r.holdNo ? '<br>' + t('okHold', { no: esc(r.holdNo), n: r.holdCount }) : '');
+      });
+    });
+  }
+  function qv(row) {
+    var el = document.querySelector('#detailView input[data-row="' + row + '"]');
+    return el ? Number(el.value || 0) : 1;
+  }
+  function noStock(row) {
+    var el = document.querySelector('#detailView input[data-row="' + row + '"]'); if (el) el.value = 0;
+    var hn = document.querySelector('#detailView [data-hn="' + row + '"]'); if (hn) hn.focus();
+    locChanged();
+  }
+  function releaseHold(id, btn) {
+    confirmBox(t('confirmRelease', { no: esc(id) }), t('release'), '', function () {
+      run(btn, 'releaseHold', [PIN, id], function () { TAB = 'PENDING'; return esc(t('okRelease', { no: id })); });
+    });
+  }
+  function locVals() {
+    var loc = {}, li = document.querySelectorAll('#detailView select[data-loc]');
+    for (var i = 0; i < li.length; i++) loc[li[i].getAttribute('data-loc')] = li[i].value;
+    return loc;
+  }
+  function locChanged(el) {
+    if (el && el.id === 'locAll' && el.value) {
+      var li = document.querySelectorAll('#detailView select[data-loc]');
+      for (var i = 0; i < li.length; i++) li[i].value = el.value;
+    }
+    var f = VIEW && find(VIEW), b = $('issueBtn');
+    if (!f || !b) return;
+    var ticks = TICK[f.formNo] || {}, loc = locVals();
+    var ok = f.items.every(function (it) { return ticks[it.row]; }) &&
+      (!isProd(f) || f.items.every(function (it) { return loc[it.row] || it.loc || qv(it.row) <= 0; }));
+    b.disabled = !ok;
+  }
+  function locOk(f) { return !isProd(f) || f.items.every(function (it) { return it.loc; }); }
+  function locSummary(f) {
+    var s = {}; f.items.forEach(function (it) { if (it.loc) s[it.loc] = 1; });
+    var k = Object.keys(s); return k.length ? ' · 📍 ' + esc(k.join(', ')) : '';
+  }
+  function deptBadge(f) {
+    var p = isProd(f), dpm = t('dp') || {}, dl = dpm[String(f.dept || '').toUpperCase()] || ('YELLOW FORM · ' + (f.dept || '-'));
+    return '<span class="badge ' + (p ? 'dPROD' : 'fYEL') + '">' + esc(dl) + (p && f.line ? ' · ' + esc(t('line')) + ' ' + esc(f.line) : '') + '</span>';
+  }
+  function renderDept() {
+    var c = { ALL: 0, PRODUCTION: 0, INSTALLER: 0, WAREHOUSE: 0, OTHER: 0 };
+    DATA.forEach(function (f) { if (f.status === 'ISSUED' && !inRange(f)) return; c.ALL++; c[deptGrp(f)]++; });
+    var lbl = { ALL: t('dAll'), PRODUCTION: deptLabel('PRODUCTION'), INSTALLER: deptLabel('INSTALLER'), WAREHOUSE: t('dWh'), OTHER: t('dOther') };
+    $('dchips').innerHTML = ['ALL', 'PRODUCTION', 'INSTALLER', 'WAREHOUSE', 'OTHER'].filter(function (k) {
+      return k === 'ALL' || k === 'PRODUCTION' || k === 'INSTALLER' || c[k] || DEPT === k;
+    }).map(function (k) {
+      return '<span class="chip' + ({ PRODUCTION: ' dp', INSTALLER: ' dy', OTHER: ' dy', WAREHOUSE: ' db' }[k] || '') + (DEPT === k ? ' on' : '') + '" onclick="setDept(\'' + k + '\')">' + esc(lbl[k]) + ' (' + c[k] + ')</span>';
+    }).join('');
+  }
+  function fillLoc() {
+    locChanged($('locAll'));
+  }
+  function saveLoc(id, btn) {
+    if (busy) return;
+    var loc = locVals();
+    busy = true; btn.disabled = true; hideMsg();
+    google.script.run
+      .withSuccessHandler(function () {
+        busy = false; btn.disabled = false;
+        var f = find(id); if (f) f.items.forEach(function (it) { if (loc[it.row] !== undefined) it.loc = loc[it.row]; });
+        rerender(id);
+        show('ok', esc(t('okLoc', { no: id })));
+      })
+      .withFailureHandler(function (e) { busy = false; btn.disabled = false; show('err', esc(e.message || e)); })
+      .saveLocations(PIN, id, loc);
+  }
+  function kindOf(f) { return f.kind || 'MRF'; }
+  function kindBadge(f) { var k = kindOf(f); return (f.kind ? '<span class="badge fBLUE">BLUE FORM</span>' : '') + '<span class="badge k' + k + '">' + esc(t('k' + k)) + '</span>'; }
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function inRange(f) {
+    var d = new Date(); d.setDate(d.getDate() - (DAYS === '0' ? 0 : Number(DAYS)));
+    return (f.issuedDay || '') >= ymd(d);
+  }
+  function openForm(no) { PHOTO = []; VIEW = no; hideMsg(); render(); window.scrollTo(0, 0); }
+  function closeForm() { VIEW = null; render(); }
+
+   
+  function renderList() {
+    var counts = { PENDING: 0, PREPARED: 0, READY: 0, 'ON HOLD': 0, ISSUED: 0 }, kc = { ALL: 0, MRF: 0, IN: 0, OUT: 0, BLUE: 0 };
+    renderDept();
+    DATA.forEach(function (f) {
+      if (!deptOk(f)) return;
+      if (f.status === 'ISSUED') { if (!inRange(f)) return; kc.ALL++; kc[kindOf(f)]++; }
+      counts[f.status] = (counts[f.status] || 0) + 1;
+    });
+    $('subf').classList.toggle('hide', TAB !== 'ISSUED');
+    $('subf').innerHTML = ['ALL', 'MRF', 'IN', 'OUT', 'BLUE'].map(function (k) {
+      return '<span class="chip ' + (KIND === k ? 'on' : '') + '" onclick="setKind(\'' + k + '\')">' + esc(t(k === 'ALL' ? 'kAll' : 'k' + k)) + ' (' + kc[k] + ')</span>';
+    }).join('') + '<select onchange="setDays(this.value)">' + [['0', 'today'], ['7', 'days7'], ['30', 'days30']].map(function (o) {
+      return '<option value="' + o[0] + '"' + (DAYS === o[0] ? ' selected' : '') + '>' + esc(t(o[1])) + '</option>'; }).join('') + '</select>';
+    $('tabs').innerHTML = ['PENDING', 'PREPARED', 'READY', 'ON HOLD', 'ISSUED'].map(function (x) {
+      return '<span class="tab ' + (TAB === x ? 'on' : '') + '" onclick="setTab(\'' + x + '\')">' + esc(t(x)) + ' (' + counts[x] + ')</span>';
+    }).join('');
+    var q = $('search').value.trim().toLowerCase();
+    var list = DATA.filter(function (f) {
+      if (f.status !== TAB || !deptOk(f)) return false;
+      if (TAB === 'ISSUED' && (!inRange(f) || (KIND !== 'ALL' && kindOf(f) !== KIND))) return false;
+      if (!q) return true;
+      var hay = [f.formNo, f.sc, f.requestedBy, f.preparedBy, f.receivedBy, f.remark, f.dept].concat(f.items.map(function (i) { return i.code + ' ' + i.desc + ' ' + i.note; })).join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if (TAB === 'ISSUED') list = list.slice().sort(function (a, b) { return a.issuedSort < b.issuedSort ? 1 : a.issuedSort > b.issuedSort ? -1 : 0; });
+    $('list').innerHTML = list.length ? list.map(rowCard).join('') : '<div class="card empty">' + esc(t('none')) + '</div>';
+  }
+
+  function directMeta(f) {
+    return (f.sc ? esc(t('ref')) + ': <b>' + esc(f.sc) + '</b> · ' : '') + esc(t('date')) + ': <b>' + esc(f.dateNeeded) + '</b><br>' +
+      esc(t('doneBy')) + ': <b>' + esc(f.requestedBy) + '</b> · ' + esc(f.issuedAt) +
+      (f.remark ? '<br>' + esc(t('remarkLbl')) + ': <b>' + esc(f.remark) + '</b>' : '');
+  }
+
+  function testTag(no) { var m = String(no || '').match(/^[A-Z]+-(\d+)/); return m && Number(m[1]) >= 90000 ? '<span class="ttag">🧪 TEST</span>' : ''; }
+  function delTests(btn) {
+    var n = {}; DATA.forEach(function (f) { if (testTag(f.formNo)) n[f.formNo] = 1; });
+    confirmBox('🧪 Padam SEMUA borang TEST (no. 90001 ke atas)?<br>Delete ALL test forms? (' + Object.keys(n).length + ' in list)<br><small>Borang sebenar tidak terusik.</small>', '🗑 Delete', '', function () {
+      run(btn, 'deleteTestForms', [PIN], function (r) { return '🗑 ' + r.count + ' TEST form(s) deleted.'; });
+    });
+  }
+  function rowCard(f) {
+    var id = esc(f.formNo), nc = noteCount(f);
+    if (f.kind) return '<div class="card row kr-' + esc(f.kind) + '" onclick="openForm(\'' + id + '\')">' +
+      '<div class="head"><span class="fno">' + id + testTag(f.formNo) + '</span><span>' + kindBadge(f) +
+        (nc ? '<span class="badge nb">' + esc(t('noteBadge', { n: nc })) + '</span>' : '') + '</span></div>' +
+      '<div class="meta">' + directMeta(f) + '</div>' +
+      '<div class="head" style="margin-top:6px"><span class="meta">' + esc(t('nItems', { n: f.items.length })) + locSummary(f) + '</span>' +
+        '<span class="open">' + esc(t('open')) + '</span></div></div>';
+    return '<div class="card row ' + esc(f.status) + (isProd(f) ? ' prod' : '') + '" onclick="openForm(\'' + id + '\')">' +
+      '<div class="head"><span class="fno">' + id + testTag(f.formNo) + '</span><span>' +
+        (f.status === 'ISSUED' ? kindBadge(f) : '') +
+        deptBadge(f) +
+        (nc ? '<span class="badge nb">' + esc(t('noteBadge', { n: nc })) + '</span>' : '') +
+        lateBadge(f) + '</span></div>' +
+      '<div class="meta">' + esc(t('sc')) + ': <b>' + esc(f.sc) + '</b> · ' + esc(t('need')) + ': <b>' + esc(f.dateNeeded) + '</b><br>' +
+        esc(t('reqBy')) + ': ' + esc(f.requestedBy) +
+        (f.preparedBy ? ' · ' + esc(t('prepBy')) + ': <b>' + esc(f.preparedBy) + '</b>' : '') +
+        (f.status === 'ISSUED' ? ' · ' + esc(t('recvBy')) + ': <b>' + esc(f.receivedBy) + '</b>' : '') + '</div>' +
+      '<div class="head" style="margin-top:6px"><span class="meta">' + esc(t('nItems', { n: f.items.length })) + locSummary(f) + '</span>' +
+        '<span class="open">' + esc(t('open')) + '</span></div></div>';
+  }
+
+   
+  function staffSelect() {
+    return '<select class="f grow" id="staff" onchange="document.getElementById(\'staffo\').classList.toggle(\'hide\', this.value!==\'__o\')">' +
+      '<option value="">' + esc(t('chooseStaff')) + '</option>' +
+      STAFF.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') +
+      '<option value="__o">' + esc(t('otherStaff')) + '</option></select>' +
+      '<input class="grow hide" id="staffo" placeholder="' + esc(t('otherPh')) + '">';
+  }
+
+  function renderDetail(f) {
+    var id = esc(f.formNo), st = f.status;
+    var ticks = TICK[f.formNo] || (TICK[f.formNo] = {});
+    var taken = takenMap(f.formNo);
+    var items = f.items.map(function (it) {
+      var done = !!ticks[it.row];
+      var right;
+      if (f.kind) right = '<small>' + esc(t('qtyReq')) + '</small><b style="color:' + (f.kind === 'IN' ? '#1d6b35' : '#a12020') + '">' + (f.kind === 'IN' ? '+' : '−') + it.qty + '</b>';
+      else if (st === 'PREPARED') right = '<small>' + esc(t('qtyReq')) + ' ' + it.qty + '</small><br><input type="number" min="0" data-row="' + it.row + '" value="' + it.qty + '" oninput="locChanged()">' +
+        (isProd(f) ? '<br><button type="button" class="nostock" onclick="noStock(' + it.row + ')">' + esc(t('noStock')) + '</button>' : '');
+      else if (st === 'READY') right = '<small>' + esc(t('qtyGiven')) + '</small><b>' + esc(it.issuedQty === '' ? it.qty : it.issuedQty) + '</b>' +
+        (it.holdNote ? '<br><small>⏳ ' + esc(it.holdNote) + '</small>' : '');
+      else if (st === 'ISSUED') right = '<small>' + esc(t('qtyGiven')) + '</small><b>' + esc(it.issuedQty === '' ? it.qty : it.issuedQty) + '</b>';
+      else right = '<small>' + esc(t('qtyReq')) + '</small><b>' + it.qty + '</b>';
+      return '<div class="item' + (st === 'PREPARED' && done ? ' done' : '') + '">' +
+        (st === 'PREPARED' ? '<input type="checkbox" class="chk" ' + (done ? 'checked' : '') + ' onchange="tick(\'' + id + '\',' + it.row + ',this.checked)">' : '') +
+        '<div class="body">' + (isProd(f) ? '<div class="cat">' + esc(t('c' + catOf(it.code))) + '</div>' : '') +
+          '<div class="code">' + esc(it.code) + (it.loc ? '<span class="badge loc">📍 ' + esc(it.loc) + '</span>' : '') + '</div><div class="desc">' + esc(it.desc) + '</div>' +
+          (it.reason ? '<div class="info">' + esc(t('reason')) + ': <b>' + esc(it.reason) + '</b></div>' : '') +
+          (isProd(f) && st === 'PREPARED' ? '<div class="info">📍 ' + esc(t('loc')) + ': ' + locSelect('data-loc="' + it.row + '"', it.loc, taken) + '</div><input class="hnote" data-hn="' + it.row + '" placeholder="' + esc(t('holdPh')) + '" onclick="event.stopPropagation()">' : '') +
+          (it.set ? '<div class="info">' + esc(t('set')) + ': <b>' + esc(it.set) + '</b></div>' : '') +
+          (it.note ? '<div class="remark"><small>📝 ' + esc(t('remarkLbl')) + '</small>' + esc(it.note) + '</div>' : '') +
+        '</div><div class="qty">' + right + '</div></div>';
+    }).join('');
+
+    var allDone = f.items.every(function (it) { return ticks[it.row]; });
+    var actions = '';
+    if (st === 'ON HOLD') {
+      actions = '<div class="hint" style="background:#f3e5f5;color:#4a148c">' + esc(t('holdHint')) + '</div>' +
+        '<div class="actions"><button class="btn" style="background:#8e24aa" onclick="releaseHold(\'' + id + '\', this)">' + esc(t('release')) + '</button></div>';
+    } else if (st === 'PENDING') {
+      actions = '<div class="actions">' + staffSelect() + '<button class="btn blue" onclick="pick(\'' + id + '\', this)">' + esc(t('pick')) + '</button></div>';
+    } else if (st === 'READY') {
+      actions = '<div class="hint" style="background:#e0f2f1;color:#004d40">' + esc(t('readyHint')) + '</div>' +
+        '<div class="actions">' + recvSelect(f) + '</div>' +
+        '<div class="hint" style="background:#fff8e1;color:#6d4c00">' + esc(t('photoHint')) + '</div>' +
+        '<div id="photoList" class="phList"></div>' +
+        '<div class="actions"><label class="btn sec photoBtn"><span id="photoLbl">' + esc(t('photo')) + '</span>' +
+          '<input type="file" accept="image/*" multiple style="display:none" onchange="pickPhoto(this)"></label>' +
+          '<button id="issueBtn" class="btn green grow" ' + (f.items.some(function (it) { return Number(it.issuedQty === '' ? it.qty : it.issuedQty) > 0; }) ? 'disabled' : '') + ' onclick="issueReady(\'' + id + '\', this)">' + esc(t('issue')) + '</button></div>';
+    } else if (st === 'PREPARED') {
+      actions = (isProd(f) ? '<div class="hint" style="background:#f3e5f5;color:#4a148c">' + esc(t('stockHint')) + '</div><div class="hint" style="background:#fde4ef;color:#880e4f">' + esc(t('locHint')) + '</div>' +
+        '<div class="actions">' + locSelect('id="locAll" style="flex:1;width:auto"', '', taken, t('locAll')) + '' +
+        '<button class="btn sec" type="button" onclick="fillLoc()">⇩</button>' +
+        '<button class="btn" style="background:#d81b60" type="button" onclick="saveLoc(\'' + id + '\', this)">' + esc(t('saveLoc')) + '</button></div>' : '') +
+        '<div class="hint">' + esc(t('tickHint')) + '</div>' +
+        '<div class="actions"><button id="issueBtn" class="btn" style="background:#00897b;flex:1" ' + (allDone && locOk(f) ? '' : 'disabled') + ' onclick="ready(\'' + id + '\', this)">' + esc(t('readyBtn')) + '</button></div>';
+    }
+
+    if (f.kind) {
+      $('detailView').innerHTML =
+        '<button class="btn sec back" onclick="closeForm()">' + esc(t('back')) + '</button>' +
+        '<div class="card"><div class="head"><span class="fno">' + id + testTag(f.formNo) + '</span><span>' + kindBadge(f) + '</span></div>' +
+        '<div class="meta">' + directMeta(f) + '</div>' + items +
+        '<div class="danger"><button class="btn red" onclick="delForm(\'' + id + '\', this)">🗑 ' + esc(t('del')) + '</button></div></div>';
+      return;
+    }
+    $('detailView').innerHTML =
+      '<button class="btn sec back" onclick="closeForm()">' + esc(t('back')) + '</button>' +
+      '<div class="card">' +
+        '<div class="head"><span class="fno">' + id + testTag(f.formNo) + '</span><span>' +
+          (st === 'ISSUED' ? kindBadge(f) : '') + deptBadge(f) +
+          '<span class="badge ' + esc(st) + '">' + esc(t('st')[st] || st) + '</span>' + lateBadge(f) + '</span></div>' +
+        '<div class="meta">' + esc(t('sc')) + ': <b>' + esc(f.sc) + '</b> · ' + esc(t('need')) + ': <b>' + esc(f.dateNeeded) + '</b><br>' +
+          esc(t('reqBy')) + ': ' + esc(f.requestedBy) + ' · ' + esc(t('sent')) + ': ' + esc(f.submittedAt) +
+          (f.preparedBy ? '<br>' + esc(t('prepBy')) + ': <b>' + esc(f.preparedBy) + '</b>' : '') +
+          (st === 'ISSUED' ? '<br>' + esc(t('recvBy')) + ': <b>' + esc(f.receivedBy) + '</b> · ' + esc(f.issuedAt) : '') + '</div>' +
+        items + actions +
+        '<div class="danger"><button class="btn red" onclick="delForm(\'' + id + '\', this)">🗑 ' + esc(t('del')) + '</button></div>' +
+      '</div>';
+    if (st === 'READY') { drawPhotos(); readyChanged(); }
+  }
+
+  function tick(no, row, on) {
+    (TICK[no] || (TICK[no] = {}))[row] = on;
+    rerender(no);
+  }
+  function rerender(no) {
+    var f = find(no);
+    var hv = {}, hi = document.querySelectorAll('#detailView [data-hn]');
+    for (var c = 0; c < hi.length; c++) hv[hi[c].getAttribute('data-hn')] = hi[c].value;
+    var keep = $('recv') ? $('recv').value : '';
+    var qty = {}; var ins = document.querySelectorAll('#detailView input[data-row]');
+    for (var i = 0; i < ins.length; i++) qty[ins[i].getAttribute('data-row')] = ins[i].value;
+    var lv = {}, li = document.querySelectorAll('#detailView select[data-loc]');
+    for (var a = 0; a < li.length; a++) lv[li[a].getAttribute('data-loc')] = li[a].value;
+    var la = $('locAll') ? $('locAll').value : '';
+    renderDetail(f);
+    if ($('recv')) $('recv').value = keep;
+    if ($('locAll')) $('locAll').value = la;
+    li = document.querySelectorAll('#detailView select[data-loc]');
+    for (var b = 0; b < li.length; b++) { var kk = li[b].getAttribute('data-loc'); if (lv[kk] !== undefined) li[b].value = lv[kk]; }
+    locChanged();
+    ins = document.querySelectorAll('#detailView input[data-row]');
+    for (var j = 0; j < ins.length; j++) { var k = ins[j].getAttribute('data-row'); if (qty[k] !== undefined) ins[j].value = qty[k]; }
+    hi = document.querySelectorAll('#detailView [data-hn]');
+    for (var d = 0; d < hi.length; d++) { var hk = hi[d].getAttribute('data-hn'); if (hv[hk] !== undefined) hi[d].value = hv[hk]; }
+    locChanged();
+  }
+
+  function run(btn, fnName, args, okMsg) {
+    if (busy) return; busy = true; btn.disabled = true; hideMsg();
+    var r = google.script.run
+      .withSuccessHandler(function (res) { busy = false; VIEW = null; show('ok', okMsg(res)); load(); })
+      .withFailureHandler(function (e) { busy = false; btn.disabled = false; show('err', esc(e.message || e)); });
+    r[fnName].apply(r, args);
+  }
+
+  function pick(id, btn) {
+    var v = $('staff').value;
+    var name = v === '__o' ? $('staffo').value.trim() : v;
+    if (!name) return show('err', esc(t('errName')));
+    run(btn, 'markPrepared', [PIN, id, name], function () { TAB = 'PREPARED'; return esc(t('okPick', { no: id, name: name })); });
+  }
+
+  function issue(id, btn) {
+    var f = find(id), ticks = TICK[id] || {};
+    if (!f.items.every(function (it) { return ticks[it.row]; })) return show('err', esc(t('mustTick')));
+    var loc = isProd(f) ? locVals() : {}, needSave = false;
+    if (isProd(f)) {
+      for (var j = 0; j < f.items.length; j++) {
+        var it = f.items[j], v = loc[it.row] !== undefined ? loc[it.row] : it.loc;
+        if (!v && qv(it.row) > 0) return show('err', esc(t('mustLoc')));
+        if (v && v !== it.loc) needSave = true;
+      }
+    }
+    var name = $('recv').value.trim();
+    if (!name && f.items.every(function (it) { return qv(it.row) <= 0; })) name = '-';
+    var hold = {}, hns = document.querySelectorAll('#detailView [data-hn]');
+    for (var h = 0; h < hns.length; h++) hold[hns[h].getAttribute('data-hn')] = hns[h].value.trim();
+    if (!name) return show('err', esc(t('errRecv')));
+    var qty = {};
+    var inputs = document.querySelectorAll('#detailView input[data-row]');
+    for (var i = 0; i < inputs.length; i++) qty[inputs[i].getAttribute('data-row')] = inputs[i].value;
+    confirmBox(t('confirmIssue', { no: esc(id), name: esc(name) }), t('issue'), 'green', function () {
+      var doIssue = function () {
+        run(btn, 'issueForm', [PIN, id, name, qty, hold], function (r) {
+          TAB = 'ISSUED'; delete TICK[id];
+          return t('okIssue', { no: esc(id), n: r.lines, sheet: '<b>' + esc(r.sheet) + '</b>' }) +
+            (r.holdNo ? '<br>' + t('okHold', { no: esc(r.holdNo), n: r.holdCount }) : '');
+        });
+      };
+      if (!needSave) return doIssue();
+      if (busy) return; busy = true; btn.disabled = true; hideMsg();
+      google.script.run
+        .withSuccessHandler(function () {
+          busy = false;
+          f.items.forEach(function (it) { if (loc[it.row] !== undefined) it.loc = loc[it.row]; });
+          doIssue();
+        })
+        .withFailureHandler(function (e) { busy = false; btn.disabled = false; show('err', esc(e.message || e)); })
+        .saveLocations(PIN, id, loc);
+    });
+  }
+
+  function delForm(id, btn) {
+    confirmBox(t('confirmDel', { no: esc(id) }), t('del'), 'red', function () {
+      run(btn, 'deleteForm', [PIN, id], function () { delete TICK[id]; return esc(t('okDel', { no: id })); });
+    });
+  }
+
+  setInterval(function () {
+    if (!PIN || busy || VIEW || !$('modal').classList.contains('hide')) return;
+    if (document.activeElement === $('search')) return;
+    load();
+  }, 60000);
+
+  (function init() {
+    var saved = 'en';
+    try { saved = localStorage.getItem('mkaLang') || 'en'; } catch (e) {}
+    setLang(saved);
+    google.script.run.withSuccessHandler(function (s) { STAFF = s || []; if (PIN) render(); }).getStaff();
+    google.script.run.withSuccessHandler(function (l) { LOCS = l || []; if (PIN) render(); }).getLocList();
+    google.script.run.withSuccessHandler(function (g) { PSTAFF = g || []; if (PIN) render(); }).getProdStaff();
+    google.script.run.withSuccessHandler(function (g) { INST = g || []; if (PIN) render(); }).getInstallers();
+  })();
+  (function autoLogin() {   
+    try {
+      var s = JSON.parse(localStorage.getItem('mkaSes') || 'null');
+      if (s && s.token && (s.role === 'ALL' || (s.pages || []).indexOf('warehouse') >= 0)) {
+        $('pinBox').classList.add('hide');   
+        var ld = document.createElement('div'); ld.id = 'autoLd'; ld.style.cssText = 'text-align:center;padding:40px 10px;color:#b0532c;font-size:15px'; ld.textContent = '⏳ Loading…';
+        $('pinBox').parentNode.insertBefore(ld, $('pinBox'));
+        $('pin').value = s.token; login(); setTimeout(function () { $('pin').value = ''; }, 50);
+        var iv = setInterval(function () { if (!$('app').classList.contains('hide')) { clearInterval(iv); ld.remove(); } }, 300);
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<style>
+  .tab.ret { border:1px dashed #0f766e; color:#0f766e; }
+  .tab.ret.on { background:#0f766e; color:#fff; border-style:solid; box-shadow:0 4px 12px rgba(15,118,110,.3); }
+  .rsub { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .rsub span { padding:7px 12px; border-radius:999px; border:1px solid #cfe3df; background:#fff; cursor:pointer; font-size:13px; }
+  .rsub span.on { background:#0f766e; color:#fff; border-color:#0f766e; }
+  .rcard { border-left:5px solid #0f766e; cursor:pointer; }
+  .rcard.def { border-left-color:#d9822b; }
+  .rb { display:inline-block; font-size:11px; font-weight:bold; padding:2px 8px; border-radius:999px; margin-left:4px; }
+  .rb.good { background:#e7f6ec; color:#1d6b35; } .rb.def { background:#fdf0e3; color:#9a5212; }
+  .rb.PENDING { background:#fff4d6; color:#8a6100; } .rb.RECEIVED { background:#e7f6ec; color:#1d6b35; }
+  .rph { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+  .rph a { display:block; width:92px; height:92px; border-radius:10px; overflow:hidden; border:1px solid #ddd; background:#f3f3f3 center/cover no-repeat; position:relative; }
+  .rph a span { position:absolute; left:4px; bottom:4px; background:rgba(0,0,0,.6); color:#fff; font-size:11px; padding:1px 6px; border-radius:8px; }
+  .rit { display:grid; grid-template-columns:1fr 64px 74px 150px; gap:8px; align-items:center; padding:8px 6px; border-bottom:1px solid #eee; font-size:14px; border-radius:8px; }
+  .rit.ok { background:#eaf7ef; }
+  .rit.edit { background:#fff8e6; }
+  .rit small { display:block; color:#777; font-size:11px; }
+  .rit input { width:100%; padding:8px; text-align:center; font-size:15px; font-weight:bold; border:1px solid #cfe3df; border-radius:8px; }
+  .rit input[readonly] { background:transparent; border-color:transparent; }
+  .rit .q { text-align:center; font-weight:bold; }
+  .rit .chg { color:#b3261e; font-size:11px; display:block; text-align:center; }
+  .racts { display:flex; gap:4px; }
+  .racts button { flex:1; border:none; border-radius:8px; padding:8px 4px; font-size:12px; font-weight:bold; cursor:pointer; }
+  .racts .rc { background:#2e8b57; color:#fff; } .racts .re { background:#fff; color:#8a6100; border:1px solid #e0c36b; }
+  .racts .done { background:#d7f0df; color:#1d6b35; cursor:default; }
+  .rhd { font-size:11px; color:#777; text-transform:uppercase; font-weight:bold; }
+  .rprog { font-weight:bold; margin:10px 0 4px; }
+  .rnote { margin-top:8px; padding:10px; border-radius:10px; font-size:13px; }
+  .rnote.good { background:#e7f6ec; color:#1d6b35; } .rnote.def { background:#fdf0e3; color:#9a5212; }
+  .rform label { display:block; font-size:12px; font-weight:bold; margin:10px 0 4px; }
+  .rform select, .rform input { width:100%; padding:10px; border:1px solid #d9d9d9; border-radius:8px; font-size:15px; }
+  @media (max-width:600px) { .rit { grid-template-columns:1fr 46px 58px; } .rit .racts { grid-column:1 / -1; } }
+</style>
+<script>
+  (function () {
+    var RT = {
+      en: { tab:'↩️ Return', pend:'Pending', recv:'Received', none:'No return form.', sc:'SC', date:'Date', by:'Returned by', dept:'Department',
+        items:'{n} item(s)', open:'Open ›', back:'‹ Back', item:'Item', qRet:'Installer', qRecv:'WH qty', act:'Check', photos:'Photos',
+        recvBy:'Checked by (warehouse)', pick:'-- choose name --', whRemark:'Warehouse remark (optional)', confirm:'✔ Confirm', edit:'✏ Edit', done:'✔ OK',
+        prog:'Confirmed {a} / {b} item(s)', hint:'Check each item. Qty correct → Confirm. Qty wrong → Edit, fix qty, then Confirm. When ALL items are confirmed, stock is added automatically.',
+        cGood:'GOOD FROM SC → confirmed qty will be added to inventory (STOCK IN · Return Form).', cDef:'DEFECT FROM SC → record only, stock will NOT be added.',
+        final:'All items confirmed for {no}.<br>{stock}', go:'✅ Stock in now', goDef:'✅ Complete', ok:'✅ {no} completed.', okStock:' Stock in: {n} item(s) → {s}.',
+        needName:'Please choose your name (Checked by) first.', submitted:'Submitted', recvAt:'Received at', badQty:'Invalid qty.', finish:'✅ Complete & stock in', was:'was {n}' },
+      zh: { tab:'↩️ 退货', pend:'待收', recv:'已收', none:'没有退货单。', sc:'SC', date:'日期', by:'退货人', dept:'部门',
+        items:'{n} 项', open:'打开 ›', back:'‹ 返回', item:'物品', qRet:'安装员', qRecv:'仓库数量', act:'核对', photos:'照片',
+        recvBy:'核对人（仓库）', pick:'-- 选择姓名 --', whRemark:'仓库备注（可选）', confirm:'✔ 确认', edit:'✏ 修改', done:'✔ OK',
+        prog:'已确认 {a} / {b} 项', hint:'逐项核对。数量正确→确认；数量错误→修改后再确认。全部确认后自动入库。',
+        cGood:'GOOD FROM SC → 确认数量将自动入库（STOCK IN · Return Form）。', cDef:'DEFECT FROM SC → 只做记录，不入库。',
+        final:'{no} 全部物品已确认。<br>{stock}', go:'✅ 立即入库', goDef:'✅ 完成', ok:'✅ {no} 已完成。', okStock:' 入库：{n} 项 → {s}。',
+        needName:'请先选择核对人姓名。', submitted:'提交时间', recvAt:'收货时间', badQty:'数量无效。', finish:'✅ 完成并入库', was:'原 {n}' },
+      my: { tab:'↩️ Return', pend:'စောင့်ဆိုင်းဆဲ', recv:'လက်ခံပြီး', none:'Return form မရှိပါ။', sc:'SC', date:'ရက်စွဲ', by:'ပြန်အပ်သူ', dept:'ဌာန',
+        items:'{n} ခု', open:'ဖွင့်ရန် ›', back:'‹ နောက်သို့', item:'ပစ္စည်း', qRet:'Installer', qRecv:'WH အရေအတွက်', act:'စစ်ဆေး', photos:'ဓာတ်ပုံ',
+        recvBy:'စစ်ဆေးသူ (ဂိုဒေါင်)', pick:'-- အမည်ရွေးပါ --', whRemark:'ဂိုဒေါင် မှတ်ချက်', confirm:'✔ Confirm', edit:'✏ Edit', done:'✔ OK',
+        prog:'Confirm ပြီး {a} / {b} ခု', hint:'ပစ္စည်းတစ်ခုချင်း စစ်ပါ။ မှန်လျှင် Confirm၊ မှားလျှင် Edit ဖြင့် ပြင်ပြီး Confirm။ အားလုံး Confirm ပြီးလျှင် stock အလိုအလျောက် ထည့်မည်။',
+        cGood:'GOOD FROM SC → Confirm အရေအတွက်ကို stock ထဲ ထည့်မည် (STOCK IN · Return Form)။', cDef:'DEFECT FROM SC → မှတ်တမ်းသာ၊ stock မထည့်ပါ။',
+        final:'{no} ပစ္စည်းအားလုံး Confirm ပြီး။<br>{stock}', go:'✅ Stock in ယခု', goDef:'✅ ပြီးဆုံး', ok:'✅ {no} ပြီးဆုံး။', okStock:' Stock in: {n} ခု → {s}။',
+        needName:'စစ်ဆေးသူ အမည် အရင်ရွေးပါ။', submitted:'တင်ချိန်', recvAt:'လက်ခံချိန်', badQty:'အရေအတွက် မမှန်ပါ။', finish:'✅ ပြီးဆုံး & stock in', was:'မူလ {n}' }
+    };
+    var RET = [], RSUB = 'PENDING', RVIEW = null, RQ = {}, RCF = {}, RED = {}, RBY = '', RREM = '';
+    function rt(k, v) { var s = (RT[LANG] && RT[LANG][k]) || RT.en[k] || k; if (v) for (var x in v) s = String(s).split('{' + x + '}').join(v[x]); return s; }
+    function rfind(no) { for (var i = 0; i < RET.length; i++) if (RET[i].formNo === no) return RET[i]; return null; }
+    function thumb(u) { var m = /\/d\/([\w-]+)/.exec(u) || /[?&]id=([\w-]+)/.exec(u); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w300' : ''; }
+    function typeCls(f) { return f.type === 'DEFECT FROM SC' ? 'def' : 'good'; }
+    function pendN() { return RET.filter(function (f) { return f.status === 'PENDING'; }).length; }
+    function qOf(f, it) { var d = RQ[f.formNo] || {}; return d[it.row] !== undefined ? d[it.row] : it.qty; }
+    function nOk(f) { var c = RCF[f.formNo] || {}; return f.items.filter(function (it) { return c[it.row]; }).length; }
+    function meName() { try { var s = JSON.parse(localStorage.getItem('mkaSes') || 'null'); return s && s.name ? s.name : ''; } catch (e) { return ''; } }
+
+    function retLoad() {
+      if (!PIN) return;
+      google.script.run.withSuccessHandler(function (l) {
+        RET = l || [];
+        if (RVIEW && !rfind(RVIEW)) RVIEW = null;
+        if (!VIEW && !(RVIEW && TAB === 'RETURN')) renderList(); else retTab();
+      }).withFailureHandler(function (e) { console.warn('getReturns: ' + ((e && e.message) || e)); }).getReturns(PIN);
+    }
+    function retTab() {
+      var tabs = $('tabs'); if (!tabs || tabs.querySelector('.tab.ret')) return;
+      var el = document.createElement('span');
+      el.className = 'tab ret' + (TAB === 'RETURN' ? ' on' : '');
+      el.innerHTML = esc(rt('tab')) + ' (' + pendN() + ')';
+      el.onclick = function () { RVIEW = null; setTab('RETURN'); };
+      tabs.appendChild(el);
+    }
+    function retDraw() {
+      $('subf').classList.add('hide');
+      var box = $('list');
+      if (RVIEW && rfind(RVIEW)) { box.innerHTML = retDetail(rfind(RVIEW)); return; }
+      var c = { PENDING: 0, RECEIVED: 0 }; RET.forEach(function (f) { c[f.status] = (c[f.status] || 0) + 1; });
+      var q = $('search').value.trim().toLowerCase();
+      var list = RET.filter(function (f) {
+        if (f.status !== RSUB) return false;
+        if (!q) return true;
+        return [f.formNo, f.sc, f.name, f.dept, f.type, f.remark].concat(f.items.map(function (i) { return i.code + ' ' + i.desc; })).join(' ').toLowerCase().indexOf(q) >= 0;
+      });
+      box.innerHTML = '<div class="rsub">' + ['PENDING', 'RECEIVED'].map(function (k) {
+          return '<span class="' + (RSUB === k ? 'on' : '') + '" onclick="retSub(\'' + k + '\')">' + esc(rt(k === 'PENDING' ? 'pend' : 'recv')) + ' (' + (c[k] || 0) + ')</span>'; }).join('') + '</div>' +
+        (list.length ? list.map(function (f) {
+          return '<div class="card row rcard ' + typeCls(f) + '" onclick="retOpen(\'' + esc(f.formNo) + '\')">' +
+            '<div class="head"><span class="fno">' + esc(f.formNo) + testTag(f.formNo) + '</span><span><span class="rb ' + typeCls(f) + '">' + esc(f.type) + '</span><span class="rb ' + esc(f.status) + '">' + esc(rt(f.status === 'PENDING' ? 'pend' : 'recv')) + '</span></span></div>' +
+            '<div class="meta">' + esc(rt('sc')) + ': <b>' + esc(f.sc) + '</b> · ' + esc(rt('date')) + ': <b>' + esc(f.date) + '</b> · ' + esc(f.dept) + '<br>' +
+              esc(rt('by')) + ': <b>' + esc(f.name) + '</b>' + (f.status === 'RECEIVED' ? ' · ✔ ' + esc(f.receivedBy) + ' ' + esc(f.receivedAt) : ' · ' + esc(f.submittedAt)) + '</div>' +
+            '<div class="head" style="margin-top:6px"><span class="meta">' + esc(rt('items', { n: f.items.length })) + ' · 📷 ' + f.photos.length + '</span><span class="open">' + esc(rt('open')) + '</span></div></div>';
+        }).join('') : '<div class="card empty">' + esc(rt('none')) + '</div>');
+    }
+    function itemRow(f, it, pend) {
+      var no = esc(f.formNo), ok = !!(RCF[f.formNo] || {})[it.row], ed = !!(RED[f.formNo] || {})[it.row];
+      var v = qOf(f, it), changed = pend && String(v) !== String(it.qty);
+      var right = pend ? '<input type="number" min="0" inputmode="numeric" id="rq_' + it.row + '" value="' + esc(v) + '"' + (ed ? '' : ' readonly') + ' oninput="retQ(\'' + no + '\',' + it.row + ',this.value)">' +
+          (changed ? '<span class="chg">' + esc(rt('was', { n: it.qty })) + '</span>' : '')
+        : '<span class="q">' + esc(it.recvQty) + (it.recvQty !== '' && Number(it.recvQty) !== Number(it.qty) ? '<span class="chg">' + esc(rt('was', { n: it.qty })) + '</span>' : '') + '</span>';
+      var acts = pend ? '<div class="racts">' + (ok ? '<button type="button" class="done">' + esc(rt('done')) + '</button>' : '<button type="button" class="rc" onclick="retOk(\'' + no + '\',' + it.row + ')">' + esc(rt('confirm')) + '</button>') +
+          '<button type="button" class="re" onclick="retEdit(\'' + no + '\',' + it.row + ')">' + esc(rt('edit')) + '</button></div>' : '<span></span>';
+      return '<div class="rit' + (ok ? ' ok' : ed ? ' edit' : '') + '"><span><b>' + esc(it.desc) + '</b><small>' + esc(it.code) + (it.note ? ' · 📝 ' + esc(it.note) : '') + '</small></span>' +
+        '<span class="q">' + it.qty + '</span><span>' + right + '</span>' + acts + '</div>';
+    }
+    var REDF = null;   
+    var RT2 = {
+      en: { editF:'✏ Edit form', del:'🗑 Delete', reopen:'↩ Reopen', save:'💾 Save changes', cancel:'Cancel', type:'Return type', remark:'Remark',
+        qtyHint:'Qty 0 = remove item', who:'Your name', reason:'Reason', delAsk:'Delete {no}?', delGood:'Stock in for this form will be REMOVED from inventory.',
+        reopenAsk:'Reopen {no}?', reopenTxt:'Stock in for this form will be REMOVED and status goes back to PENDING, so you can edit / confirm again.',
+        okDel:'🗑 {no} deleted.', okEdit:'✏ {no} updated.', okReopen:'↩ {no} reopened.', stockOut:' Stock in removed: {n} line(s).', needReason:'Please fill in the reason.', needWho:'Please choose your name.' },
+      zh: { editF:'✏ 修改表格', del:'🗑 删除', reopen:'↩ 重新打开', save:'💾 保存', cancel:'取消', type:'退货类型', remark:'备注',
+        qtyHint:'数量 0 = 删除该项', who:'你的名字', reason:'原因', delAsk:'删除 {no}？', delGood:'此表格的入库记录将从库存中扣除。',
+        reopenAsk:'重新打开 {no}？', reopenTxt:'此表格的入库将被撤销，状态回到待收，可重新修改 / 确认。',
+        okDel:'🗑 {no} 已删除。', okEdit:'✏ {no} 已更新。', okReopen:'↩ {no} 已重新打开。', stockOut:' 已撤销入库：{n} 行。', needReason:'请填写原因。', needWho:'请选择你的名字。' },
+      my: { editF:'✏ Form ပြင်ရန်', del:'🗑 ဖျက်ရန်', reopen:'↩ ပြန်ဖွင့်ရန်', save:'💾 သိမ်းရန်', cancel:'မလုပ်တော့', type:'အမျိုးအစား', remark:'မှတ်ချက်',
+        qtyHint:'Qty 0 = ပစ္စည်း ဖယ်ရှားမည်', who:'သင့်အမည်', reason:'အကြောင်းရင်း', delAsk:'{no} ဖျက်မလား?', delGood:'ဤ form ၏ stock in ကို inventory မှ ပြန်နုတ်မည်။',
+        reopenAsk:'{no} ပြန်ဖွင့်မလား?', reopenTxt:'Stock in ပြန်နုတ်ပြီး PENDING သို့ ပြန်သွားမည်။ ထပ်ပြင် / confirm လုပ်နိုင်သည်။',
+        okDel:'🗑 {no} ဖျက်ပြီး။', okEdit:'✏ {no} ပြင်ပြီး။', okReopen:'↩ {no} ပြန်ဖွင့်ပြီး။', stockOut:' Stock in ပြန်နုတ်: {n} ကြောင်း။', needReason:'အကြောင်းရင်း ဖြည့်ပါ။', needWho:'အမည် ရွေးပါ။' }
+    };
+    function rt2(k, v) { var s = (RT2[LANG] && RT2[LANG][k]) || RT2.en[k] || k; if (v) for (var x in v) s = String(s).split('{' + x + '}').join(v[x]); return s; }
+    function whoSelect(id) {
+      var me = meName(), by = RBY || (STAFF.indexOf(me) >= 0 ? me : '');
+      return '<select id="' + id + '"><option value="">' + esc(rt('pick')) + '</option>' + STAFF.map(function (n) { return '<option' + (n === by ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>';
+    }
+    function isoOf(d) { var m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(d || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+    function retEditView(f) {
+      var no = esc(f.formNo), depts = ['INSTALLER', 'PRODUCTION', 'WAREHOUSE', 'LOGISTIC', 'SUPERIOR', 'ADMIN'];
+      if (depts.indexOf(f.dept) < 0) depts.unshift(f.dept);
+      var rem = String(f.remark || '').replace(/\s*\|?\s*✏ EDITED by .*$/, '');
+      return '<div class="card"><button class="btn sec" type="button" onclick="retEditCancel()">' + esc(rt('back')) + '</button></div>' +
+        '<div class="card rcard ' + typeCls(f) + ' rform" style="cursor:default">' +
+          '<div class="head"><span class="fno">✏ ' + no + testTag(f.formNo) + '</span></div>' +
+          '<label>' + esc(rt('sc')) + '</label><input id="reSc" value="' + esc(f.sc) + '">' +
+          '<label>' + esc(rt('date')) + '</label><input id="reDate" type="date" value="' + esc(isoOf(f.date)) + '">' +
+          '<label>' + esc(rt('dept')) + '</label><select id="reDept">' + depts.map(function (d) { return '<option' + (d === f.dept ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' +
+          '<label>' + esc(rt2('type')) + '</label><select id="reType">' + ['GOOD FROM SC', 'DEFECT FROM SC'].map(function (d) { return '<option' + (d === f.type ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' +
+          '<label>' + esc(rt2('remark')) + '</label><input id="reRem" value="' + esc(rem) + '">' +
+          '<label>' + esc(rt('item')) + ' · <small>' + esc(rt2('qtyHint')) + '</small></label>' +
+          f.items.map(function (it) {
+            return '<div class="rit" style="grid-template-columns:1fr 90px"><span><b>' + esc(it.desc) + '</b><small>' + esc(it.code) + '</small></span>' +
+              '<input type="number" min="0" inputmode="numeric" data-req="' + it.row + '" value="' + it.qty + '"></div>';
+          }).join('') +
+          '<label>' + esc(rt2('who')) + '</label>' + whoSelect('reBy') +
+          '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn sec" type="button" onclick="retEditCancel()">' + esc(rt2('cancel')) + '</button>' +
+          '<button class="btn green" style="flex:1" type="button" onclick="retEditSave(\'' + no + '\', this)">' + esc(rt2('save')) + '</button></div>' +
+        '</div>';
+    }
+    function retDetail(f) {
+      if (REDF === f.formNo && f.status === 'PENDING') return retEditView(f);
+      var pend = f.status === 'PENDING', me = meName(), by = RBY || (STAFF.indexOf(me) >= 0 ? me : ''), a = nOk(f), b = f.items.length, no = esc(f.formNo);
+      if (!RBY && by) RBY = by;
+      return '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" type="button" onclick="retBack()">' + esc(rt('back')) + '</button>' +
+          '<span style="flex:1"></span>' +
+          (pend ? '<button class="btn sec" type="button" onclick="retEditStart(\'' + no + '\')">' + esc(rt2('editF')) + '</button>'
+                : '<button class="btn sec" type="button" onclick="retReopen(\'' + no + '\', this)">' + esc(rt2('reopen')) + '</button>') +
+          '<button class="btn red" type="button" onclick="retDelete(\'' + no + '\', this)">' + esc(rt2('del')) + '</button></div>' +
+        '<div class="card rcard ' + typeCls(f) + '" style="cursor:default">' +
+          '<div class="head"><span class="fno">' + no + testTag(f.formNo) + '</span><span><span class="rb ' + typeCls(f) + '">' + esc(f.type) + '</span><span class="rb ' + esc(f.status) + '">' + esc(rt(pend ? 'pend' : 'recv')) + '</span></span></div>' +
+          '<div class="meta">' + esc(rt('sc')) + ': <b>' + esc(f.sc) + '</b> · ' + esc(rt('date')) + ': <b>' + esc(f.date) + '</b> · ' + esc(rt('dept')) + ': <b>' + esc(f.dept) + '</b><br>' +
+            esc(rt('by')) + ': <b>' + esc(f.name) + '</b> · ' + esc(rt('submitted')) + ': ' + esc(f.submittedAt) +
+            (f.remark ? '<br>💬 ' + esc(f.remark) : '') +
+            (!pend ? '<br>✔ ' + esc(f.receivedBy) + ' · ' + esc(rt('recvAt')) + ': ' + esc(f.receivedAt) + (f.whRemark ? ' · 💬 ' + esc(f.whRemark) : '') : (f.whRemark ? '<br>' + esc(f.whRemark) : '')) + '</div>' +
+          '<div class="rph">' + f.photos.map(function (u, k) { var th = thumb(u); return '<a href="' + esc(u) + '" target="_blank"' + (th ? ' style="background-image:url(\'' + th + '\')"' : '') + '><span>📷 ' + (k + 1) + '</span></a>'; }).join('') + '</div>' +
+          (pend ? '<div class="rform"><label>' + esc(rt('recvBy')) + '</label><select id="retBy" onchange="retSetBy(this.value)"><option value="">' + esc(rt('pick')) + '</option>' +
+              STAFF.map(function (n) { return '<option' + (n === by ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div>' +
+            '<div class="rnote ' + typeCls(f) + '">' + esc(rt('hint')) + '<br><b>' + esc(rt(f.type === 'DEFECT FROM SC' ? 'cDef' : 'cGood')) + '</b></div>' +
+            '<div class="rprog">' + esc(rt('prog', { a: a, b: b })) + '</div>' : '') +
+          '<div class="rit rhd"><span>' + esc(rt('item')) + '</span><span style="text-align:center">' + esc(rt('qRet')) + '</span><span style="text-align:center">' + esc(rt('qRecv')) + '</span>' + (pend ? '<span style="text-align:center">' + esc(rt('act')) + '</span>' : '<span></span>') + '</div>' +
+          f.items.map(function (it) { return itemRow(f, it, pend); }).join('') +
+          (pend ? '<div class="rform"><label>' + esc(rt('whRemark')) + '</label><input id="retRem" value="' + esc(RREM) + '" oninput="retSetRem(this.value)"></div>' +
+            '<button class="btn green" style="width:100%;margin-top:12px" type="button" ' + (a < b ? 'disabled' : '') + ' onclick="retFinish(\'' + no + '\', this)">' + esc(rt('finish')) + ' (' + a + '/' + b + ')</button>' : '') +
+        '</div>';
+    }
+    window.retEditStart = function (no) { REDF = no; hideMsg(); retDraw(); window.scrollTo(0, 0); };
+    window.retEditCancel = function () { REDF = null; retDraw(); };
+    window.retEditSave = function (no, btn) {
+      var f = rfind(no); if (!f || busy) return;
+      var by = $('reBy').value; if (!by) return show('err', esc(rt2('needWho')));
+      var qty = {}; [].forEach.call(document.querySelectorAll('[data-req]'), function (el) { qty[el.getAttribute('data-req')] = el.value; });
+      busy = true; btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(function () { busy = false; REDF = null; delete RQ[no]; delete RCF[no]; delete RED[no]; RBY = by; show('ok', esc(rt2('okEdit', { no: no }))); retLoad(); })
+        .withFailureHandler(function (e) { busy = false; btn.disabled = false; show('err', esc((e && e.message) || e)); })
+        .updateReturn(PIN, { formNo: no, by: by, sc: $('reSc').value, date: $('reDate').value, dept: $('reDept').value, type: $('reType').value, remark: $('reRem').value, qty: qty });
+    };
+    window.retDelete = function (no, btn) {
+      var f = rfind(no); if (!f || busy) return;
+      confirmBox('<b>' + esc(rt2('delAsk', { no: no })) + '</b>' + (f.status === 'RECEIVED' ? '<br><small>' + esc(rt2('delGood')) + '</small>' : '') +
+        '<div class="rform"><label>' + esc(rt2('who')) + '</label>' + whoSelect('rdBy') + '<label>' + esc(rt2('reason')) + '</label><input id="rdWhy"></div>', rt2('del'), 'red', function () {
+        var by = $('rdBy').value, why = $('rdWhy').value.trim();
+        if (!by) return show('err', esc(rt2('needWho')));
+        if (!why) return show('err', esc(rt2('needReason')));
+        busy = true; btn.disabled = true;
+        google.script.run
+          .withSuccessHandler(function (r) { busy = false; RVIEW = null; REDF = null; delete RQ[no]; delete RCF[no]; delete RED[no];
+            show('ok', esc(rt2('okDel', { no: no })) + (r && r.stockOut ? esc(rt2('stockOut', { n: r.stockOut })) : '')); retLoad(); })
+          .withFailureHandler(function (e) { busy = false; btn.disabled = false; show('err', esc((e && e.message) || e)); })
+          .deleteReturn(PIN, no, by, why);
+      });
+    };
+    window.retReopen = function (no, btn) {
+      var f = rfind(no); if (!f || busy) return;
+      confirmBox('<b>' + esc(rt2('reopenAsk', { no: no })) + '</b><br><small>' + esc(rt2('reopenTxt')) + '</small>' +
+        '<div class="rform"><label>' + esc(rt2('who')) + '</label>' + whoSelect('roBy') + '</div>', rt2('reopen'), '', function () {
+        var by = $('roBy').value;
+        if (!by) return show('err', esc(rt2('needWho')));
+        busy = true; btn.disabled = true;
+        google.script.run
+          .withSuccessHandler(function (r) { busy = false; RSUB = 'PENDING'; RBY = by; delete RQ[no]; delete RCF[no]; delete RED[no];
+            show('ok', esc(rt2('okReopen', { no: no })) + (r && r.stockOut ? esc(rt2('stockOut', { n: r.stockOut })) : '')); retLoad(); })
+          .withFailureHandler(function (e) { busy = false; btn.disabled = false; show('err', esc((e && e.message) || e)); })
+          .reopenReturn(PIN, no, by);
+      });
+    };
+    function redraw() { var y = window.scrollY; retDraw(); window.scrollTo(0, y); }
+    window.retSub = function (k) { RSUB = k; retDraw(); };
+    window.retOpen = function (no) { RVIEW = no; REDF = null; RBY = ''; RREM = ''; hideMsg(); retDraw(); window.scrollTo(0, 0); };
+    window.retBack = function () { RVIEW = null; REDF = null; renderList(); };
+    window.retQ = function (no, row, v) { (RQ[no] = RQ[no] || {})[row] = v; };
+    window.retSetBy = function (v) { RBY = v; };
+    window.retSetRem = function (v) { RREM = v; };
+    window.retEdit = function (no, row) {
+      (RED[no] = RED[no] || {})[row] = true; delete (RCF[no] = RCF[no] || {})[row];
+      redraw(); var el = $('rq_' + row); if (el) { el.focus(); el.select(); }
+    };
+    window.retOk = function (no, row) {
+      var f = rfind(no); if (!f) return;
+      if (!RBY) return show('err', esc(rt('needName')));
+      var it = f.items.filter(function (x) { return x.row === row; })[0], v = qOf(f, it);
+      if (v === '' || !(Number(v) >= 0) || Math.floor(Number(v)) !== Number(v)) return show('err', esc(rt('badQty')));
+      hideMsg();
+      (RQ[no] = RQ[no] || {})[row] = Number(v);
+      (RCF[no] = RCF[no] || {})[row] = true; delete (RED[no] = RED[no] || {})[row];
+      redraw();
+      if (nOk(f) === f.items.length) retFinish(no);   
+    };
+    window.retFinish = function (no, btn) {
+      var f = rfind(no); if (!f || busy) return;
+      if (!RBY) return show('err', esc(rt('needName')));
+      if (nOk(f) < f.items.length) return;
+      var qty = {}; f.items.forEach(function (it) { qty[it.row] = Number(qOf(f, it)); });
+      var def = f.type === 'DEFECT FROM SC';
+      confirmBox(rt('final', { no: esc(no), stock: esc(rt(def ? 'cDef' : 'cGood')) }) + '<ul style="margin:6px 0;padding-left:18px">' +
+        f.items.map(function (it) { return '<li>' + esc(it.desc) + ' — <b>' + qty[it.row] + '</b>' + (qty[it.row] !== it.qty ? ' <small>(' + esc(rt('was', { n: it.qty })) + ')</small>' : '') + '</li>'; }).join('') + '</ul>',
+        rt(def ? 'goDef' : 'go'), 'green', function () {
+        busy = true; if (btn) btn.disabled = true;
+        google.script.run
+          .withSuccessHandler(function (r) {
+            busy = false; RVIEW = null; delete RQ[no]; delete RCF[no]; delete RED[no]; RSUB = 'RECEIVED';
+            show('ok', esc(rt('ok', { no: no })) + (r && r.stockIn ? esc(rt('okStock', { n: r.stockIn, s: r.sheet })) : ''));
+            retLoad();
+          })
+          .withFailureHandler(function (e) { busy = false; if (btn) btn.disabled = false; show('err', esc((e && e.message) || e)); })
+          .receiveReturn(PIN, no, RBY, qty, $('retRem') ? $('retRem').value : RREM);
+      });
+    };
+
+    var _renderList = window.renderList;
+    window.renderList = function () {
+      _renderList.apply(this, arguments);
+      retTab();
+      if (TAB === 'RETURN') retDraw();
+    };
+    var _load = window.load;
+    window.load = function (onOk) {
+      if (!onOk && TAB === 'RETURN' && RVIEW) return;   
+      _load.apply(this, arguments);
+      retLoad();
+    };
+  })();
+</script>
+</body>
+</html>
