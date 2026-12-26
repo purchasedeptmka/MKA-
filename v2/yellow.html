@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MKA MATERIAL FORM</title><script src="mka-bridge.js"></script>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --o:#E8622C; --g:#6b6b6b; --bd:#d9d9d9; --gr:#2e8b57; }
+  * { box-sizing:border-box; }
+  body { font-family:Arial,Helvetica,"Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif; margin:0; background:#f4f4f4; color:#222; }
+  header { background:#fff; border-bottom:4px solid var(--o); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  header h1 { margin:0; font-size:19px; letter-spacing:.5px; }
+  .yellowtag { display:inline-block; background:#f5c400; color:#3a2c00; border-radius:6px; padding:2px 8px; font-size:12px; margin-right:6px; vertical-align:middle; letter-spacing:0; }
+  header .sub { color:var(--g); font-size:13px; margin-top:2px; }
+  header select { padding:7px; border-radius:8px; border:1px solid var(--bd); font-size:14px; }
+  body.in header { border-bottom-color:var(--gr); }
+  main { max-width:780px; margin:0 auto; padding:12px; }
+  .card { background:#fff; border-radius:10px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { font-size:15px; margin:0 0 6px; }
+  label { display:block; font-size:13px; font-weight:bold; margin:8px 0 4px; }
+  input, select.f { width:100%; padding:10px; border:1px solid var(--bd); border-radius:8px; font-size:15px; background:#fff; }
+  input:focus, select.f:focus { outline:2px solid var(--o); border-color:var(--o); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .hide { display:none !important; }
+  .banner { background:#e7f6ec; color:#1d6b35; border:1px solid #b7e1c3; border-radius:8px; padding:10px 12px; font-weight:bold; margin-bottom:12px; }
+  .line { display:grid; grid-template-columns:26px 90px 1fr 80px 38px 38px;
+          grid-template-areas:"no set item qty nb del"; gap:6px; align-items:center; padding:8px 0; border-bottom:1px solid #eee; }
+  .line .no { grid-area:no; color:var(--g); text-align:center; font-weight:bold; }
+  .line .set { grid-area:set; } .line .item { grid-area:item; } .line .qty { grid-area:qty; } .line .del { grid-area:del; } .line .nb { grid-area:nb; }
+  body.in .line { grid-template-columns:26px 1fr 80px 38px 38px; grid-template-areas:"no item qty nb del"; }
+  body.in .line .set { display:none; }
+  .colhead { font-size:12px; color:var(--g); font-weight:bold; border-bottom:1px solid #eee; padding-bottom:4px; }
+  .del { border:none; background:#eee; border-radius:6px; height:40px; cursor:pointer; font-size:16px; }
+  button.nb { border:none; background:#eee; border-radius:6px; height:40px; cursor:pointer; font-size:16px; }
+  button.nb.on { background:#fff1e8; outline:1px solid var(--o); }
+  .inote { grid-column:2 / -1; border-color:#f0c9b3; background:#fffaf6; }
+  .desc { grid-column:2 / -1; font-size:12px; color:#a12020; }
+  .btn { background:var(--o); color:#fff; border:none; padding:13px 16px; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; width:100%; }
+  body.in .btn { background:var(--gr); }
+  .btn:disabled { opacity:.6; }
+  .btn2 { background:#fff; color:var(--o); border:1px dashed var(--o); padding:10px; border-radius:8px; width:100%; cursor:pointer; font-size:14px; margin-top:10px; }
+  .msg { padding:12px; border-radius:8px; margin-bottom:12px; display:none; font-size:14px; }
+  .ok { background:#e7f6ec; color:#1d6b35; } .err { background:#fdeaea; color:#a12020; }
+  .note { font-size:12px; color:var(--g); line-height:1.6; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+  .modal .box { background:#fff; border-radius:12px; max-width:420px; width:100%; padding:18px; box-shadow:0 8px 30px rgba(0,0,0,.25); }
+  .modal h3 { margin:0 0 8px; color:var(--gr); }
+  .modal ul { padding-left:18px; margin:8px 0; font-size:14px; max-height:240px; overflow:auto; }
+  .modal .acts { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+  .modal button { padding:10px 14px; border-radius:8px; border:none; font-weight:bold; cursor:pointer; font-size:14px; }
+  .modal .go { background:var(--gr); color:#fff; } .modal .no { background:#eee; color:#333; }
+  @media (max-width:560px) {
+    .grid { grid-template-columns:1fr; }
+    .line { grid-template-columns:24px 1fr 1fr 38px 38px; grid-template-areas:"no item item nb del" ". set qty . ."; }
+    body.in .line { grid-template-columns:24px 1fr 80px 38px 38px; grid-template-areas:"no item qty nb del"; }
+    .colhead { display:none; }
+  }
+   
+  :root { --y:#f5c400; --yd:#b38a00; --yt:#3a2c00; --o:#c99700; }
+  html { background:#f7f6f1; }
+  body { min-height:100vh; background:linear-gradient(180deg,#fff4c4 0,#fffbea 260px,#f7f6f1 700px) no-repeat; }
+  .line.colhead .del, .line.colhead .nb { background:none; }
+  header { position:sticky; top:0; z-index:5; border-bottom:none; box-shadow:0 2px 12px rgba(80,60,0,.08); padding:14px 18px; }
+  header::after { content:''; position:absolute; left:0; right:0; bottom:0; height:4px; background:linear-gradient(90deg,#f5c400,#ffe066,#f5c400); }
+  header h1 { font-size:20px; }
+  .yellowtag { padding:3px 10px; border-radius:999px; font-weight:bold; box-shadow:inset 0 -1px 0 rgba(0,0,0,.08); }
+  main { max-width:800px; padding:18px 14px 120px; }
+  .card { border-radius:16px; padding:18px; box-shadow:0 4px 18px rgba(80,60,0,.07); border:1px solid #f1e6b8; margin-bottom:14px; }
+  .sec, .card h2 { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:bold; margin:0 0 12px; }
+  .sec .num, .card h2::before { width:26px; height:26px; flex:0 0 26px; border-radius:50%; background:var(--y); color:var(--yt); display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:bold; }
+  .card h2::before { content:'2'; }
+  label { font-size:12px; text-transform:uppercase; letter-spacing:.4px; color:#6b5a1e; }
+  input, select.f { padding:12px; border-radius:10px; border-color:#e8e1c8; background:#fffdf6; }
+  input:focus, select.f:focus { outline:none; border-color:var(--yd); box-shadow:0 0 0 3px rgba(245,196,0,.35); background:#fff; }
+  .line { background:#fffdf6; border:1px solid #f1e8c6; border-radius:12px; padding:10px; margin-bottom:8px; }
+  .line.colhead { background:none; border:none; padding:0 10px 2px; margin:0; color:#8a7a45; }
+  .line .no { width:26px; height:26px; border-radius:50%; background:#fff1b8; color:#6b5200; display:inline-flex; align-items:center; justify-content:center; font-size:12px; }
+  .line.colhead .no { background:none; }
+  .del, button.nb { background:#f4f1e6; border-radius:10px; transition:background .15s; }
+  .del:hover { background:#fde2e0; } button.nb:hover { background:#fff1b8; }
+  button.nb.on { background:#fff1b8; outline:1px solid var(--yd); }
+  .inote { background:#fffdf0 !important; border-color:#f0dc8a !important; }
+  .btn2 { border:1px dashed var(--yd); color:#7a5a00; background:#fffbe6; border-radius:12px; padding:12px; font-weight:bold; }
+  .btn2:hover { background:#fff3c0; }
+  #submitBtn { position:fixed; left:50%; transform:translateX(-50%); bottom:14px; width:min(772px, calc(100% - 28px)); background:var(--y); color:var(--yt); border-radius:14px; padding:16px; font-size:17px; box-shadow:0 8px 24px rgba(179,138,0,.35); z-index:6; }
+  #submitBtn:hover { filter:brightness(1.04); }
+  body.in #submitBtn { background:var(--gr); color:#fff; box-shadow:0 8px 24px rgba(46,139,87,.3); }
+  .msg { border-radius:12px; }
+  .modal .box { border-radius:16px; }
+  .modal .go { background:var(--y); color:var(--yt); }
+   
+  .ytabs { display:flex; gap:6px; margin-bottom:12px; background:#fff; border-radius:14px; padding:5px; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+  .ytab { flex:1; text-align:center; padding:10px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:bold; color:#6b5a1a; }
+  .ytab.on { background:var(--y); color:var(--yt); }
+  .srow { border-left:5px solid #ccc; }
+  .srow.PENDING { border-left-color:#f0a24a; } .srow.PREPARED { border-left-color:#1a56c4; } .srow.READY { border-left-color:#00897b; } .srow.ISSUED { border-left-color:#2e8b57; }
+  .shead { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; align-items:center; }
+  .sfno { font-weight:bold; font-size:17px; }
+  .smeta { font-size:13px; color:#6b6b6b; line-height:1.7; margin-top:4px; }
+  .sbadge { display:inline-block; padding:3px 9px; border-radius:12px; font-size:12px; font-weight:bold; margin-left:4px; text-decoration:none; }
+  .sb-PENDING { background:#fff4e5; color:#b35c00; } .sb-PREPARED { background:#e8f0fe; color:#1a56c4; } .sb-READY { background:#e0f2f1; color:#00695c; } .sb-ISSUED { background:#e7f6ec; color:#1d6b35; }
+  .sb-late { background:#fdeaea; color:#a12020; } .sb-WAITING { background:#fff3c4; color:#8a6d00; } .sb-REJECTED { background:#fde2e2; color:#a12020; }
+  .apNote { margin-top:8px; padding:8px; border-radius:8px; background:#fff3c4; color:#6b5a1a; font-size:13px; }
+  .apBan { background:#fff3c4; border:1px solid #f2d36b; color:#6b5a1a; border-radius:10px; padding:10px; margin-bottom:10px; font-size:13px; }
+  .apCard { background:#fff; border:1px solid #eadfb8; border-radius:12px; padding:12px; margin-bottom:10px; }
+  .apCard .h { display:flex; justify-content:space-between; gap:8px; font-weight:bold; }
+  .apCard .it { display:flex; justify-content:space-between; gap:8px; border-top:1px dashed #eee; padding:5px 0; font-size:13px; }
+  .apCard .bt { display:flex; gap:8px; margin-top:8px; }
+  .apCard .bt button { flex:1; padding:10px; border-radius:10px; border:0; font-weight:bold; font-size:14px; cursor:pointer; }
+  .apOk { background:#1d6b35; color:#fff; } .apNo { background:#fde2e2; color:#a12020; }
+  .apIn { width:100%; padding:9px; border:1px solid #d9d0b0; border-radius:8px; font-size:14px; box-sizing:border-box; margin-top:6px; } .sb-photo { background:#fff3c4; color:#7a5b00; }
+  .sit { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #f0f0f0; font-size:14px; }
+  .sit .q { text-align:right; white-space:nowrap; }
+  .sit .nt { font-size:12px; color:#7a5a00; }
+  .sfilter { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .sfilter span { padding:6px 12px; border-radius:16px; background:#fff; border:1px solid #e6dfc8; font-size:13px; cursor:pointer; }
+  .sfilter span.on { background:var(--y); border-color:var(--y); color:var(--yt); font-weight:bold; }
+  .sempty { text-align:center; color:#6b6b6b; padding:30px; }
+  .sAct { display:flex; gap:6px; justify-content:flex-end; margin-top:6px; }
+  .sAct button { font-size:12px; padding:4px 10px; border-radius:14px; border:1px solid #d9d0b0; background:#fff; cursor:pointer; font-weight:bold; color:#6b5a1a; }
+  .sAct button.x { color:#a12020; border-color:#f0b7b0; }
+  .sAct button.pdf { color:#1a56c4; border-color:#b7cdf5; }
+  .pbar { background:#fff; border:1px solid #f2d36b; border-radius:12px; padding:10px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; }
+  .pbar input[type=date] { padding:7px; border:1px solid #d9d9d9; border-radius:8px; font-size:14px; width:auto; flex:1; min-width:150px; margin:0; }
+  .pbar label { display:flex; align-items:center; gap:5px; margin:0; font-weight:normal; } .pbar input[type=checkbox] { width:auto; margin:0; }
+  .pbar button { background:#f5c400; color:#3a2c00; border:none; border-radius:8px; padding:8px 14px; font-size:14px; font-weight:bold; cursor:pointer; }
+  .share { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .share a, .share button { text-decoration:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:14px; border:none; cursor:pointer; }
+  .share .pdfA { background:#1a56c4; color:#fff; } .share .waA { background:#25d366; color:#fff; } .share .pdfB { background:#fff; color:#1a56c4; border:1px solid #b7cdf5; }
+  .editBan { background:#fff3c4; border:1px solid #f2c230; color:#6d4c00; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:14px; }
+  .editBan button { margin-left:8px; font-size:12px; border:none; background:#fff; border-radius:12px; padding:3px 10px; cursor:pointer; }
+  .mIn { width:100%; padding:9px; border:1px solid #d9d9d9; border-radius:8px; margin:4px 0 8px; font-size:15px; }
+
+  .tbtn { border:1px dashed #999; background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; cursor:pointer; margin-right:6px; }
+  .testbar { display:none; background:repeating-linear-gradient(45deg,#fff3cd,#fff3cd 10px,#ffe69c 10px,#ffe69c 20px); color:#6d4c00; font-weight:bold; text-align:center; padding:8px; font-size:14px; }
+  .testbar .tbtn { margin:0 0 0 8px; }
+  body.testmode .testbar { display:block; }
+  body.testmode .tbtn.ton { background:#ffe69c; border-style:solid; }
+  .ttag { display:inline-block; background:#fff3cd; color:#6d4c00; border:1px solid #f0c36d; border-radius:6px; padding:1px 6px; font-size:11px; font-weight:bold; margin-left:6px; vertical-align:middle; }
+</style>
+</head>
+<body><script>if(window.MKA_BRIDGE&&MKA_BRIDGE.env==="stg")document.write('<div style="background:repeating-linear-gradient(45deg,#6d28d9,#6d28d9 12px,#7c3aed 12px,#7c3aed 24px);color:#fff;padding:8px 14px;font:700 13px/1.35 system-ui,sans-serif;text-align:center">🧪 STAGING (GitHub v2) – versi test · semua borang jadi TEST</div>')</script><style>#mkaMenuBar,#mkaMenuBar *{text-transform:none!important;letter-spacing:normal}#mkaMenuBar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:12px;padding:10px 14px 12px;background:linear-gradient(135deg,#f05a22 0%,#ff8a3d 100%);border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(240,90,34,.28);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin-bottom:8px}#mkaMenuBar .mb-back{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#c2410c;text-decoration:none;border-radius:999px;padding:7px 15px 7px 8px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .12s}#mkaMenuBar .mb-back:active{transform:scale(.95)}#mkaMenuBar .mb-back i{font-style:normal;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f05a22,#ff8a3d);color:#fff;display:grid;place-items:center;font-size:16px;line-height:1;padding-bottom:2px}#mkaMenuBar .mb-logo{width:34px;height:34px;border-radius:10px;background:#fff;padding:3px;box-shadow:0 2px 6px rgba(0,0,0,.15);flex:none}#mkaMenuBar .mb-t{color:#fff;line-height:1.15}#mkaMenuBar .mb-t b{display:block;font-size:16px;letter-spacing:.2px}#mkaMenuBar .mb-t small{font-size:11.5px;opacity:.88}</style><div id="mkaMenuBar"><a class="mb-back" href="home.html" target="_top" onclick="try{window.open(this.href,'_top');return false;}catch(e){}"><i>‹</i>Menu</a><img class="mb-logo" alt="MKA" src="data:image/png;base64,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"><div class="mb-t"><b>MKA Store</b><small>MKA Cabinet Design</small></div></div><script>(function(){try{var ao=location.ancestorOrigins;if(ao&&ao.length&&!/script\.google\.com$/.test(ao[ao.length-1])){var b=document.getElementById("mkaMenuBar");if(b)b.remove();}}catch(e){}})();</script><script>try{document.querySelector("#mkaMenuBar a").href="home.html"+location.search;}catch(e){}</script>
+<header>
+  <div><h1><span class="yellowtag">YELLOW FORM</span>MKA MATERIAL FORM</h1><div class="sub" data-i="sub"></div></div>
+  <button type="button" class="tbtn ton" onclick="testOn()" title="Admin TEST mode">🧪</button>
+    <select id="lang" onchange="setLang(this.value)" aria-label="Language">
+    <option value="en">English</option>
+    <option value="zh">简体中文</option>
+    <option value="my">မြန်မာ</option>
+  </select>
+</header>
+<div class="testbar">🧪 TEST MODE – borang ini TIDAK tolak stok · No. 90001+ · 测试模式：不扣库存<button type="button" class="tbtn" onclick="testOff()">✖ Exit test</button></div>
+<main>
+  <div class="ytabs">
+    <span class="ytab on" id="tabForm" onclick="showTab('form')"></span>
+    <span class="ytab" id="tabStatus" onclick="showTab('status')"></span>
+  </div>
+  <div id="msg" class="msg"></div>
+  <div id="formView">
+  <div id="editBan" class="editBan hide"></div>
+  <div id="inBanner" class="banner hide" data-i="inBanner"></div>
+
+  <div class="card">
+    <div class="sec"><span class="num">1</span><span data-i="secInfo"></span></div>
+    <div class="grid">
+      <div><label id="lblSc"></label><input id="sc" autocomplete="off" value="00"></div>
+      <div><label id="lblDate"></label><input id="dateNeeded" type="date"></div>
+      <div>
+        <label data-i="dept"></label>
+        <select id="dept" class="f" onchange="onDept()">
+          <option value="" data-i="choose"></option>
+          <option value="INSTALLER" data-i="installer"></option>
+          <option value="OTHER" data-i="other"></option>
+        </select>
+        <input id="deptOther" class="hide" style="margin-top:6px" data-ph="otherPh">
+      </div>
+      <div><label id="lblReq"></label><select id="reqSel" class="f hide" style="width:100%" onchange="reqPicked()"></select><input id="requestedBy" data-ph="namePh"></div>
+      <div id="remarkBox" class="hide" style="grid-column:1 / -1"><label data-i="remark"></label><input id="remark" data-ph="remarkPh"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i="items"></h2>
+    <div class="line colhead"><span class="no">#</span><span class="set" data-i="set"></span><span class="item" data-i="item"></span><span class="qty" data-i="qty"></span><span class="nb"></span><span class="del"></span></div>
+    <div id="lines"></div>
+    <button class="btn2" type="button" onclick="addLine()" data-i="add"></button>
+    <div id="loading" class="note" style="margin-top:8px"></div>
+  </div>
+
+  <button id="submitBtn" class="btn" type="button" onclick="submitForm()"></button>
+  </div>
+  <div id="apprView" class="hide">
+    <div class="card" id="apLogin">
+      <h2>🧑‍💼 Superior approval / 主管批准</h2>
+      <label>Your name / 名字</label><input id="apBy" class="apIn" autocomplete="off">
+      <label>Superior PIN</label><input id="apPin" class="apIn" type="password" inputmode="numeric" onkeydown="if(event.key==='Enter')apLoad()">
+      <button class="btn" type="button" style="margin-top:10px" onclick="apLoad()">Login / 登录</button>
+    </div>
+    <div id="apBox" class="hide">
+      <div class="sfilter" style="margin-bottom:8px"><span id="apTW" class="on" onclick="apTab('W')"></span><span id="apTD" onclick="apTab('D')"></span><span onclick="apLoad()">↻ Refresh</span></div>
+      <div id="apList"></div>
+    </div>
+  </div>
+  <div id="statusView" class="hide">
+    <div class="pbar"><b id="pTitle"></b><input type="date" id="pDate"><label><input type="checkbox" id="pOpen" checked> <span id="pOpenL"></span></label><button type="button" id="pBtn" onclick="yDailyPdf()"></button></div>
+    <input id="ssearch" oninput="renderStatus()" style="margin-bottom:10px">
+    <div id="sfilter" class="sfilter"></div>
+    <button class="btn2" style="margin:0 0 10px" type="button" onclick="loadStatus()" id="srefresh"></button>
+    <div id="slist"></div>
+  </div>
+</main>
+
+<div id="modal" class="modal hide"><div class="box">
+  <h3 id="mTitle"></h3><div id="mBody" style="font-size:14px;line-height:1.5"></div>
+  <div class="acts"><button id="mNo" class="no"></button><button id="mGo" class="go"></button></div>
+</div></div>
+
+<datalist id="items"></datalist>
+
+<script>
+   
+  function mkaRun(fn, once) {
+    var r = { ok: null, fail: null };
+    r.withSuccessHandler = function (f) { r.ok = f; return r; };
+    r.withFailureHandler = function (f) { r.fail = f; return r; };
+    r[fn] = function () {
+      var k = 'mkaC_' + fn, old = null, had = false;
+      try { old = localStorage.getItem(k); if (old) { had = true; if (r.ok) r.ok(JSON.parse(old)); } } catch (e) { had = false; }
+      var g = google.script.run.withSuccessHandler(function (d) {
+        var s = JSON.stringify(d);
+        try { localStorage.setItem(k, s); } catch (e) {}
+        if ((!had || (s !== old && !once)) && r.ok) r.ok(d);
+      });
+      g.withFailureHandler(function (e) { if (!had && r.fail) r.fail(e); })[fn]();
+    };
+    return r;
+  }
+
+  var TEST_PIN = '';
+  function testOn() {
+    if (TEST_PIN) return testOff();
+    var pin = window.prompt('🧪 TEST MODE (admin)\nMasukkan PIN warehouse / admin:');
+    if (!pin) return;
+    google.script.run.withSuccessHandler(function () { TEST_PIN = pin; document.body.classList.add('testmode'); window.scrollTo(0, 0); })
+      .withFailureHandler(function (e) { show('err', esc(e.message || e)); }).checkTestPin(pin);
+  }
+  function testOff() { TEST_PIN = ''; document.body.classList.remove('testmode'); }
+  function withTest(p) { if (TEST_PIN) { p.test = true; p.testPin = TEST_PIN; } return p; }
+  function testTag(no) { var m = String(no || '').match(/^[A-Z]+-(\d+)/); return m && Number(m[1]) >= 90000 ? '<span class="ttag">🧪 TEST</span>' : ''; }
+</script>
+<script>
+  var APP_MODE = window.MKA_MODE || '';
+  var SES = null; try { SES = JSON.parse(localStorage.getItem('mkaSes') || 'null'); } catch (e) {}   
+  var T = {
+    en: { secInfo:'Request details', sub:'MKA Cabinet Design · Material Requisition', sc:'SC', scIn:'SC / Ref No. (optional)', date:'Date Needed', dateIn:'Stock In Date',
+      dept:'Department', choose:'-- Choose --', installer:'Installer', production:'Production', warehouse:'Warehouse (Stock In)', other:'Other (type)',
+      otherPh:'Type department', reqBy:'Requested by', reqByIn:'Stock in by', namePh:'Your name', remark:'Remark', remarkPh:'e.g. supplier / DO no.',
+      items:'Items Requested', itemsIn:'Items Stock In', set:'Set', item:'Item / Description', qty:'Qty', itemPh:'Type code / item name', add:'+ Add item', addNote:'Add remark for this item', notePh:'Remark for this item (optional)',
+      submit:'Submit to Warehouse', submitIn:'STOCK IN NOW', sending:'Sending…', loading:'Loading item list…', loaded:'{n} items. Type code or name to search.',
+      inBanner:'STOCK IN mode — items will be added to stock immediately.', popupInTitle:'Stock In',
+      popupInBody:'You chose WAREHOUSE. This form will add stock (STOCK IN) directly into the inventory. No approval needed.',
+      ok:'OK', confirmIn:'Confirm Stock In', confirmInBody:'Add these items to stock?', cancel:'Cancel', yes:'Yes, Stock In',
+      okSent:'✅ Sent. Form No: <b>{no}</b> ({n} items).', okIn:'✅ Stock In saved. No: <b>{no}</b> ({n} items) in {sheet}.',
+      late:'⚠ Submitted after 4.30pm — marked LATE.', errItem:'Row {r}: invalid item, choose from the list.', errQty:'Row {r}: please fill in Qty.',
+      errSc:'Please fill in SC.', errDept:'Please choose department.', errOther:'Please type the department.', errName:'Please fill in your name.',
+      errNoItem:'Please add at least one item.', notFound:'⚠ Item not found — choose from the list', errLoad:'Failed to load items: ' },
+    zh: { secInfo:'申请资料', sub:'MKA Cabinet Design · 物料申请表', sc:'SC', scIn:'SC / 参考号（可选）', date:'所需日期', dateIn:'入库日期',
+      dept:'部门', choose:'-- 请选择 --', installer:'安装 (Installer)', production:'生产 (Production)', warehouse:'仓库（入库）', other:'其他（自行填写）',
+      otherPh:'输入部门名称', reqBy:'申请人', reqByIn:'入库人', namePh:'您的名字', remark:'备注', remarkPh:'例如：供应商 / 送货单号',
+      items:'所需物品', itemsIn:'入库物品', set:'套', item:'物品 / 描述', qty:'数量', itemPh:'输入编号或物品名称', add:'+ 添加物品', addNote:'添加此物品备注', notePh:'此物品备注（可选）',
+      submit:'提交到仓库', submitIn:'立即入库', sending:'提交中…', loading:'正在加载物品列表…', loaded:'共 {n} 个物品，输入编号或名称搜索。',
+      inBanner:'入库模式 — 物品将立即加入库存。', popupInTitle:'入库',
+      popupInBody:'您选择了仓库。此表格会把物品直接加入库存（入库），无需审批。',
+      ok:'好的', confirmIn:'确认入库', confirmInBody:'确定将以下物品入库吗？', cancel:'取消', yes:'确定入库',
+      okSent:'✅ 提交成功。表格编号：<b>{no}</b>（{n} 项）。', okIn:'✅ 入库成功。编号：<b>{no}</b>（{n} 项），记录于 {sheet}。',
+      late:'⚠ 下午4:30后提交 — 已标记为迟交 (LATE)。', errItem:'第 {r} 行：物品无效，请从列表中选择。', errQty:'第 {r} 行：请填写数量。',
+      errSc:'请填写 SC。', errDept:'请选择部门。', errOther:'请输入部门名称。', errName:'请填写名字。',
+      errNoItem:'请至少添加一个物品。', notFound:'⚠ 找不到物品 — 请从列表中选择', errLoad:'加载物品失败：' },
+    my: { secInfo:'တောင်းခံမှု အချက်အလက်', sub:'MKA Cabinet Design · ပစ္စည်းတောင်းခံလွှာ', sc:'SC', scIn:'SC / ရည်ညွှန်းနံပါတ် (မဖြည့်လည်းရ)', date:'လိုအပ်သည့်ရက်စွဲ', dateIn:'ပစ္စည်းအဝင်ရက်စွဲ',
+      dept:'ဌာန', choose:'-- ရွေးပါ --', installer:'တပ်ဆင်ရေး (Installer)', production:'ထုတ်လုပ်ရေး (Production)', warehouse:'ဂိုဒေါင် (Stock In)', other:'အခြား (ကိုယ်တိုင်ရိုက်ပါ)',
+      otherPh:'ဌာနအမည် ရိုက်ထည့်ပါ', reqBy:'တောင်းခံသူ', reqByIn:'ပစ္စည်းသွင်းသူ', namePh:'သင့်အမည်', remark:'မှတ်ချက်', remarkPh:'ဥပမာ - ပေးသွင်းသူ / DO နံပါတ်',
+      items:'လိုအပ်သည့်ပစ္စည်းများ', itemsIn:'Stock In ပစ္စည်းများ', set:'Set', item:'ပစ္စည်း / ဖော်ပြချက်', qty:'အရေအတွက်', itemPh:'ကုဒ် သို့မဟုတ် ပစ္စည်းအမည် ရိုက်ပါ', add:'+ ပစ္စည်းထပ်ထည့်ရန်', addNote:'ဤပစ္စည်းအတွက် မှတ်ချက်ထည့်ရန်', notePh:'ဤပစ္စည်းအတွက် မှတ်ချက် (မဖြည့်လည်းရ)',
+      submit:'ဂိုဒေါင်သို့ ပို့မည်', submitIn:'ယခု STOCK IN လုပ်မည်', sending:'ပို့နေသည်…', loading:'ပစ္စည်းစာရင်း ဖွင့်နေသည်…', loaded:'ပစ္စည်း {n} မျိုး ရှိသည်။ ကုဒ် သို့မဟုတ် အမည်ဖြင့် ရှာပါ။',
+      inBanner:'STOCK IN — ပစ္စည်းများကို စတော့ထဲသို့ ချက်ချင်း ထည့်သွင်းမည်။', popupInTitle:'ပစ္စည်းအဝင် (Stock In)',
+      popupInBody:'ဂိုဒေါင်ကို ရွေးထားသည်။ ဤဖောင်သည် ပစ္စည်းများကို စတော့ထဲသို့ တိုက်ရိုက် ထည့်သွင်းမည်ဖြစ်ပြီး အတည်ပြုချက် မလိုပါ။',
+      ok:'အိုကေ', confirmIn:'Stock In အတည်ပြုရန်', confirmInBody:'ဤပစ္စည်းများကို စတော့ထဲ ထည့်မှာ သေချာပါသလား?', cancel:'မလုပ်တော့ပါ', yes:'သေချာသည် - Stock In',
+      okSent:'✅ ပို့ပြီးပါပြီ။ ဖောင်နံပါတ်: <b>{no}</b> (ပစ္စည်း {n} မျိုး)။', okIn:'✅ Stock In သိမ်းပြီးပါပြီ။ နံပါတ်: <b>{no}</b> (ပစ္စည်း {n} မျိုး) - {sheet}',
+      late:'⚠ ညနေ 4:30 နောက်ပိုင်း ပို့သဖြင့် နောက်ကျ (LATE) ဟု မှတ်ထားသည်။', errItem:'အတန်း {r}: ပစ္စည်း မမှန်ပါ၊ စာရင်းထဲမှ ရွေးပါ။', errQty:'အတန်း {r}: အရေအတွက် ဖြည့်ပါ။',
+      errSc:'SC ဖြည့်ပါ။', errDept:'ဌာန ရွေးပါ။', errOther:'ဌာနအမည် ရိုက်ထည့်ပါ။', errName:'အမည် ဖြည့်ပါ။',
+      errNoItem:'ပစ္စည်း အနည်းဆုံး တစ်ခု ထည့်ပါ။', notFound:'⚠ ပစ္စည်း ရှာမတွေ့ပါ — စာရင်းထဲမှ ရွေးပါ', errLoad:'ပစ္စည်းစာရင်း ဖွင့်မရပါ: ' }
+  };
+  var LANG = 'en', CODES = {}, NITEMS = 0, busy = false;
+
+  function t(k, v) { var s = (T[LANG] && T[LANG][k]) || T.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function isIn() { return $('dept').value === 'WAREHOUSE'; }
+
+  function setLang(l) {
+    LANG = T[l] ? l : 'en';
+    try { localStorage.setItem('mkaLang', LANG); } catch (e) {}
+    $('lang').value = LANG;
+    var els = document.querySelectorAll('[data-i]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i'));
+    var ph = document.querySelectorAll('[data-ph]');
+    for (var j = 0; j < ph.length; j++) ph[j].placeholder = t(ph[j].getAttribute('data-ph'));
+    var it = document.querySelectorAll('#lines .item');
+    for (var k = 0; k < it.length; k++) it[k].placeholder = t('itemPh');
+    var qt = document.querySelectorAll('#lines .qty');
+    for (var q = 0; q < qt.length; q++) qt[q].placeholder = t('qty');
+    var nt = document.querySelectorAll('#lines .inote');
+    for (var z = 0; z < nt.length; z++) nt[z].placeholder = t('notePh');
+    var nb = document.querySelectorAll('#lines button.nb');
+    for (var y = 0; y < nb.length; y++) nb[y].title = t('addNote');
+    $('loading').textContent = NITEMS ? t('loaded', { n: NITEMS }) : t('loading');
+    refreshMode();
+  }
+
+  function refreshMode() {
+    var inMode = isIn();
+    document.body.classList.toggle('in', inMode);
+    $('inBanner').classList.toggle('hide', !inMode);
+    $('remarkBox').classList.toggle('hide', !inMode);
+    $('deptOther').classList.toggle('hide', $('dept').value !== 'OTHER');
+    $('lblSc').textContent = inMode ? t('scIn') : t('sc');
+    $('lblDate').textContent = inMode ? t('dateIn') : t('date');
+    $('lblReq').textContent = inMode ? t('reqByIn') : t('reqBy');
+    document.querySelector('.card h2').textContent = inMode ? t('itemsIn') : t('items');
+    if (!busy) $('submitBtn').textContent = inMode ? t('submitIn') : t('submit');
+  }
+
+  function onDept() {
+    if (isIn()) { $('dateNeeded').value = today(); popup(t('popupInTitle'), esc(t('popupInBody')), t('ok'), null); }
+    else if (!$('dateNeeded').value || $('dateNeeded').value === today()) $('dateNeeded').value = tomorrow();
+    refreshMode();
+    if ($('dept').value === 'OTHER') $('deptOther').focus();
+  }
+
+  function popup(title, html, goText, onGo, noText) {
+    $('mTitle').textContent = title; $('mBody').innerHTML = html;
+    $('mGo').textContent = goText;
+    $('mNo').textContent = noText || '';
+    $('mNo').classList.toggle('hide', !noText);
+    $('mGo').onclick = function () { $('modal').classList.add('hide'); if (onGo) onGo(); };
+    $('mNo').onclick = function () { $('modal').classList.add('hide'); };
+    $('modal').classList.remove('hide');
+  }
+
+  function show(type, html) { var m = $('msg'); m.className = 'msg ' + type; m.innerHTML = html; m.style.display = 'block'; window.scrollTo(0, 0); }
+
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function today() { return ymd(new Date()); }
+  function tomorrow() { var d = new Date(); d.setDate(d.getDate() + 1); return ymd(d); }
+  function codeOf(v) { return String(v || '').split('|')[0].trim().toUpperCase(); }
+
+  function addLine() {
+    var div = document.createElement('div');
+    div.className = 'line';
+    div.innerHTML = '<span class="no"></span><input class="set" placeholder="Set">' +
+      '<input class="item" list="items" placeholder="' + esc(t('itemPh')) + '">' +
+      '<input class="qty" type="number" min="1" inputmode="numeric" placeholder="' + esc(t('qty')) + '">' +
+      '<button class="nb" type="button" title="' + esc(t('addNote')) + '">📝</button>' +
+      '<button class="del" type="button">✕</button><span class="desc"></span>' +
+      '<input class="inote hide" placeholder="' + esc(t('notePh')) + '">';
+    div.querySelector('.del').onclick = function () { div.remove(); renumber(); };
+    div.querySelector('button.nb').onclick = function () {
+      var n = div.querySelector('.inote'), open = n.classList.contains('hide');
+      n.classList.toggle('hide', !open); this.classList.toggle('on', open);
+      if (open) n.focus(); else n.value = '';
+    };
+    var item = div.querySelector('.item');
+    item.addEventListener('change', function () {
+      div.querySelector('.desc').textContent = (item.value && !CODES[codeOf(item.value)]) ? t('notFound') : '';
+    });
+    $('lines').appendChild(div);
+    renumber();
+  }
+
+  function renumber() {
+    var rows = document.querySelectorAll('#lines .line');
+    for (var i = 0; i < rows.length; i++) rows[i].querySelector('.no').textContent = i + 1;
+  }
+
+  function resetForm() {
+    $('sc').value = '00'; $('remark').value = '';
+    $('dateNeeded').value = isIn() ? today() : tomorrow();
+    $('lines').innerHTML = '';
+    for (var i = 0; i < 5; i++) addLine();
+  }
+
+  function collect() {
+    var dept = $('dept').value;
+    if (!dept) return { err: t('errDept') };
+    if (dept === 'OTHER') { dept = $('deptOther').value.trim(); if (!dept) return { err: t('errOther') }; }
+    var p = { dept: dept, sc: $('sc').value, dateNeeded: $('dateNeeded').value, requestedBy: $('requestedBy').value,
+              remark: isIn() ? $('remark').value : '', items: [] };
+    var rows = document.querySelectorAll('#lines .line');
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i].querySelector('.item').value, q = rows[i].querySelector('.qty').value;
+      if (!v.trim() && !q.trim()) continue;
+      var c = codeOf(v);
+      if (!CODES[c]) return { err: t('errItem', { r: i + 1 }) };
+      if (!(Number(q) > 0)) return { err: t('errQty', { r: i + 1 }) };
+      p.items.push({ set: isIn() ? '' : rows[i].querySelector('.set').value, code: c, qty: q, note: rows[i].querySelector('.inote').value.trim() });
+    }
+    if (/^0*$/.test(p.sc.trim())) p.sc = '';
+    if (!isIn() && !p.sc.trim()) return { err: t('errSc') };
+    if (!p.requestedBy.trim()) return { err: t('errName') };
+    if (!p.items.length) return { err: t('errNoItem') };
+    return { p: p };
+  }
+
+  function submitForm() {
+    var r = collect();
+    if (r.err) return show('err', esc(r.err));
+    if (isIn()) {
+      var list = '<ul>' + r.p.items.map(function (x) { return '<li><b>' + esc(x.code) + '</b> ' + esc(CODES[x.code]) + ' — <b>+' + esc(x.qty) + '</b>' + (x.note ? '<br><i>📝 ' + esc(x.note) + '</i>' : '') + '</li>'; }).join('') + '</ul>';
+      popup(t('confirmIn'), esc(t('confirmInBody')) + list, t('yes'), function () { send(r.p); }, t('cancel'));
+    } else send(r.p);
+  }
+
+  function send(p) {
+    var btn = $('submitBtn');
+    busy = true; btn.disabled = true; btn.textContent = t('sending');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        busy = false; btn.disabled = false;
+        if (res.stockIn) show('ok', t('okIn', { no: esc(res.formNo), n: res.count, sheet: esc(res.sheet) }));
+        else show('ok', t('okSent', { no: esc(res.formNo), n: res.count }) + (res.late ? '<br>' + t('late') : ''));
+        if (res.replaced) show('ok', '✏️ ' + esc(res.replaced) + ' → <b>' + esc(res.formNo) + '</b> (edited). ' + t('okSent', { no: esc(res.formNo), n: res.count }));
+        if (res.needApproval) $('msg').innerHTML += '<div class="apNote">🟡 Waiting superior approval – warehouse will only see this form after it is approved.<br>🟡 等待主管批准 – 批准后仓库才会收到。</div>';
+        if (!res.stockIn && res.formNo) { var mm = $('msg'); mm.innerHTML += '<div class="share"><button class="pdfB" type="button" onclick="yPdf(\'' + esc(res.formNo) + '\')">' + esc(stt('pdf')) + '</button></div>'; }
+        endEdit(); resetForm(); refreshMode();
+      })
+      .withFailureHandler(function (e) { busy = false; btn.disabled = false; refreshMode(); show('err', esc(e.message || e)); })
+      .submitRequest(Object.assign(withTest(p), EDITNO ? { replaces: EDITNO } : {}, APP_MODE === 'approval' ? { needApproval: true } : {}, SES ? { token: SES.token } : {}));
+  }
+
+   
+  var STATUS = [], SF = 'ACTIVE';
+  var ST = {
+    en: { tabForm:'📝 New Request', tabStatus:'📋 Status', refresh:'↻ Refresh', searchPh:'🔍 Search form no / SC / name / item', loading:'Loading…',
+      none:'No forms found.', fACTIVE:'In progress', fALL:'All', fISSUED:'Collected',
+      'WAITING APPROVAL':'🟡 Waiting superior approval', REJECTED:'❌ Rejected by superior', PENDING:'⏳ Waiting warehouse', PREPARED:'📦 Warehouse preparing', READY:'✅ Ready – collect at warehouse', ISSUED:'✔ Collected',
+      by:'Requested by', need:'Date needed', sent:'Submitted', prep:'Prepared by', recv:'Received by', reqd:'Request', given:'Given', photo:'📷 Photo', set:'Set', pdf:'📄 PDF / WhatsApp', pTitle:'🖨 Collect list', pOpen:'not collected yet only', pBtn:'Make PDF', pMaking:'Making PDF…', pReady:'📄 {name} is ready.', pOpenA:'📄 Open / Print PDF', pWa:'🟢 Send to WhatsApp' },
+    zh: { tabForm:'📝 新申请', tabStatus:'📋 状态', refresh:'↻ 刷新', searchPh:'🔍 搜索表格号 / SC / 名字 / 物品', loading:'加载中…',
+      none:'没有表格。', fACTIVE:'处理中', fALL:'全部', fISSUED:'已领取',
+      'WAITING APPROVAL':'🟡 等待主管批准', REJECTED:'❌ 主管已拒绝', PENDING:'⏳ 等待仓库', PREPARED:'📦 仓库备货中', READY:'✅ 已备好 – 请到仓库领取', ISSUED:'✔ 已领取',
+      by:'申请人', need:'所需日期', sent:'提交时间', prep:'备货人', recv:'领取人', reqd:'申请', given:'已发', photo:'📷 照片', set:'套', pdf:'📄 PDF / WhatsApp', pTitle:'🖨 领料清单', pOpen:'只显示未领取', pBtn:'生成 PDF', pMaking:'正在生成 PDF…', pReady:'📄 {name} 已生成。', pOpenA:'📄 打开 / 打印 PDF', pWa:'🟢 发送到 WhatsApp' },
+    my: { tabForm:'📝 တောင်းခံမှုအသစ်', tabStatus:'📋 အခြေအနေ', refresh:'↻ ပြန်ဖွင့်ရန်', searchPh:'🔍 ဖောင်နံပါတ် / SC / အမည် / ပစ္စည်း ရှာရန်', loading:'ဖွင့်နေသည်…',
+      none:'ဖောင် မရှိပါ။', fACTIVE:'လုပ်ဆောင်ဆဲ', fALL:'အားလုံး', fISSUED:'ယူပြီး',
+      PENDING:'⏳ ဂိုဒေါင် စောင့်ဆဲ', PREPARED:'📦 ဂိုဒေါင် ပြင်ဆင်နေသည်', READY:'✅ အဆင်သင့် – ဂိုဒေါင်တွင် လာယူပါ', ISSUED:'✔ ယူပြီး',
+      by:'တောင်းခံသူ', need:'လိုအပ်သည့်ရက်', sent:'ပို့သည့်အချိန်', prep:'ပြင်ဆင်သူ', recv:'လက်ခံသူ', reqd:'တောင်း', given:'ပေးပြီး', photo:'📷 ဓာတ်ပုံ', set:'Set' }
+  };
+  function stt(k) { return (ST[LANG] && ST[LANG][k]) || ST.en[k] || k; }
+  function stLabels() {
+    $('tabForm').textContent = stt('tabForm'); $('tabStatus').textContent = stt('tabStatus');
+    $('srefresh').textContent = stt('refresh'); $('ssearch').placeholder = stt('searchPh');
+    $('pTitle').textContent = stt('pTitle'); $('pOpenL').textContent = stt('pOpen'); $('pBtn').textContent = stt('pBtn');
+    renderStatus();
+  }
+  function showTab(x) {
+    $('formView').classList.toggle('hide', x !== 'form');
+    $('statusView').classList.toggle('hide', x !== 'status');
+    $('tabForm').classList.toggle('on', x === 'form');
+    $('tabStatus').classList.toggle('on', x === 'status');
+    $('msg').style.display = 'none';
+    if (x === 'status') { if (!$('pDate').value) $('pDate').value = today(); loadStatus(); }
+  }
+   
+  function yPdfShare(res) {
+    show('ok', esc(stt('pReady').replace('{name}', res.name)) + '<div class="share"><a class="pdfA" target="_blank" rel="noopener" href="' + esc(res.url) + '">' + esc(stt('pOpenA')) +
+      '</a><a class="waA" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(res.text) + '">' + esc(stt('pWa')) + '</a></div>');
+  }
+  function yRunPdf(arg) {
+    show('ok', esc(stt('pMaking')));
+    google.script.run.withSuccessHandler(yPdfShare).withFailureHandler(function (e) { show('err', esc(e.message || e)); }).makeYellowPdf(arg);
+  }
+  function yPdf(no) { yRunPdf({ formNo: no }); }
+  function yDailyPdf() { var d = $('pDate').value; if (!d) return; yRunPdf({ date: d, open: $('pOpen').checked }); }
+  function loadStatus() {
+    $('slist').innerHTML = '<div class="card sempty">' + esc(stt('loading')) + '</div>';
+    google.script.run
+      .withSuccessHandler(function (d) { STATUS = d || []; renderStatus(); })
+      .withFailureHandler(function (e) { $('slist').innerHTML = ''; show('err', esc(e.message || e)); })
+      .getYellowStatus();
+  }
+  function setSF(k) { SF = k; renderStatus(); }
+  function renderStatus() {
+    if (!$('statusView') || $('statusView').classList.contains('hide')) return;
+    var cnt = { ACTIVE: 0, ALL: STATUS.length, ISSUED: 0 };
+    STATUS.forEach(function (f) { if (f.status === 'ISSUED') cnt.ISSUED++; else cnt.ACTIVE++; });
+    $('sfilter').innerHTML = ['ACTIVE', 'ISSUED', 'ALL'].map(function (k) {
+      return '<span class="' + (SF === k ? 'on' : '') + '" onclick="setSF(\'' + k + '\')">' + esc(stt('f' + k)) + ' (' + cnt[k] + ')</span>';
+    }).join('');
+    var q = $('ssearch').value.trim().toLowerCase();
+    var list = STATUS.filter(function (f) {
+      if (SF === 'ACTIVE' && f.status === 'ISSUED') return false;
+      if (SF === 'ISSUED' && f.status !== 'ISSUED') return false;
+      if (!q) return true;
+      return [f.formNo, f.sc, f.requestedBy, f.receivedBy, f.dept].concat(f.items.map(function (i) { return i.code + ' ' + i.desc; })).join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    $('slist').innerHTML = list.length ? list.map(function (f) {
+      var late = /^(LATE|LEWAT)/i.test(f.remark) ? '<span class="sbadge sb-late">LATE</span>' : '';
+      var ph = (f.photos || []).map(function (u, k) { return '<a class="sbadge sb-photo" href="' + esc(u) + '" target="_blank">' + esc(stt('photo')) + (f.photos.length > 1 ? ' ' + (k + 1) : '') + '</a>'; }).join('');
+      return '<div class="card srow ' + esc(f.status) + '">' +
+        '<div class="shead"><span class="sfno">' + esc(f.formNo) + testTag(f.formNo) + '</span><span><span class="sbadge sb-' + esc(f.status) + '">' + esc(stt(f.status)) + '</span>' + late + '</span></div>' +
+        '<div class="smeta">SC: <b>' + esc(f.sc) + '</b> · ' + esc(stt('need')) + ': <b>' + esc(f.dateNeeded) + '</b><br>' +
+          esc(stt('by')) + ': <b>' + esc(f.requestedBy) + '</b> · ' + esc(stt('sent')) + ': ' + esc(f.submittedAt) +
+          (f.preparedBy ? '<br>' + esc(stt('prep')) + ': <b>' + esc(f.preparedBy) + '</b>' : '') +
+          (f.status === 'ISSUED' ? '<br>' + esc(stt('recv')) + ': <b>' + esc(f.receivedBy) + '</b> · ' + esc(f.issuedAt) : '') +
+          (f.appr ? '<br>🧑‍💼 <b>' + esc(f.appr) + '</b>' : '') + (ph ? '<br>' + ph : '') + '</div>' +
+        (f.status !== 'CANCELLED' ? '<div class="sAct">' + (f.status === 'PENDING' || f.status === 'WAITING APPROVAL' || f.status === 'REJECTED' ? '<button type="button" onclick="yEdit(\'' + esc(f.formNo) + '\')">✏️ Edit</button><button type="button" class="x" onclick="yCancel(\'' + esc(f.formNo) + '\')">✖ Cancel</button>' : '') +
+          '<button type="button" class="pdf" onclick="yPdf(\'' + esc(f.formNo) + '\')">' + esc(stt('pdf')) + '</button></div>' : '') +
+        f.items.map(function (it) {
+          var given = f.status === 'ISSUED' && it.issuedQty !== '' ? it.issuedQty : null;
+          return '<div class="sit"><div><b>' + esc(it.code) + '</b> ' + esc(it.desc) +
+            (it.set ? '<div class="nt">' + esc(stt('set')) + ': ' + esc(it.set) + '</div>' : '') +
+            (it.note ? '<div class="nt">📝 ' + esc(it.note) + '</div>' : '') + '</div>' +
+            '<div class="q">' + esc(stt('reqd')) + ' <b>' + esc(it.qty) + '</b>' + (given !== null ? '<br>' + esc(stt('given')) + ' <b>' + esc(given) + '</b>' : '') + '</div></div>';
+        }).join('') + '</div>';
+    }).join('') : '<div class="card sempty">' + esc(stt('none')) + '</div>';
+  }
+
+   
+  var EDITNO = '';
+  function yCancel(no) {
+    var nm = $('requestedBy').value || '';
+    popup('✖ Cancel ' + no + '?', 'Name / 名字:<input id="cxBy" class="mIn" value="' + esc(nm) + '">Reason / 原因:<input id="cxWhy" class="mIn" placeholder="e.g. wrong item / tak perlu lagi">',
+      'Cancel form', function () {
+        var by = $('cxBy').value.trim(), why = $('cxWhy').value.trim();
+        if (!by || !why) return show('err', 'Please fill in name and reason.');
+        google.script.run.withSuccessHandler(function () { show('ok', '✖ ' + esc(no) + ' cancelled. Record kept in sheet CANCELLED_FORMS.'); loadStatus(); })
+          .withFailureHandler(function (e) { show('err', esc(e.message || e)); }).cancelMyForm({ formNo: no, by: by, reason: why });
+      }, 'Back');
+  }
+  function yEdit(no) {
+    google.script.run.withSuccessHandler(function (d) {
+      showTab('form');
+      var dsel = $('dept');
+      if (d.dept && d.dept.toUpperCase() === 'INSTALLER') dsel.value = 'INSTALLER'; else { dsel.value = 'OTHER'; $('deptOther').value = d.dept || ''; }
+      onDept(); refreshMode();
+      $('sc').value = d.sc || ''; if (d.date) $('dateNeeded').value = d.date;
+      $('requestedBy').value = d.by || '';
+      if ($('reqSel') && !$('reqSel').classList.contains('hide')) { $('reqSel').value = INST.indexOf(d.by) >= 0 ? d.by : '__o'; $('requestedBy').classList.toggle('hide', INST.indexOf(d.by) >= 0); }
+      $('lines').innerHTML = '';
+      d.items.forEach(function (it) {
+        addLine(); var rows = document.querySelectorAll('#lines .line'), r = rows[rows.length - 1];
+        r.querySelector('.set').value = it.set || ''; r.querySelector('.item').value = it.code + (CODES[it.code] ? ' | ' + CODES[it.code] : '');
+        r.querySelector('.qty').value = it.qty || '';
+        if (it.note) { var n = r.querySelector('.inote'); n.value = it.note; n.classList.remove('hide'); r.querySelector('button.nb').classList.add('on'); }
+      });
+      addLine();
+      EDITNO = d.formNo;
+      $('editBan').innerHTML = '✏️ Editing <b>' + esc(d.formNo) + '</b> — change it and press Submit. The old form will be replaced. <button type="button" onclick="endEdit();resetForm();">Stop editing</button>';
+      $('editBan').classList.remove('hide'); window.scrollTo(0, 0);
+    }).withFailureHandler(function (e) { show('err', esc(e.message || e)); }).getFormForEdit(no);
+  }
+  function endEdit() { EDITNO = ''; if ($('editBan')) { $('editBan').classList.add('hide'); $('editBan').innerHTML = ''; } }
+
+   
+  var INST = [];
+  var RT = { en: { pickName:'-- Choose your name --', otherName:'Other (type name)' },
+             zh: { pickName:'-- 选择你的名字 --', otherName:'其他（输入名字）' },
+             my: { pickName:'-- သင့်အမည် ရွေးပါ --', otherName:'အခြား (အမည် ရိုက်ပါ)' } };
+  function rt(k) { return (RT[LANG] && RT[LANG][k]) || RT.en[k]; }
+  function fillReq() {
+    var s = $('reqSel'), v = s.value;
+    s.innerHTML = '<option value="">' + esc(rt('pickName')) + '</option>' +
+      INST.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') +
+      '<option value="__o">' + esc(rt('otherName')) + '</option>';
+    s.value = v || '';
+  }
+  function syncReq() {
+    var s = $('reqSel'), inp = $('requestedBy');
+    if (SES && sesLock()) { s.classList.add('hide'); inp.value = SES.name; inp.readOnly = true; inp.classList.remove('hide'); return; }
+    var inst = $('dept').value === 'INSTALLER' && INST.length > 0;
+    s.classList.toggle('hide', !inst);
+    if (!inst) { inp.classList.remove('hide'); return; }
+    if (!s.value) { var last = ''; try { last = localStorage.getItem('mkaInstName') || ''; } catch (e) {} if (last && INST.indexOf(last) >= 0) s.value = last; }
+    if (s.value && s.value !== '__o') inp.value = s.value;
+    inp.classList.toggle('hide', s.value !== '__o');
+  }
+  function reqPicked() {
+    var s = $('reqSel'), inp = $('requestedBy');
+    if (s.value === '__o') { inp.value = ''; inp.classList.remove('hide'); inp.focus(); return; }
+    inp.value = s.value; inp.classList.add('hide');
+    try { if (s.value) localStorage.setItem('mkaInstName', s.value); } catch (e) {}
+  }
+
+   
+  var AP = { wait: [], done: [] }, APT = 'W', APPIN = '';
+  function apLoad() {
+    var pin = $('apPin').value.trim() || APPIN, by = $('apBy').value.trim();
+    if (!by) return show('err', 'Please fill in your name / 请填写名字');
+    if (!pin) return show('err', 'Please enter PIN');
+    try { localStorage.setItem('mkaSupName', by); } catch (e) {}
+    $('apList').innerHTML = '<div class="card sempty">Loading…</div>';
+    google.script.run.withSuccessHandler(function (r) {
+      APPIN = pin; AP = r || { wait: [], done: [] };
+      $('msg').style.display = 'none';
+      $('apLogin').classList.add('hide'); $('apBox').classList.remove('hide'); apRender();
+    }).withFailureHandler(function (e) { $('apList').innerHTML = ''; show('err', esc(e.message || e)); }).getApprovals(pin);
+  }
+  function apTab(x) { APT = x; apRender(); }
+  function apRender() {
+    $('apTW').textContent = '🟡 Waiting / 待批准 (' + AP.wait.length + ')';
+    $('apTD').textContent = '📜 Done 7 days / 已处理 (' + AP.done.length + ')';
+    $('apTW').classList.toggle('on', APT === 'W'); $('apTD').classList.toggle('on', APT === 'D');
+    var list = APT === 'W' ? AP.wait : AP.done;
+    $('apList').innerHTML = list.length ? list.map(function (f, k) {
+      return '<div class="apCard"><div class="h"><span>' + esc(f.formNo) + '</span><span>' + (f.wait ? '<span class="sbadge sb-WAITING">🟡 WAITING</span>' :
+          '<span class="sbadge ' + (/^APPROVED/.test(f.decision) ? 'sb-ISSUED">✅' : 'sb-REJECTED">❌') + ' ' + esc(f.decision.split(' BY ')[0]) + '</span>') +
+          (f.late ? ' <span class="sbadge sb-late">LATE</span>' : '') + '</span></div>' +
+        '<div class="smeta">SC: <b>' + esc(f.sc) + '</b> · Need: <b>' + esc(f.dateNeeded) + '</b><br>By: <b>' + esc(f.requestedBy) + '</b> · ' + esc(f.submittedAt) +
+          (f.decision ? '<br>🧑‍💼 <b>' + esc(f.decision) + '</b>' : '') + '</div>' +
+        f.items.map(function (it) {
+          return '<div class="it"><div><b>' + esc(it.code) + '</b> ' + esc(it.desc) + (it.set ? '<div class="nt">Set: ' + esc(it.set) + '</div>' : '') +
+            (it.note ? '<div class="nt">📝 ' + esc(it.note) + '</div>' : '') + '</div><div><b>' + esc(it.qty) + '</b></div></div>';
+        }).join('') +
+        (f.wait ? '<input class="apIn" id="apN' + k + '" placeholder="Remark (must for reject) / 备注（拒绝必填）">' +
+          '<div class="bt"><button type="button" class="apOk" onclick="apDo(' + k + ',true)">✅ Approve</button><button type="button" class="apNo" onclick="apDo(' + k + ',false)">❌ Reject</button></div>' : '') +
+        '</div>';
+    }).join('') : '<div class="card sempty">' + (APT === 'W' ? 'No form waiting for approval. / 没有待批准表格。' : 'No record.') + '</div>';
+  }
+  function apDo(k, ok) {
+    var f = AP.wait[k]; if (!f) return;
+    var note = ($('apN' + k).value || '').trim();
+    if (!ok && !note) return show('err', 'Please write the reason for reject / 请写拒绝原因');
+    popup((ok ? '✅ Approve ' : '❌ Reject ') + f.formNo + '?', esc(f.requestedBy) + ' · SC ' + esc(f.sc) + (note ? '<br>💬 ' + esc(note) : ''), ok ? 'Approve' : 'Reject', function () {
+      $('apList').innerHTML = '<div class="card sempty">Saving…</div>';
+      google.script.run.withSuccessHandler(function (r) {
+        show('ok', (ok ? '✅ ' + esc(r.formNo) + ' approved – sent to warehouse.' : '❌ ' + esc(r.formNo) + ' rejected.'));
+        apLoad();
+      }).withFailureHandler(function (e) { show('err', esc(e.message || e)); apLoad(); })
+        .decideForm({ pin: APPIN, formNo: f.formNo, by: $('apBy').value.trim(), note: note, ok: ok });
+    }, 'Cancel');
+  }
+  function sesLock() { return !!SES && APP_MODE !== 'superior' && SES.role === 'STAFF' && SES.dept !== 'SUPERIOR'; }   
+  function sesFill() {
+    if (!sesLock()) return;
+    var d = SES.dept, sel = $('dept');
+    if (d === 'INSTALLER') sel.value = 'INSTALLER';
+    else if (d !== 'WAREHOUSE' && d !== 'PRODUCTION') { sel.value = 'OTHER'; $('deptOther').value = d; $('deptOther').readOnly = true; }
+    if (d !== 'WAREHOUSE') sel.disabled = true;
+    refreshMode(); syncReq();
+  }
+  function apMode() {
+    if (SES) { var who = document.createElement('div'); who.className = 'sub'; who.textContent = '👤 ' + SES.name + ' · ' + SES.dept + (SES.role !== 'STAFF' ? ' · ' + SES.role : ''); var h = document.querySelector('header div'); if (h) h.appendChild(who); }
+    var tag = document.querySelector('.yellowtag');
+    if (APP_MODE === 'superior') {
+      if (tag) tag.textContent = 'SUPERIOR APPROVAL';
+      document.querySelector('.ytabs').classList.add('hide');
+      $('formView').classList.add('hide'); $('statusView').classList.add('hide'); $('apprView').classList.remove('hide');
+      try { $('apBy').value = localStorage.getItem('mkaSupName') || ''; } catch (e) {}
+      if (SES && (SES.role === 'ALL' || (SES.pages || []).indexOf('superior') >= 0)) { APPIN = SES.token; $('apBy').value = SES.name; $('apBy').readOnly = true; setTimeout(apLoad, 0); }
+    } else if (APP_MODE === 'approval') {
+      if (tag) tag.textContent = 'YELLOW FORM · APPROVAL';
+      var b = document.createElement('div'); b.className = 'apBan';
+      b.innerHTML = '🟡 Forms from this link need <b>superior approval</b> before going to warehouse.<br>🟡 此链接的表格需 <b>主管批准</b> 后才会送到仓库。';
+      $('formView').insertBefore(b, $('formView').firstChild);
+    }
+  }
+
+  (function init() {
+    apMode();
+    var saved = 'en';
+    var _rf = resetForm; resetForm = function () { _rf(); syncReq(); sesFill(); };
+    var _sl = setLang; setLang = function (l) { _sl(l); stLabels(); };
+    $('dept').addEventListener('change', syncReq);
+    $('lang').addEventListener('change', function () { fillReq(); stLabels(); });
+    stLabels();
+    try { if (/[?&]tab=status/.test(window.location.search) || location.hash === '#status') showTab('status'); } catch (e) {}
+    mkaRun('getInstallers').withSuccessHandler(function (l) { INST = l || []; fillReq(); syncReq(); }).getInstallers();
+    try { saved = localStorage.getItem('mkaLang') || 'en'; } catch (e) {}
+    resetForm();
+    setLang(saved);
+    mkaRun('getItems')
+      .withSuccessHandler(function (list) {
+        var html = '';
+        list.forEach(function (i) { CODES[i.code] = i.desc; html += '<option value="' + esc(i.code + ' | ' + i.desc) + '">'; });
+        $('items').innerHTML = html;
+        NITEMS = list.length;
+        $('loading').textContent = t('loaded', { n: NITEMS });
+      })
+      .withFailureHandler(function (e) { show('err', esc(t('errLoad') + (e.message || e))); })
+      .getItems();
+  })();
+</script>
+<script>
+   
+  (function () {
+    var AUTO = '';
+    function ses() { try { return JSON.parse(localStorage.getItem('mkaSes') || 'null'); } catch (e) { return null; } }
+    function want() {
+      var s = ses(); if (!s || !s.token) return '';
+      if (String(s.dept || '').toUpperCase() === 'TEST') return s.token;
+      try { if (s.role === 'ALL' && localStorage.getItem('mkaTestAll') === '1') return s.token; } catch (e) {}
+      return '';
+    }
+    function sync() {
+      var tk = want();
+      if (tk && TEST_PIN !== tk) { AUTO = tk; TEST_PIN = tk; document.body.classList.add('testmode'); if (window.mkaTestChanged) window.mkaTestChanged(); }
+      else if (!tk && AUTO && TEST_PIN === AUTO) { AUTO = ''; TEST_PIN = ''; document.body.classList.remove('testmode'); if (window.mkaTestChanged) window.mkaTestChanged(); }
+    }
+    var off = window.testOff;
+    window.testOff = function () {
+      var s = ses(); if (s && String(s.dept || '').toUpperCase() === 'TEST') return;   
+      if (AUTO && TEST_PIN === AUTO) { try { localStorage.removeItem('mkaTestAll'); } catch (e) {} AUTO = ''; }
+      return off.apply(this, arguments);
+    };
+    sync();
+    window.addEventListener('storage', function (e) { if (!e.key || e.key === 'mkaTestAll' || e.key === 'mkaSes') sync(); });
+  })();
+</script>
+<style>
+  #aiFab { position: fixed; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 86px); z-index: 50; border: 0; border-radius: 28px; padding: 13px 18px; font-size: 16px; font-weight: bold;
+    color: #fff; background: linear-gradient(135deg, #e85c27, #b5179e); box-shadow: 0 6px 18px rgba(181,23,158,.35); cursor: pointer; }
+  #aiBox { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.4); align-items: flex-end; justify-content: center; }
+  #aiBox.on { display: flex; }
+  #aiBox .pn { background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; border-radius: 20px 20px 0 0; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: #3a1d10; }
+  #aiBox h3 { margin: 0 0 4px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  #aiBox h3 button { border: 0; background: #f3f3f3; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; }
+  #aiBox .hint { font-size: 13px; color: #8a6a5a; margin: 0 0 10px; line-height: 1.5; }
+  #aiTxt { width: 100%; min-height: 86px; font-size: 16px; padding: 10px; border: 1px solid #f0c6b3; border-radius: 12px; font-family: inherit; box-sizing: border-box; }
+  #aiBox .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #aiBox .b { flex: 1; min-width: 120px; border: 0; border-radius: 12px; padding: 13px 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  #aiBox .b1 { background: #e85c27; color: #fff; } #aiBox .b2 { background: #fff3ec; color: #c2410c; border: 1px solid #f0c6b3; } #aiBox .b3 { background: #d92d20; color: #fff; }
+  #aiBox .b:disabled { opacity: .55; }
+  #aiPh { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 8px; display: none; }
+  #aiRes { margin-top: 12px; }
+  #aiRes .it { display: flex; gap: 10px; align-items: flex-start; border-top: 1px dashed #eee; padding: 8px 0; font-size: 14px; }
+  #aiRes .it input { width: 20px; height: 20px; margin-top: 2px; }
+  #aiRes .q { margin-left: auto; font-weight: bold; white-space: nowrap; }
+  #aiRes small { color: #8a7a6a; }
+  #aiRes .un { background: #fff8e6; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-top: 8px; color: #7a5b00; }
+  #aiRes .er { background: #fde2e2; color: #a12020; border-radius: 10px; padding: 10px; font-size: 14px; }
+  #aiRes .sm { background: #eef7ff; color: #1a4c80; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 6px; }
+  .aiSpin { display: inline-block; width: 16px; height: 16px; border: 3px solid #f6c9b5; border-top-color: #e85c27; border-radius: 50%; animation: aiS 1s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes aiS { to { transform: rotate(360deg); } }
+</style>
+<button id="aiFab" type="button" onclick="aiOpen()">✨ AI</button>
+<div id="aiBox" onclick="if(event.target===this)aiClose()"><div class="pn">
+  <h3><span id="aiT"></span><button type="button" onclick="aiClose()">✕</button></h3>
+  <p class="hint" id="aiH"></p>
+  <textarea id="aiTxt"></textarea>
+  <img id="aiPh" alt="">
+  <input type="file" id="aiCam" accept="image/*" capture="environment" style="display:none" onchange="aiPhoto(this)">
+  <div class="row">
+    <button type="button" class="b b3" id="aiMic" onclick="aiMicGo()"></button>
+    <button type="button" class="b b2" id="aiCamB" onclick="document.getElementById('aiCam').click()"></button>
+  </div>
+  <div class="row"><button type="button" class="b b1" id="aiGo" onclick="aiRun()"></button></div>
+  <div id="aiRes"></div>
+</div></div>
+<script>
+(function () {
+  var AT = {
+    en: { t: '✨ AI Request', h: 'Say or type what you need, e.g. "silicon white 2, screw 30mm 1 box". You can also take a photo of a handwritten list or the item. On the keyboard you can tap 🎤 to speak.',
+      ph: 'Type here or tap 🎤 on the keyboard…', mic: '🎤 Speak', stop: '⏹ Stop', cam: '📷 Photo', go: '✨ Find items', busy: 'AI is reading…', add: '➕ Add to form',
+      none: 'No items found. Try again with clearer words.', un: 'Not sure about:', done: '✅ Added. Please check the items, then submit.', micNo: 'Voice recording works inside the MKA Store app. Here, tap 🎤 on your keyboard to speak instead.', rec: '🔴 Recording… speak now', wait: 'Processing voice…', upd: 'The MKA Store app is not updated yet. Close the app fully and open it again (or use 🎤 on the keyboard).' },
+    ms: { t: '✨ AI Request', h: 'Cakap atau taip barang yang nak, contoh "silicon putih 2, skru 30mm 1 kotak". Boleh juga ambil gambar senarai tulisan tangan atau barang tu. Pada keyboard boleh tekan 🎤 untuk cakap.',
+      ph: 'Taip sini atau tekan 🎤 pada keyboard…', mic: '🎤 Cakap', stop: '⏹ Berhenti', cam: '📷 Gambar', go: '✨ Cari barang', busy: 'AI sedang baca…', add: '➕ Masukkan ke form',
+      none: 'Tiada barang dijumpai. Cuba lagi dengan lebih jelas.', un: 'Tak pasti:', done: '✅ Dah masuk. Semak dulu, kemudian hantar.', micNo: 'Rakam suara hanya dalam app MKA Store. Di sini, tekan 🎤 pada keyboard untuk cakap.', rec: '🔴 Sedang rakam… cakap sekarang', wait: 'Memproses suara…', upd: 'App MKA Store belum dikemas kini. Tutup app sepenuhnya dan buka semula (atau guna 🎤 pada keyboard).' },
+    zh: { t: '✨ AI 申请', h: '说出或输入需要的物品，例如“白色硅胶 2，30mm 螺丝 1 盒”。也可以拍手写清单或物品的照片。键盘上可按 🎤 说话。',
+      ph: '在这里输入，或按键盘上的 🎤…', mic: '🎤 说话', stop: '⏹ 停止', cam: '📷 拍照', go: '✨ 找物品', busy: 'AI 正在读取…', add: '➕ 加入表格',
+      none: '找不到物品，请说清楚一点再试。', un: '不确定：', done: '✅ 已加入。请检查后再提交。', micNo: '录音只能在 MKA Store 应用里使用。这里请按键盘上的 🎤 说话。', rec: '🔴 录音中… 请说话', wait: '正在处理语音…', upd: 'MKA Store 应用还没更新。请完全关闭应用再打开（或用键盘上的 🎤）。' },
+    my: { t: '✨ AI တောင်းခံ', h: 'လိုသည့်ပစ္စည်းကို ပြောပါ သို့မဟုတ် ရိုက်ပါ ဥပမာ "silicon အဖြူ 2, screw 30mm 1 ဘူး"။ လက်ရေးစာရင်း သို့မဟုတ် ပစ္စည်းဓာတ်ပုံလည်း ရိုက်နိုင်သည်။ Keyboard ပေါ်ရှိ 🎤 ကိုနှိပ်ပြီး ပြောနိုင်သည်။',
+      ph: 'ဤနေရာတွင် ရိုက်ပါ သို့မဟုတ် keyboard 🎤 ကိုနှိပ်ပါ…', mic: '🎤 ပြောမည်', stop: '⏹ ရပ်', cam: '📷 ဓာတ်ပုံ', go: '✨ ပစ္စည်းရှာ', busy: 'AI ဖတ်နေသည်…', add: '➕ ဖောင်ထဲထည့်',
+      none: 'ပစ္စည်း မတွေ့ပါ။ ပိုရှင်းအောင် ထပ်ကြိုးစားပါ။', un: 'မသေချာ:', done: '✅ ထည့်ပြီး။ စစ်ပြီးမှ ပို့ပါ။', micNo: 'အသံဖမ်းခြင်းကို MKA Store app ထဲတွင်သာ သုံးနိုင်သည်။ ဤနေရာတွင် keyboard 🎤 ကို နှိပ်ပြီး ပြောပါ။', rec: '🔴 အသံဖမ်းနေသည်… ပြောပါ', wait: 'အသံ စီစဉ်နေသည်…', upd: 'MKA Store app မွမ်းမံရသေးပါ။ app ကို လုံးဝပိတ်ပြီး ပြန်ဖွင့်ပါ (သို့မဟုတ် keyboard 🎤 သုံးပါ)။' }
+  };
+  function L() { var l = 'en'; try { l = localStorage.getItem('mkaLang') || 'en'; } catch (e) {} return AT[l] ? l : 'en'; }
+  function tx(k) { return AT[L()][k] || AT.en[k]; }
+  function $a(i) { return document.getElementById(i); }
+  function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var KIND = document.getElementById('board') ? 'pink' : 'yellow', PHOTO = '', RES = null, POLL = null, RECID = '', ACK = false;
+  function recReset(msg, cls) { clearInterval(POLL); RECID = ''; ACK = false; $a('aiMic').textContent = tx('mic'); busy(false); if (msg) $a('aiRes').innerHTML = '<div class="' + (cls || 'er') + '">' + esc2(msg) + '</div>'; }
+  function inApp() { try { var ao = location.ancestorOrigins; return !!(ao && ao.length && /purchasedeptmka\.github\.io/.test(ao[ao.length - 1])); } catch (e) { return false; } }
+  
+  if (window.MKA_MODE === 'superior' || !(document.getElementById('lines') || document.getElementById('board'))) { $a('aiFab').style.display = 'none'; }
+
+  window.aiOpen = function () {
+    $a('aiT').textContent = tx('t'); $a('aiH').textContent = tx('h'); $a('aiTxt').placeholder = tx('ph');
+    $a('aiMic').textContent = tx('mic'); $a('aiCamB').textContent = tx('cam'); $a('aiGo').textContent = tx('go');
+    $a('aiBox').classList.add('on');
+  };
+  window.aiClose = function () { $a('aiBox').classList.remove('on'); };
+  window.aiPhoto = function (inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        PHOTO = cv.toDataURL('image/jpeg', 0.8); $a('aiPh').src = PHOTO; $a('aiPh').style.display = 'block';
+        aiRun();
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  function busy(on, msg) {
+    $a('aiGo').disabled = on; $a('aiMic').disabled = on && !RECID; $a('aiCamB').disabled = on;
+    if (on) $a('aiRes').innerHTML = '<div class="sm"><span class="aiSpin"></span>' + esc2(msg || tx('busy')) + '</div>';
+  }
+  window.aiRun = function () {
+    var txt = $a('aiTxt').value.trim();
+    if (!txt && !PHOTO) { $a('aiTxt').focus(); return; }
+    busy(true);
+    google.script.run.withSuccessHandler(show).withFailureHandler(function (e) { busy(false); $a('aiRes').innerHTML = '<div class="er">' + esc2(e.message || e) + '</div>'; })
+      .aiRequest(KIND, txt, PHOTO);
+  };
+   
+  window.aiMicGo = function () {
+    if (!inApp()) { $a('aiRes').innerHTML = '<div class="un">' + esc2(tx('micNo')) + '</div>'; $a('aiTxt').focus(); return; }
+    if (RECID) { window.top.postMessage({ mka: 'recStop', id: RECID }, 'https://purchasedeptmka.github.io'); if (!ACK) recReset(); return; }
+    RECID = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    window.top.postMessage({ mka: 'rec', id: RECID, kind: KIND, lang: L() }, 'https://purchasedeptmka.github.io');
+    $a('aiMic').textContent = tx('stop'); busy(true, tx('rec'));
+    var t0 = Date.now(), id = RECID; ACK = false;
+    setTimeout(function () { if (RECID === id && !ACK) recReset(tx('upd'), 'un'); }, 5000);   
+    clearInterval(POLL);
+    POLL = setInterval(function () {
+      if (Date.now() - t0 > 150000) { clearInterval(POLL); RECID = ''; $a('aiMic').textContent = tx('mic'); busy(false); $a('aiRes').innerHTML = '<div class="er">Timeout</div>'; return; }
+      google.script.run.withSuccessHandler(function (r) {
+        if (!r || id !== RECID) return;
+        clearInterval(POLL); RECID = ''; $a('aiMic').textContent = tx('mic');
+        if (r.error) { busy(false); $a('aiRes').innerHTML = '<div class="er">' + esc2(r.error) + '</div>'; return; }
+        show(r);
+      }).aiPoll(id);
+    }, 2500);
+  };
+  window.addEventListener('message', function (e) {   
+    if (e.origin !== 'https://purchasedeptmka.github.io') return;
+    var d = e.data || {};
+    if (d.mka === 'recState' && d.id === RECID) {
+      ACK = true;
+      if (d.state === 'sent') { $a('aiMic').textContent = tx('mic'); $a('aiMic').disabled = true; busy(true, tx('wait')); }
+      if (d.state === 'error') { clearInterval(POLL); RECID = ''; $a('aiMic').textContent = tx('mic'); busy(false); $a('aiRes').innerHTML = '<div class="er">' + esc2(d.msg || 'Mic error') + '</div>'; }
+    }
+  });
+  function show(r) {
+    busy(false); RES = r;
+    var h = r.summary ? '<div class="sm">' + esc2(r.summary) + '</div>' : '';
+    if (!r.lines.length) h += '<div class="er">' + esc2(tx('none')) + '</div>';
+    h += r.lines.map(function (l, i) {
+      var d = desc(l);
+      return '<label class="it"><input type="checkbox" checked data-i="' + i + '"><span><b>' + esc2(l.code) + '</b> ' + esc2(d) + (l.note ? '<br><small>📝 ' + esc2(l.note) + '</small>' : '') + (l.heard ? '<br><small>“' + esc2(l.heard) + '”</small>' : '') + '</span><span class="q">× ' + l.qty + '</span></label>';
+    }).join('');
+    if (r.unmatched && r.unmatched.length) h += '<div class="un"><b>' + esc2(tx('un')) + '</b><br>' + r.unmatched.map(function (u) { return '• ' + esc2(u.heard) + (u.qty ? ' × ' + u.qty : ''); }).join('<br>') + '</div>';
+    if (r.lines.length) h += '<div class="row"><button type="button" class="b b1" onclick="aiAdd()">' + esc2(tx('add')) + '</button></div>';
+    $a('aiRes').innerHTML = h;
+  }
+  function desc(l) {
+    try { if (KIND === 'pink') return (CODES[l.sec] || {})[l.code] || ''; return CODES[l.code] || ''; } catch (e) { return ''; }
+  }
+  function emptyRow(box) {
+    var rows = box.querySelectorAll('.line');
+    for (var i = 0; i < rows.length; i++) if (!rows[i].querySelector('.item').value.trim() && !rows[i].querySelector('.qty').value.trim()) return rows[i];
+    return null;
+  }
+  window.aiAdd = function () {
+    if (!RES) return;
+    var boxes = document.querySelectorAll('#aiRes input[type=checkbox]');
+    for (var k = 0; k < boxes.length; k++) {
+      if (!boxes[k].checked) continue;
+      var l = RES.lines[Number(boxes[k].getAttribute('data-i'))];
+      var box = KIND === 'pink' ? document.getElementById(l.sec) : document.getElementById('lines');
+      if (!box) continue;
+      var row = emptyRow(box);
+      if (!row) { if (KIND === 'pink') addLine(l.sec); else addLine(); row = emptyRow(box); }
+      if (!row) continue;
+      var it = row.querySelector('.item');
+      it.value = l.code + ' | ' + desc(l);
+      it.dispatchEvent(new Event('change'));
+      row.querySelector('.qty').value = l.qty;
+      if (l.note) {
+        var n = row.querySelector('.inote');
+        if (n) { n.classList.remove('hide'); n.value = l.note; var nb = row.querySelector('button.nb'); if (nb) nb.classList.add('on'); }
+      }
+      if (RES.set && KIND === 'yellow') { var st = row.querySelector('.set'); if (st && !st.value) st.value = RES.set; }
+    }
+    var sc = document.getElementById('sc');
+    if (RES.sc && sc && /^0*$/.test(sc.value.trim())) sc.value = RES.sc;
+    if (RES.set && KIND === 'pink') { var s2 = document.getElementById('set'); if (s2 && !s2.value.trim()) s2.value = RES.set; }
+    if (RES.line && KIND === 'pink') { var ln = document.getElementById('line'); if (ln && !ln.value.trim()) ln.value = RES.line; }
+    $a('aiRes').innerHTML = '<div class="sm">' + esc2(tx('done')) + '</div>';
+    $a('aiTxt').value = ''; PHOTO = ''; $a('aiPh').style.display = 'none'; RES = null;
+    setTimeout(function () { aiClose(); var b = KIND === 'pink' ? document.getElementById('board') : document.getElementById('lines'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 900);
+  };
+})();
+</script>
+</body>
+</html>
