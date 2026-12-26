@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MKA PINK FORM – Material Requisition (Production)</title><script src="mka-bridge.js"></script>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --o:#D81B60; --g:#6b6b6b; --bd:#d9d9d9; --p:#6a2fb0; }
+  * { box-sizing:border-box; }
+  body { font-family:Arial,Helvetica,"Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif; margin:0; background:#fdeef5; color:#222; }
+  header { background:#fff; border-bottom:4px solid var(--o); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  header h1 { margin:0; font-size:18px; letter-spacing:.3px; }
+  header .sub { color:var(--g); font-size:13px; margin-top:2px; }
+  header select { padding:7px; border-radius:8px; border:1px solid var(--bd); font-size:14px; }
+  main { max-width:820px; margin:0 auto; padding:12px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .tab { flex:1; text-align:center; padding:10px; border-radius:20px; background:#fff; border:1px solid var(--bd); cursor:pointer; font-size:14px; font-weight:bold; }
+  .tab.on { background:var(--o); color:#fff; border-color:var(--o); }
+  .card { background:#fff; border-radius:10px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { font-size:15px; margin:0 0 4px; }
+  .card h2 small { display:block; font-weight:normal; color:var(--g); font-size:12px; margin-top:2px; }
+  label { display:block; font-size:13px; font-weight:bold; margin:8px 0 4px; }
+  input { width:100%; padding:10px; border:1px solid var(--bd); border-radius:8px; font-size:15px; background:#fff; }
+  input:focus { outline:2px solid var(--o); border-color:var(--o); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .hide { display:none !important; }
+  .line { display:grid; grid-template-columns:26px 1fr 80px 38px; gap:6px; align-items:center; padding:8px 0; border-bottom:1px solid #eee; }
+  .line .no { color:var(--g); text-align:center; font-weight:bold; }
+  .line .desc { grid-column:2 / -1; font-size:12px; color:#a12020; }
+  .line .rsn { grid-column:2 / -1; display:flex; gap:6px; }
+  .rsn button { flex:1; border:1px solid var(--bd); background:#fafafa; border-radius:8px; padding:7px 6px; font-size:12px; cursor:pointer; line-height:1.3; }
+  .rsn button.on { background:#fde4ef; border-color:var(--o); color:#ad1457; font-weight:bold; }
+  select.f { padding:10px; border:1px solid var(--bd); border-radius:8px; font-size:15px; background:#fff; }
+  .line .sub2 { grid-column:2 / -1; display:grid; grid-template-columns:1fr 140px; gap:6px; }
+  .line .inote { font-size:14px; padding:8px 10px; border-color:#f3bfd6; background:#fff9fc; }
+  .line .locx { font-size:13px; padding:8px 10px; background:#f6f6f6; color:#999; border-style:dashed; }
+  .pinktag { display:inline-block; background:var(--o); color:#fff; border-radius:6px; padding:2px 8px; font-size:12px; margin-right:6px; vertical-align:middle; }
+  .del { border:none; background:#eee; border-radius:6px; height:40px; cursor:pointer; font-size:16px; }
+  .btn { background:var(--o); color:#fff; border:none; padding:13px 16px; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; width:100%; }
+  .btn:disabled { opacity:.6; }
+  .btn2 { background:#fff; color:var(--o); border:1px dashed var(--o); padding:10px; border-radius:8px; width:100%; cursor:pointer; font-size:14px; margin-top:10px; }
+  .msg { padding:12px; border-radius:8px; margin-bottom:12px; display:none; font-size:14px; }
+  .ok { background:#e7f6ec; color:#1d6b35; } .err { background:#fdeaea; color:#a12020; }
+  .note { font-size:12px; color:var(--g); line-height:1.6; }
+  .crit { font-size:13px; line-height:1.6; background:#fff8e6; border-left:4px solid #e0a800; }
+  .crit b { display:block; margin-bottom:4px; }
+  .crit ol { margin:0; padding-left:18px; }
+  .crit .mm { color:#6b5200; font-size:12px; }
+   
+  .row { border-left:5px solid #ccc; }
+  .row.PENDING { border-left-color:#f0a24a; } .row.PREPARED { border-left-color:#1a56c4; } .row.ISSUED { border-left-color:#2e8b57; }
+  .head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; align-items:center; }
+  .fno { font-weight:bold; font-size:17px; }
+  .meta { font-size:13px; color:var(--g); line-height:1.7; margin-top:4px; }
+  .badge { display:inline-block; padding:3px 9px; border-radius:12px; font-size:12px; font-weight:bold; }
+  .b-PENDING { background:#fff4e5; color:#b35c00; } .b-PREPARED { background:#e8f0fe; color:#1a56c4; } .b-ISSUED { background:#e7f6ec; color:#1d6b35; }
+  .late { background:#fdeaea; color:#a12020; margin-left:4px; }
+  .it { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #f0f0f0; font-size:14px; }
+  .it .cat { font-size:11px; color:var(--p); font-weight:bold; letter-spacing:.4px; }
+  .it .q { text-align:right; white-space:nowrap; }
+  .loc { display:inline-block; margin-top:3px; background:#e6f4f1; color:#0b6b5a; border-radius:6px; padding:3px 8px; font-weight:bold; font-size:14px; }
+  .loc.none { background:#f2f2f2; color:#999; font-weight:normal; font-size:12px; }
+  .search { margin-bottom:10px; }
+  .empty { text-align:center; color:var(--g); padding:30px; }
+  @media (max-width:560px) { .grid { grid-template-columns:1fr; } }
+  .b-ON { background:#f3e5f5; color:#6a1b9a; } .row.HOLD { border-left-color:#8e24aa; background:#fcf7fd; }
+  .b-READY { background:#e0f2f1; color:#00695c; } .row.READY { border-left-color:#00897b; }
+  .mini { border:1px solid #d9d9d9; background:#fff; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer; margin-left:6px; color:#333; }
+  .mini.del { color:#c62828; border-color:#f3b3b3; }
+  .mini.pdf { color:#1a56c4; border-color:#b7cdf5; }
+  .pbar { background:#fff; border:1px solid #f3c1d6; border-radius:12px; padding:10px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; }
+  .pbar input[type=date] { padding:7px; border:1px solid #d9d9d9; border-radius:8px; font-size:14px; width:auto; flex:1; min-width:150px; }
+  .pbar label { display:flex; align-items:center; gap:5px; margin:0; font-weight:normal; } .pbar input[type=checkbox] { width:auto; margin:0; }
+  .pbar button { background:var(--o); color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:14px; cursor:pointer; }
+  .share { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .share a { text-decoration:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:14px; }
+  .share .pdfA { background:#1a56c4; color:#fff; } .share .waA { background:#25d366; color:#fff; }
+  .b-CANCELLED { background:#eee; color:#666; } .row.CANCELLED { opacity:.6; }
+  .editbar { background:#fff3cd; border:1px solid #f0c36d; border-radius:12px; padding:10px 14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:14px; font-weight:bold; color:#7a5a00; }
+
+  .tbtn { border:1px dashed #999; background:#fff; border-radius:8px; padding:5px 8px; font-size:13px; cursor:pointer; margin-right:6px; }
+  .testbar { display:none; background:repeating-linear-gradient(45deg,#fff3cd,#fff3cd 10px,#ffe69c 10px,#ffe69c 20px); color:#6d4c00; font-weight:bold; text-align:center; padding:8px; font-size:14px; }
+  .testbar .tbtn { margin:0 0 0 8px; }
+  body.testmode .testbar { display:block; }
+  body.testmode .tbtn.ton { background:#ffe69c; border-style:solid; }
+  .ttag { display:inline-block; background:#fff3cd; color:#6d4c00; border:1px solid #f0c36d; border-radius:6px; padding:1px 6px; font-size:11px; font-weight:bold; margin-left:6px; vertical-align:middle; }
+</style>
+</head>
+<body><script>if(window.MKA_BRIDGE&&MKA_BRIDGE.env==="stg")document.write('<div style="background:repeating-linear-gradient(45deg,#6d28d9,#6d28d9 12px,#7c3aed 12px,#7c3aed 24px);color:#fff;padding:8px 14px;font:700 13px/1.35 system-ui,sans-serif;text-align:center">🧪 STAGING (GitHub v2) – versi test · semua borang jadi TEST</div>')</script><style>#mkaMenuBar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:12px;padding:10px 14px 12px;background:linear-gradient(135deg,#f05a22 0%,#ff8a3d 100%);border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(240,90,34,.28);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin-bottom:8px}#mkaMenuBar .mb-back{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#c2410c;text-decoration:none;border-radius:999px;padding:7px 15px 7px 8px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .12s}#mkaMenuBar .mb-back:active{transform:scale(.95)}#mkaMenuBar .mb-back i{font-style:normal;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f05a22,#ff8a3d);color:#fff;display:grid;place-items:center;font-size:16px;line-height:1;padding-bottom:2px}#mkaMenuBar .mb-logo{width:34px;height:34px;border-radius:10px;background:#fff;padding:3px;box-shadow:0 2px 6px rgba(0,0,0,.15);flex:none}#mkaMenuBar .mb-t{color:#fff;line-height:1.15}#mkaMenuBar .mb-t b{display:block;font-size:16px;letter-spacing:.2px}#mkaMenuBar .mb-t small{font-size:11.5px;opacity:.88}</style><div id="mkaMenuBar"><a class="mb-back" href="home.html" target="_top" onclick="try{window.open(this.href,'_top');return false;}catch(e){}"><i>‹</i>Menu</a><img class="mb-logo" alt="MKA" src="data:image/png;base64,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"><div class="mb-t"><b>MKA Store</b><small>MKA Cabinet Design</small></div></div><script>(function(){try{var ao=location.ancestorOrigins;if(ao&&ao.length&&!/script\.google\.com$/.test(ao[ao.length-1])){var b=document.getElementById("mkaMenuBar");if(b)b.remove();}}catch(e){}})();</script><script>try{document.querySelector("#mkaMenuBar a").href="home.html"+location.search;}catch(e){}</script>
+<header>
+  <div><h1><span class="pinktag">PINK FORM</span><span data-i="title"></span></h1><div class="sub" data-i="sub"></div></div>
+  <button type="button" class="tbtn ton" onclick="testOn()" title="Admin TEST mode">🧪</button>
+    <select id="lang" onchange="setLang(this.value)" aria-label="Language">
+    <option value="en">English</option>
+    <option value="zh">简体中文</option>
+    <option value="my">မြန်မာ</option>
+  </select>
+</header>
+<div class="testbar">🧪 TEST MODE – borang ini TIDAK tolak stok · No. 90001+ · 测试模式：不扣库存<button type="button" class="tbtn" onclick="testOff()">✖ Exit test</button></div>
+<main>
+  <div class="tabs">
+    <span class="tab on" id="tabForm" onclick="showTab('form')" data-i="tabForm"></span>
+    <span class="tab" id="tabStatus" onclick="showTab('status')" data-i="tabStatus"></span>
+  </div>
+  <div id="msg" class="msg"></div>
+
+  <div id="formView">
+    <div id="editBar" class="editbar hide"><span id="editTxt"></span><button class="mini" type="button" onclick="stopEdit()" data-i="stopEdit"></button></div>
+    <div class="card">
+      <div class="grid">
+        <div><label data-i="sc"></label><div style="display:flex;gap:6px"><select id="scType" class="f" style="width:95px"><option>SC</option><option>RSC</option></select><input id="sc" autocomplete="off" data-ph="scPh" value="00"></div></div>
+        <div><label data-i="set"></label><input id="set" autocomplete="off"></div>
+        <div><label data-i="line"></label><input id="line" autocomplete="off"></div>
+        <div><label data-i="prodDate"></label><input id="prodDate" type="date"></div>
+        <div style="grid-column:1 / -1"><label data-i="reqBy"></label><select id="requestedBy" class="f" style="width:100%"><option value="" data-i="chooseName"></option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span data-i="board"></span><small data-i="boardSub"></small></h2>
+      <div id="board"></div>
+      <button class="btn2" type="button" onclick="addLine('board')" data-i="add"></button>
+    </div>
+
+    <div class="card">
+      <h2><span data-i="abs"></span><small data-i="absSub"></small></h2>
+      <div id="abs"></div>
+      <button class="btn2" type="button" onclick="addLine('abs')" data-i="add"></button>
+    </div>
+
+    <div class="card">
+      <h2><span data-i="acc"></span><small data-i="accSub"></small></h2>
+      <div id="acc"></div>
+      <button class="btn2" type="button" onclick="addLine('acc')" data-i="add"></button>
+      <div id="loading" class="note" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card crit">
+      <b data-i="critTitle"></b>
+      <ol>
+        <li><span data-i="crit1"></span><br><span class="mm">ဂိုဒေါင်ပြင်ဆင်မှုအတွက် နေ့စဉ် နေ့လယ် ၁း၀၀ မှ ၁း၃၀ အတွင်း ဖောင်ကို တင်သွင်းမည်ဖြစ်ပါသည်။</span></li>
+        <li><span data-i="crit2"></span><br><span class="mm">ညနေ (၄း၀၀) မှ (၄း၃၀) နာရီအတွင်း ပစ္စည်းများ ကောက်ခံမည်ဖြစ်ပါသည်။</span></li>
+      </ol>
+    </div>
+
+    <button id="submitBtn" class="btn" type="button" onclick="submitForm()"></button>
+  </div>
+
+  <div id="statusView" class="hide">
+    <div class="pbar"><b data-i="pTitle"></b><input type="date" id="pDate"><label><input type="checkbox" id="pOpen" checked> <span data-i="pOpen"></span></label><button type="button" id="pBtn" onclick="dailyPdf()" data-i="pBtn"></button></div>
+    <input id="search" class="search" oninput="renderStatus()">
+    <button class="btn2" style="margin:0 0 10px" type="button" onclick="loadStatus()" data-i="refresh"></button>
+    <div id="slist"></div>
+  </div>
+</main>
+
+<datalist id="dl_board"></datalist>
+<datalist id="dl_abs"></datalist>
+<datalist id="dl_acc"></datalist>
+
+<script>
+   
+  function mkaRun(fn, once) {
+    var r = { ok: null, fail: null };
+    r.withSuccessHandler = function (f) { r.ok = f; return r; };
+    r.withFailureHandler = function (f) { r.fail = f; return r; };
+    r[fn] = function () {
+      var k = 'mkaC_' + fn, old = null, had = false;
+      try { old = localStorage.getItem(k); if (old) { had = true; if (r.ok) r.ok(JSON.parse(old)); } } catch (e) { had = false; }
+      var g = google.script.run.withSuccessHandler(function (d) {
+        var s = JSON.stringify(d);
+        try { localStorage.setItem(k, s); } catch (e) {}
+        if ((!had || (s !== old && !once)) && r.ok) r.ok(d);
+      });
+      g.withFailureHandler(function (e) { if (!had && r.fail) r.fail(e); })[fn]();
+    };
+    return r;
+  }
+
+  var TEST_PIN = '';
+  function testOn() {
+    if (TEST_PIN) return testOff();
+    var pin = window.prompt('🧪 TEST MODE (admin)\nMasukkan PIN warehouse / admin:');
+    if (!pin) return;
+    google.script.run.withSuccessHandler(function () { TEST_PIN = pin; document.body.classList.add('testmode'); window.scrollTo(0, 0); })
+      .withFailureHandler(function (e) { show('err', esc(e.message || e)); }).checkTestPin(pin);
+  }
+  function testOff() { TEST_PIN = ''; document.body.classList.remove('testmode'); }
+  function withTest(p) { if (TEST_PIN) { p.test = true; p.testPin = TEST_PIN; } return p; }
+  function testTag(no) { var m = String(no || '').match(/^[A-Z]+-(\d+)/); return m && Number(m[1]) >= 90000 ? '<span class="ttag">🧪 TEST</span>' : ''; }
+</script>
+<script>
+  var T = {
+    en: { title:'Material Requisition Form (Production)', sub:'MKA Cabinet Design', tabForm:'📝 New Request', tabStatus:'📋 Status',
+      sc:'SC / RSC', set:'Set', line:'Line', prodDate:'Production Date', reqBy:'Requested by', namePh:'Your name', chooseName:'-- Choose your name --',
+      board:'Additional Board Requested', boardSub:'Tick reason for SC request only',
+      abs:'ABS Requested', absSub:'ABS edging', acc:'Accessories / Steel / Runner Requested', accSub:'From accessories item list',
+      itemPh:'Type code / colour / name', qty:'Qty', add:'+ Add row', bom:'BOM Miscalculate', defect:'Production Defect',
+      critTitle:'Submission & Collection Criteria', crit1:'Form will be submitted daily within 1.00pm to 1.30pm for warehouse preparation.',
+      crit2:'Collection of item shall be made on 4.00pm to 4.30pm.',
+      submit:'Submit to Warehouse', sending:'Sending…', loading:'Loading item list…', loaded:'Board {b} · ABS {a} · Accessories {c} items. Type to search.',
+      okSent:'✅ Sent. Form No: <b>{no}</b> ({n} items). Check “Status” later to see where warehouse puts your items.',
+      late:'⚠ Submitted after 1.30pm — marked LATE.', errItem:'{s} row {r}: invalid item, choose from the list.', errQty:'{s} row {r}: please fill in Qty.',
+      errSc:'Please fill in SC / RSC.', errLine:'Please fill in Line.', errName:'Please fill in your name.', errDate:'Please choose production date.',
+      errNoItem:'Please add at least one item.', notFound:'⚠ Item not found — choose from the list', errLoad:'Failed to load items: ',
+      refresh:'↻ Refresh', searchPh:'🔍 Search form no / SC / line / name / item', none:'No production forms in the last 7 days.',
+      PENDING:'Waiting warehouse', PREPARED:'Preparing / on rack', ISSUED:'Collected', READY:'✅ Ready – collect at rack', photo:'📷 Handover photo', CANCELLED:'❌ Cancelled', edit:'✏️ Edit', cancelF:'✖ Cancel', editing:'Editing {no} – change the items and press Save', saveEdit:'💾 Save changes', stopEdit:'Exit edit', cancelAsk:'Cancel form {no}? Write the reason:', okCancel:'❌ {no} cancelled.', okEdit:'✏️ {no} updated.', pdf:'📄 PDF / WhatsApp', pTitle:'🖨 Collect list', pOpen:'not collected yet only', pBtn:'Make PDF', pMaking:'Making PDF…', pReady:'📄 {name} is ready.', pOpenA:'📄 Open / Print PDF', pWa:'🟢 Send to WhatsApp', 'ON HOLD':'⏳ Waiting stock', bal:'Balance on hold', noLoc:'location not set yet', reqd:'Requested', given:'Given',
+      lblLine:'Line', lblSet:'Set', lblDate:'Prod. date', lblBy:'By', lblPrep:'Prepared by', lblRecv:'Received by',
+      cBOARD:'BOARD', cABS:'ABS', cACCESSORIES:'ACCESSORIES / STEEL / RUNNER', scPh:'Number', notePh:'Remark for this item (optional)', locWh:'Location (WH fill)' },
+    zh: { title:'物料申请表（生产）', sub:'MKA Cabinet Design', tabForm:'📝 新申请', tabStatus:'📋 状态',
+      sc:'SC / RSC', set:'套 (Set)', line:'生产线 (Line)', prodDate:'生产日期', reqBy:'申请人', namePh:'您的名字', chooseName:'-- 选择你的名字 --',
+      board:'追加板材申请', boardSub:'仅 SC 申请需勾选原因',
+      abs:'ABS 封边条申请', absSub:'ABS 封边条', acc:'配件 / 钢材 / 路轨申请', accSub:'来自配件清单',
+      itemPh:'输入编号 / 颜色 / 名称', qty:'数量', add:'+ 添加一行', bom:'BOM 计算错误', defect:'生产缺陷',
+      critTitle:'提交与领取规定', crit1:'每天下午 1:00 至 1:30 提交表格，以便仓库备货。', crit2:'下午 4:00 至 4:30 领取物品。',
+      submit:'提交到仓库', sending:'提交中…', loading:'正在加载物品列表…', loaded:'板材 {b} · ABS {a} · 配件 {c} 项，输入即可搜索。',
+      okSent:'✅ 提交成功。表格编号：<b>{no}</b>（{n} 项）。稍后在“状态”查看物品放在哪里。',
+      late:'⚠ 下午1:30后提交 — 已标记为迟交 (LATE)。', errItem:'{s} 第 {r} 行：物品无效，请从列表中选择。', errQty:'{s} 第 {r} 行：请填写数量。',
+      errSc:'请填写 SC / RSC。', errLine:'请填写生产线。', errName:'请填写名字。', errDate:'请选择生产日期。',
+      errNoItem:'请至少添加一个物品。', notFound:'⚠ 找不到物品 — 请从列表中选择', errLoad:'加载物品失败：',
+      refresh:'↻ 刷新', searchPh:'🔍 搜索表格编号 / SC / 生产线 / 名字 / 物品', none:'最近7天没有生产表格。',
+      PENDING:'等待仓库', PREPARED:'备货中 / 已上架', ISSUED:'已领取', READY:'✅ 已备好——到货架领取', photo:'📷 交接照片', CANCELLED:'❌ 已取消', edit:'✏️ 修改', cancelF:'✖ 取消', editing:'正在修改 {no} —— 改好后按保存', saveEdit:'💾 保存修改', stopEdit:'退出修改', cancelAsk:'取消表格 {no}？请写原因：', okCancel:'❌ {no} 已取消。', pdf:'📄 PDF / WhatsApp', pTitle:'🖨 领料清单', pOpen:'只显示未领取', pBtn:'生成 PDF', pMaking:'正在生成 PDF…', pReady:'📄 {name} 已生成。', pOpenA:'📄 打开 / 打印 PDF', pWa:'🟢 发送到 WhatsApp', okEdit:'✏️ {no} 已更新。', 'ON HOLD':'⏳ 等待到货', bal:'暂缺数量', noLoc:'尚未填写位置', reqd:'申请', given:'已发',
+      lblLine:'生产线', lblSet:'套', lblDate:'生产日期', lblBy:'申请人', lblPrep:'备货人', lblRecv:'领取人',
+      cBOARD:'板材', cABS:'ABS', cACCESSORIES:'配件 / 钢材 / 路轨', scPh:'编号', notePh:'此物品备注（可选）', locWh:'位置（仓库填写）' },
+    my: { title:'ပစ္စည်းတောင်းခံလွှာ (ထုတ်လုပ်ရေး)', sub:'MKA Cabinet Design', tabForm:'📝 တောင်းခံမှုအသစ်', tabStatus:'📋 အခြေအနေ',
+      sc:'SC / RSC', set:'Set', line:'Line', prodDate:'ထုတ်လုပ်မည့်ရက်စွဲ', reqBy:'တောင်းခံသူ', namePh:'သင့်အမည်', chooseName:'-- သင့်အမည် ရွေးပါ --',
+      board:'ဘုတ်အဖွဲ့ ထပ်မံတောင်းဆိုထားသည်။', boardSub:'SC တောင်းဆိုမှုအတွက်သာ အမှတ်ခြစ်ပါ။',
+      abs:'ABS တောင်းဆိုထားသည်။', absSub:'ABS edging', acc:'ဆက်စပ်ပစ္စည်းများ / သံမဏိ / အံဆွဲအပြေးသမား တောင်းဆိုထားသည်။', accSub:'Accessories စာရင်းမှ',
+      itemPh:'ကုတ် / အရောင် / အမည် ရိုက်ပါ', qty:'ပမာဏ', add:'+ အတန်းထပ်ထည့်ရန်', bom:'BOM သည် မှားယွင်းတွက်ချက်သည်။', defect:'ထုတ်လုပ်မှု ချို့ယွင်းချက်',
+      critTitle:'တင်သွင်းခြင်းနှင့် ကောက်ခံခြင်း စည်းမျဉ်း', crit1:'Form will be submitted daily within 1.00pm to 1.30pm for warehouse preparation.',
+      crit2:'Collection of item shall be made on 4.00pm to 4.30pm.',
+      submit:'ဂိုဒေါင်သို့ ပို့မည်', sending:'ပို့နေသည်…', loading:'ပစ္စည်းစာရင်း ဖွင့်နေသည်…', loaded:'Board {b} · ABS {a} · Accessories {c} မျိုး။ ရိုက်၍ ရှာပါ။',
+      okSent:'✅ ပို့ပြီးပါပြီ။ ဖောင်နံပါတ်: <b>{no}</b> (ပစ္စည်း {n} မျိုး)။ ပစ္စည်းထားသည့်နေရာကို “အခြေအနေ” တွင် ကြည့်ပါ။',
+      late:'⚠ နေ့လယ် 1:30 နောက်ပိုင်း ပို့သဖြင့် နောက်ကျ (LATE) ဟု မှတ်ထားသည်။', errItem:'{s} အတန်း {r}: ပစ္စည်း မမှန်ပါ၊ စာရင်းထဲမှ ရွေးပါ။', errQty:'{s} အတန်း {r}: ပမာဏ ဖြည့်ပါ။',
+      errSc:'SC / RSC ဖြည့်ပါ။', errLine:'Line ဖြည့်ပါ။', errName:'အမည် ဖြည့်ပါ။', errDate:'ထုတ်လုပ်မည့်ရက်စွဲ ရွေးပါ။',
+      errNoItem:'ပစ္စည်း အနည်းဆုံး တစ်ခု ထည့်ပါ။', notFound:'⚠ ပစ္စည်း ရှာမတွေ့ပါ — စာရင်းထဲမှ ရွေးပါ', errLoad:'ပစ္စည်းစာရင်း ဖွင့်မရပါ: ',
+      refresh:'↻ ပြန်ဖွင့်ရန်', searchPh:'🔍 ဖောင်နံပါတ် / SC / Line / အမည် / ပစ္စည်း ရှာရန်', none:'နောက်ဆုံး ၇ ရက်အတွင်း ဖောင် မရှိပါ။',
+      PENDING:'ဂိုဒေါင် စောင့်ဆိုင်းဆဲ', PREPARED:'ပြင်ဆင်နေသည် / စင်ပေါ်တင်ပြီး', ISSUED:'ကောက်ခံပြီး', READY:'✅ အဆင်သင့် – စင်မှ ယူပါ', photo:'📷 လွှဲပြောင်းဓာတ်ပုံ', CANCELLED:'❌ ပယ်ဖျက်ပြီး', edit:'✏️ ပြင်မည်', cancelF:'✖ ပယ်ဖျက်', editing:'{no} ကို ပြင်နေသည် – ပြင်ပြီး Save နှိပ်ပါ', saveEdit:'💾 ပြင်ဆင်မှု သိမ်းမည်', stopEdit:'ပြင်ခြင်း ထွက်မည်', cancelAsk:'{no} ဖောင်ကို ပယ်ဖျက်မလား? အကြောင်းပြချက် ရေးပါ:', okCancel:'❌ {no} ပယ်ဖျက်ပြီး။', okEdit:'✏️ {no} ပြင်ပြီး။', 'ON HOLD':'⏳ စတော့ စောင့်နေသည်', bal:'Hold ကျန်', noLoc:'နေရာ မသတ်မှတ်ရသေးပါ', reqd:'တောင်းခံ', given:'ထုတ်ပေး',
+      lblLine:'Line', lblSet:'Set', lblDate:'ထုတ်လုပ်ရက်', lblBy:'တောင်းခံသူ', lblPrep:'ပြင်ဆင်သူ', lblRecv:'လက်ခံသူ',
+      cBOARD:'BOARD', cABS:'ABS', cACCESSORIES:'ဆက်စပ်ပစ္စည်း / သံမဏိ / အံဆွဲအပြေးသမား', scPh:'နံပါတ်', notePh:'ဤပစ္စည်းအတွက် မှတ်ချက် (မဖြည့်လည်းရ)', locWh:'နေရာ (ဂိုဒေါင်ဖြည့်)' }
+  };
+  var EDIT_NO = '';
+  var LANG = 'en', CODES = { board:{}, abs:{}, acc:{} }, COUNTS = null, busy = false, STATUS = [];
+  var DEF_ROWS = { board:4, abs:4, acc:4 }, SEC = { board:'board', abs:'abs', acc:'acc' };
+
+  function t(k, v) { var s = (T[LANG] && T[LANG][k]) || T.en[k] || k; if (v) for (var x in v) s = String(s).split('{' + x + '}').join(v[x]); return s; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function show(type, html) { var m = $('msg'); m.className = 'msg ' + type; m.innerHTML = html; m.style.display = 'block'; window.scrollTo(0, 0); }
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function codeOf(v) { return String(v || '').split('|')[0].trim().toUpperCase(); }
+
+  function setLang(l) {
+    LANG = T[l] ? l : 'en';
+    try { localStorage.setItem('mkaLang', LANG); } catch (e) {}
+    $('lang').value = LANG;
+    var els = document.querySelectorAll('[data-i]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i'));
+    var ph = document.querySelectorAll('[data-ph]');
+    for (var j = 0; j < ph.length; j++) ph[j].placeholder = t(ph[j].getAttribute('data-ph'));
+    var it = document.querySelectorAll('.line .item'); for (var k = 0; k < it.length; k++) it[k].placeholder = t('itemPh');
+    var qt = document.querySelectorAll('.line .qty'); for (var q = 0; q < qt.length; q++) qt[q].placeholder = t('qty');
+    var nt = document.querySelectorAll('.line .inote'); for (var z = 0; z < nt.length; z++) nt[z].placeholder = t('notePh');
+    var lx = document.querySelectorAll('.line .locx'); for (var y = 0; y < lx.length; y++) lx[y].placeholder = '📍 ' + t('locWh');
+    var rb = document.querySelectorAll('.rsn button'); for (var r = 0; r < rb.length; r++) rb[r].textContent = t(rb[r].getAttribute('data-r') === 'BOM' ? 'bom' : 'defect');
+    $('search').placeholder = t('searchPh');
+    $('loading').textContent = COUNTS ? t('loaded', COUNTS) : t('loading');
+    if (!busy) $('submitBtn').textContent = t(EDIT_NO ? 'saveEdit' : 'submit');
+    renderStatus();
+  }
+
+  function showTab(x) {
+    $('formView').classList.toggle('hide', x !== 'form');
+    $('statusView').classList.toggle('hide', x !== 'status');
+    $('tabForm').classList.toggle('on', x === 'form');
+    $('tabStatus').classList.toggle('on', x === 'status');
+    $('msg').style.display = 'none';
+    if (x === 'status') { if (!$('pDate').value) $('pDate').value = ymd(new Date()); loadStatus(); }
+  }
+
+  function addLine(sec) {
+    var div = document.createElement('div');
+    div.className = 'line';
+    div.innerHTML = '<span class="no"></span>' +
+      '<input class="item" list="dl_' + sec + '" placeholder="' + esc(t('itemPh')) + '">' +
+      '<input class="qty" type="number" min="1" inputmode="numeric" placeholder="' + esc(t('qty')) + '">' +
+      '<button class="del" type="button">✕</button><span class="desc"></span>' +
+      '<div class="sub2"><input class="inote" placeholder="' + esc(t('notePh')) + '"><input class="locx" disabled placeholder="📍 ' + esc(t('locWh')) + '"></div>' +
+      (sec === 'board' ? '<div class="rsn"><button type="button" data-r="BOM">' + esc(t('bom')) + '</button><button type="button" data-r="DEFECT">' + esc(t('defect')) + '</button></div>' : '');
+    div.querySelector('.del').onclick = function () { div.remove(); renumber(sec); };
+    var rb = div.querySelectorAll('.rsn button');
+    for (var i = 0; i < rb.length; i++) rb[i].onclick = function () {
+      var was = this.classList.contains('on');
+      for (var j = 0; j < rb.length; j++) rb[j].classList.remove('on');
+      if (!was) this.classList.add('on');
+    };
+    var item = div.querySelector('.item');
+    item.addEventListener('change', function () {
+      div.querySelector('.desc').textContent = (item.value && !CODES[sec][codeOf(item.value)]) ? t('notFound') : '';
+    });
+    $(sec).appendChild(div);
+    renumber(sec);
+  }
+
+  function renumber(sec) {
+    var rows = $(sec).querySelectorAll('.line');
+    for (var i = 0; i < rows.length; i++) rows[i].querySelector('.no').textContent = i + 1;
+  }
+
+  function resetForm() {
+    ['sc', 'set', 'line'].forEach(function (id) { $(id).value = ''; }); $('sc').value = '00';
+    $('prodDate').value = ymd(new Date());
+    ['board', 'abs', 'acc'].forEach(function (s) { $(s).innerHTML = ''; for (var i = 0; i < DEF_ROWS[s]; i++) addLine(s); });
+  }
+
+  function collect() {
+    var scNo = $('sc').value.trim().replace(/^R?SC\s*[-:.]?\s*/i, '');
+    if (/^0*$/.test(scNo)) scNo = '';
+    var p = { sc: scNo ? $('scType').value + ' ' + scNo : '', set: $('set').value.trim(), line: $('line').value.trim(), prodDate: $('prodDate').value,
+      requestedBy: $('requestedBy').value.trim(), board: [], abs: [], acc: [] };
+    var secs = ['board', 'abs', 'acc'], n = 0;
+    for (var s = 0; s < secs.length; s++) {
+      var sec = secs[s], rows = $(sec).querySelectorAll('.line');
+      for (var i = 0; i < rows.length; i++) {
+        var v = rows[i].querySelector('.item').value, q = rows[i].querySelector('.qty').value;
+        if (!v.trim() && !q.trim()) continue;
+        var c = codeOf(v), label = t(sec === 'board' ? 'cBOARD' : sec === 'abs' ? 'cABS' : 'cACCESSORIES');
+        if (!CODES[sec][c]) return { err: t('errItem', { s: label, r: i + 1 }) };
+        if (!(Number(q) > 0)) return { err: t('errQty', { s: label, r: i + 1 }) };
+        var on = rows[i].querySelector('.rsn button.on');
+        p[sec].push({ code: c, qty: q, reason: on ? on.getAttribute('data-r') : '', note: rows[i].querySelector('.inote').value.trim() });
+        n++;
+      }
+    }
+    if (!p.sc) return { err: t('errSc') };
+    if (!p.line) return { err: t('errLine') };
+    if (!p.prodDate) return { err: t('errDate') };
+    if (!p.requestedBy) return { err: t('errName') };
+    if (!n) return { err: t('errNoItem') };
+    return { p: p };
+  }
+
+  function submitForm() {
+    if (busy) return;
+    var r = collect();
+    if (r.err) return show('err', esc(r.err));
+    var btn = $('submitBtn');
+    busy = true; btn.disabled = true; btn.textContent = t('sending');
+    try { localStorage.setItem('mkaProdName', r.p.requestedBy); } catch (e) {}
+    var editNo = EDIT_NO;
+    var runner = google.script.run
+      .withSuccessHandler(function (res) {
+        busy = false; btn.disabled = false; EDIT_NO = ''; $('editBar').classList.add('hide'); btn.textContent = t('submit');
+        var doneNo = editNo || res.formNo;
+        show('ok', (editNo ? esc(t('okEdit', { no: editNo })) : t('okSent', { no: esc(res.formNo), n: res.count }) + (res.late ? '<br>' + t('late') : '')) +
+          (doneNo ? '<div class="share"><button class="mini pdf" style="margin:0;padding:8px 14px;font-size:14px" type="button" onclick="formPdf(\'' + esc(doneNo) + '\')">' + esc(t('pdf')) + '</button></div>' : ''));
+        resetForm();
+      })
+      .withFailureHandler(function (e) { busy = false; btn.disabled = false; btn.textContent = t(EDIT_NO ? 'saveEdit' : 'submit'); show('err', esc(e.message || e)); });
+    if (editNo) runner.updateProd(editNo, r.p); else runner.submitProd(withTest(r.p));
+  }
+
+   
+  function pdfShare(res) {
+    show('ok', esc(t('pReady', { name: res.name })) + '<div class="share"><a class="pdfA" target="_blank" rel="noopener" href="' + esc(res.url) + '">' + esc(t('pOpenA')) +
+      '</a><a class="waA" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(res.text) + '">' + esc(t('pWa')) + '</a></div>');
+  }
+  function runPdf(arg) {
+    show('ok', esc(t('pMaking')));
+    google.script.run.withSuccessHandler(pdfShare).withFailureHandler(function (e) { show('err', esc(e.message || e)); }).makeProdPdf(arg);
+  }
+  function formPdf(no) { runPdf({ formNo: no }); }
+  function dailyPdf() { var d = $('pDate').value; if (!d) return; runPdf({ date: d, open: $('pOpen').checked }); }
+
+   
+  function findS(no) { for (var i = 0; i < STATUS.length; i++) if (STATUS[i].formNo === no) return STATUS[i]; return null; }
+  function actBtns(f) {
+    var s = '', id = esc(f.formNo);
+    if (f.status === 'PENDING') s += '<button class="mini" type="button" onclick="editForm(\'' + id + '\')">' + esc(t('edit')) + '</button>';
+    if (f.status === 'PENDING' || f.status === 'ON HOLD') s += '<button class="mini del" type="button" onclick="cancelForm(\'' + id + '\')">' + esc(t('cancelF')) + '</button>';
+    if (f.status !== 'CANCELLED') s += '<button class="mini pdf" type="button" onclick="formPdf(\'' + id + '\')">' + esc(t('pdf')) + '</button>';
+    return s;
+  }
+  function editForm(no) {
+    var f = findS(no); if (!f) return;
+    showTab('form');
+    EDIT_NO = no;
+    var m = String(f.sc || '').match(/^(R?SC)\s*(.*)$/i);
+    $('scType').value = m ? m[1].toUpperCase() : 'SC'; $('sc').value = m ? m[2] : f.sc;
+    $('set').value = f.set || ''; $('line').value = f.line || '';
+    if (f.prodDateIso) $('prodDate').value = f.prodDateIso;
+    var rb = $('requestedBy'); rb.value = f.requestedBy;
+    if (rb.value !== f.requestedBy) { var o = document.createElement('option'); o.value = o.textContent = f.requestedBy; rb.appendChild(o); rb.value = f.requestedBy; }
+    ['board', 'abs', 'acc'].forEach(function (s) { $(s).innerHTML = ''; });
+    var RV = { 'BOM MISCALCULATE': 'BOM', 'PRODUCTION DEFECT': 'DEFECT' };
+    f.items.forEach(function (it) {
+      var sec = CODES.board[it.code] ? 'board' : CODES.abs[it.code] ? 'abs' : 'acc';
+      addLine(sec);
+      var rows = $(sec).querySelectorAll('.line'), row = rows[rows.length - 1];
+      row.querySelector('.item').value = it.code + ' | ' + (CODES[sec][it.code] || it.desc);
+      row.querySelector('.qty').value = it.qty;
+      var n = row.querySelector('.inote'); if (n) n.value = it.note || '';
+      var rv = RV[String(it.reason || '').toUpperCase()];
+      if (rv) { var b = row.querySelector('.rsn button[data-r="' + rv + '"]'); if (b) b.classList.add('on'); }
+    });
+    ['board', 'abs', 'acc'].forEach(function (s) { if (!$(s).querySelector('.line')) addLine(s); });
+    $('editTxt').textContent = t('editing', { no: no }); $('editBar').classList.remove('hide');
+    $('submitBtn').textContent = t('saveEdit');
+    window.scrollTo(0, 0);
+  }
+  function stopEdit() { EDIT_NO = ''; $('editBar').classList.add('hide'); $('submitBtn').textContent = t('submit'); resetForm(); }
+  function cancelForm(no) {
+    var f = findS(no); if (!f) return;
+    var reason = window.prompt(t('cancelAsk', { no: no }));
+    if (reason === null) return;
+    reason = reason.trim(); if (!reason) return;
+    var by = $('requestedBy').value || f.requestedBy;
+    google.script.run
+      .withSuccessHandler(function () { show('ok', esc(t('okCancel', { no: no }))); loadStatus(); })
+      .withFailureHandler(function (e) { show('err', esc(e.message || e)); })
+      .cancelProd(no, by, reason);
+  }
+
+   
+  function catOf(code) { code = String(code).toUpperCase(); return /^ITEM-/.test(code) ? 'ACCESSORIES' : /^ABS-/.test(code) ? 'ABS' : 'BOARD'; }
+
+  function loadStatus() {
+    $('slist').innerHTML = '<div class="card empty">' + esc(t('loading')) + '</div>';
+    google.script.run
+      .withSuccessHandler(function (d) { STATUS = d || []; renderStatus(); })
+      .withFailureHandler(function (e) { $('slist').innerHTML = ''; show('err', esc(e.message || e)); })
+      .getProdStatus();
+  }
+
+  function renderStatus() {
+    if ($('statusView').classList.contains('hide')) return;
+    var q = $('search').value.trim().toLowerCase();
+    var list = STATUS.filter(function (f) {
+      if (!q) return true;
+      return [f.formNo, f.sc, f.set, f.line, f.requestedBy].concat(f.items.map(function (i) { return i.code + ' ' + i.desc + ' ' + i.loc; })).join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    $('slist').innerHTML = list.length ? list.map(function (f) {
+      var late = /^LATE/i.test(f.remark) ? '<span class="badge late">LATE</span>' : '';
+      return '<div class="card row ' + esc(f.status) + '">' +
+        '<div class="head"><span class="fno">' + esc(f.formNo) + testTag(f.formNo) + '</span><span><span class="badge b-' + esc(f.status) + '">' + esc(t(f.status)) + '</span>' + late + actBtns(f) + '</span></div>' +
+        '<div class="meta">SC/RSC: <b>' + esc(f.sc) + '</b>' + (f.set ? ' · ' + esc(t('lblSet')) + ': <b>' + esc(f.set) + '</b>' : '') +
+          (f.line ? ' · ' + esc(t('lblLine')) + ': <b>' + esc(f.line) + '</b>' : '') + ' · ' + esc(t('lblDate')) + ': <b>' + esc(f.prodDate) + '</b><br>' +
+          esc(t('lblBy')) + ': ' + esc(f.requestedBy) + ' · ' + esc(f.submittedAt) +
+          (f.photo ? '<br><a href="' + esc(f.photo) + '" target="_blank" style="color:#00695c;font-weight:bold">' + esc(t('photo')) + '</a>' : '') +
+          (/-H\d+$/.test(f.formNo) ? '<br><b style="color:#6a1b9a">⏳ ' + esc(f.remark) + '</b>' : '') +
+          (f.preparedBy ? '<br>' + esc(t('lblPrep')) + ': <b>' + esc(f.preparedBy) + '</b>' : '') +
+          (f.status === 'ISSUED' ? ' · ' + esc(t('lblRecv')) + ': <b>' + esc(f.receivedBy) + '</b> · ' + esc(f.issuedAt) : '') + '</div>' +
+        f.items.map(function (it) {
+          var given = f.status === 'ISSUED' && it.issuedQty !== '' ? it.issuedQty : null;
+          return '<div class="it"><div><div class="cat">' + esc(t('c' + catOf(it.code))) + '</div><b>' + esc(it.code) + '</b> ' + esc(it.desc) +
+            (it.reason ? '<div class="note">' + esc(it.reason) + '</div>' : '') +
+            (it.note ? '<div class="note">📝 ' + esc(it.note) + '</div>' : '') +
+            '<div>' + (it.loc ? '<span class="loc">📍 ' + esc(it.loc) + '</span>' : '<span class="loc none">📍 ' + esc(t('noLoc')) + '</span>') + '</div></div>' +
+            '<div class="q">' + esc(t('reqd')) + ' <b>' + esc(it.qty) + '</b>' + (given !== null ? '<br>' + esc(t('given')) + ' <b>' + esc(given) + '</b>' : '') +
+            (given !== null && given < it.qty ? '<br><span style="color:#6a1b9a">⏳ ' + esc(t('bal')) + ' <b>' + (it.qty - given) + '</b></span>' : '') + '</div></div>';
+        }).join('') + '</div>';
+    }).join('') : '<div class="card empty">' + esc(t('none')) + '</div>';
+  }
+
+  (function init() {
+    var saved = 'en';
+    try { saved = localStorage.getItem('mkaLang') || 'en'; } catch (e) {}
+    resetForm();
+    setLang(saved);
+    mkaRun('getProdItems')
+      .withSuccessHandler(function (d) {
+        ['board', 'abs', 'acc'].forEach(function (s) {
+          var html = '';
+          (d[s] || []).forEach(function (i) { CODES[s][i.code] = i.desc; html += '<option value="' + esc(i.code + ' | ' + (i.label || i.desc)) + '">'; });
+          $('dl_' + s).innerHTML = html;
+        });
+        COUNTS = { b: (d.board || []).length, a: (d.abs || []).length, c: (d.acc || []).length };
+        $('loading').textContent = t('loaded', COUNTS);
+      })
+      .withFailureHandler(function (e) { show('err', esc(t('errLoad') + (e.message || e))); })
+      .getProdItems();
+    mkaRun('getProdStaff').withSuccessHandler(function (groups) {
+      var sel = $('requestedBy'), keep = sel.options[0], html = '';
+      (groups || []).forEach(function (g) {
+        html += '<optgroup label="' + esc(g.group) + '">' + g.names.map(function (n) {
+          return '<option value="' + esc(n[0]) + '" data-line="' + esc(g.line || '') + '">' + esc(n[0] + ' – ' + n[1]) + '</option>'; }).join('') + '</optgroup>';
+      });
+      sel.innerHTML = ''; sel.appendChild(keep); sel.insertAdjacentHTML('beforeend', html);
+      try { var last = localStorage.getItem('mkaProdName') || ''; if (last) sel.value = last; if (sel.value !== last) sel.value = ''; } catch (e) {}
+      try { var ss = JSON.parse(localStorage.getItem('mkaSes') || 'null'); if (ss && ss.name) { sel.value = ss.name; if (sel.value !== ss.name) sel.value = last || ''; } } catch (e) {}
+      sel.onchange = autoLine; autoLine();
+    }).getProdStaff();
+  })();
+  function autoLine() {
+    var o = $('requestedBy').selectedOptions && $('requestedBy').selectedOptions[0], ln = o && o.getAttribute('data-line');
+    if (ln && !$('line').value.trim()) $('line').value = ln;
+  }
+</script>
+<script>
+   
+  (function () {
+    var AUTO = '';
+    function ses() { try { return JSON.parse(localStorage.getItem('mkaSes') || 'null'); } catch (e) { return null; } }
+    function want() {
+      var s = ses(); if (!s || !s.token) return '';
+      if (String(s.dept || '').toUpperCase() === 'TEST') return s.token;
+      try { if (s.role === 'ALL' && localStorage.getItem('mkaTestAll') === '1') return s.token; } catch (e) {}
+      return '';
+    }
+    function sync() {
+      var tk = want();
+      if (tk && TEST_PIN !== tk) { AUTO = tk; TEST_PIN = tk; document.body.classList.add('testmode'); if (window.mkaTestChanged) window.mkaTestChanged(); }
+      else if (!tk && AUTO && TEST_PIN === AUTO) { AUTO = ''; TEST_PIN = ''; document.body.classList.remove('testmode'); if (window.mkaTestChanged) window.mkaTestChanged(); }
+    }
+    var off = window.testOff;
+    window.testOff = function () {
+      var s = ses(); if (s && String(s.dept || '').toUpperCase() === 'TEST') return;   
+      if (AUTO && TEST_PIN === AUTO) { try { localStorage.removeItem('mkaTestAll'); } catch (e) {} AUTO = ''; }
+      return off.apply(this, arguments);
+    };
+    sync();
+    window.addEventListener('storage', function (e) { if (!e.key || e.key === 'mkaTestAll' || e.key === 'mkaSes') sync(); });
+  })();
+</script>
+<style>
+  #aiFab { position: fixed; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 86px); z-index: 50; border: 0; border-radius: 28px; padding: 13px 18px; font-size: 16px; font-weight: bold;
+    color: #fff; background: linear-gradient(135deg, #e85c27, #b5179e); box-shadow: 0 6px 18px rgba(181,23,158,.35); cursor: pointer; }
+  #aiBox { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.4); align-items: flex-end; justify-content: center; }
+  #aiBox.on { display: flex; }
+  #aiBox .pn { background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; border-radius: 20px 20px 0 0; padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px); font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: #3a1d10; }
+  #aiBox h3 { margin: 0 0 4px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  #aiBox h3 button { border: 0; background: #f3f3f3; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; }
+  #aiBox .hint { font-size: 13px; color: #8a6a5a; margin: 0 0 10px; line-height: 1.5; }
+  #aiTxt { width: 100%; min-height: 86px; font-size: 16px; padding: 10px; border: 1px solid #f0c6b3; border-radius: 12px; font-family: inherit; box-sizing: border-box; }
+  #aiBox .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #aiBox .b { flex: 1; min-width: 120px; border: 0; border-radius: 12px; padding: 13px 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  #aiBox .b1 { background: #e85c27; color: #fff; } #aiBox .b2 { background: #fff3ec; color: #c2410c; border: 1px solid #f0c6b3; } #aiBox .b3 { background: #d92d20; color: #fff; }
+  #aiBox .b:disabled { opacity: .55; }
+  #aiPh { max-width: 100%; max-height: 160px; border-radius: 10px; margin-top: 8px; display: none; }
+  #aiRes { margin-top: 12px; }
+  #aiRes .it { display: flex; gap: 10px; align-items: flex-start; border-top: 1px dashed #eee; padding: 8px 0; font-size: 14px; }
+  #aiRes .it input { width: 20px; height: 20px; margin-top: 2px; }
+  #aiRes .q { margin-left: auto; font-weight: bold; white-space: nowrap; }
+  #aiRes small { color: #8a7a6a; }
+  #aiRes .un { background: #fff8e6; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-top: 8px; color: #7a5b00; }
+  #aiRes .er { background: #fde2e2; color: #a12020; border-radius: 10px; padding: 10px; font-size: 14px; }
+  #aiRes .sm { background: #eef7ff; color: #1a4c80; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 6px; }
+  .aiSpin { display: inline-block; width: 16px; height: 16px; border: 3px solid #f6c9b5; border-top-color: #e85c27; border-radius: 50%; animation: aiS 1s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes aiS { to { transform: rotate(360deg); } }
+</style>
+<button id="aiFab" type="button" onclick="aiOpen()">✨ AI</button>
+<div id="aiBox" onclick="if(event.target===this)aiClose()"><div class="pn">
+  <h3><span id="aiT"></span><button type="button" onclick="aiClose()">✕</button></h3>
+  <p class="hint" id="aiH"></p>
+  <textarea id="aiTxt"></textarea>
+  <img id="aiPh" alt="">
+  <input type="file" id="aiCam" accept="image/*" capture="environment" style="display:none" onchange="aiPhoto(this)">
+  <div class="row">
+    <button type="button" class="b b3" id="aiMic" onclick="aiMicGo()"></button>
+    <button type="button" class="b b2" id="aiCamB" onclick="document.getElementById('aiCam').click()"></button>
+  </div>
+  <div class="row"><button type="button" class="b b1" id="aiGo" onclick="aiRun()"></button></div>
+  <div id="aiRes"></div>
+</div></div>
+<script>
+(function () {
+  var AT = {
+    en: { t: '✨ AI Request', h: 'Say or type what you need, e.g. "silicon white 2, screw 30mm 1 box". You can also take a photo of a handwritten list or the item. On the keyboard you can tap 🎤 to speak.',
+      ph: 'Type here or tap 🎤 on the keyboard…', mic: '🎤 Speak', stop: '⏹ Stop', cam: '📷 Photo', go: '✨ Find items', busy: 'AI is reading…', add: '➕ Add to form',
+      none: 'No items found. Try again with clearer words.', un: 'Not sure about:', done: '✅ Added. Please check the items, then submit.', micNo: 'Voice recording works inside the MKA Store app. Here, tap 🎤 on your keyboard to speak instead.', rec: '🔴 Recording… speak now', wait: 'Processing voice…', upd: 'The MKA Store app is not updated yet. Close the app fully and open it again (or use 🎤 on the keyboard).' },
+    ms: { t: '✨ AI Request', h: 'Cakap atau taip barang yang nak, contoh "silicon putih 2, skru 30mm 1 kotak". Boleh juga ambil gambar senarai tulisan tangan atau barang tu. Pada keyboard boleh tekan 🎤 untuk cakap.',
+      ph: 'Taip sini atau tekan 🎤 pada keyboard…', mic: '🎤 Cakap', stop: '⏹ Berhenti', cam: '📷 Gambar', go: '✨ Cari barang', busy: 'AI sedang baca…', add: '➕ Masukkan ke form',
+      none: 'Tiada barang dijumpai. Cuba lagi dengan lebih jelas.', un: 'Tak pasti:', done: '✅ Dah masuk. Semak dulu, kemudian hantar.', micNo: 'Rakam suara hanya dalam app MKA Store. Di sini, tekan 🎤 pada keyboard untuk cakap.', rec: '🔴 Sedang rakam… cakap sekarang', wait: 'Memproses suara…', upd: 'App MKA Store belum dikemas kini. Tutup app sepenuhnya dan buka semula (atau guna 🎤 pada keyboard).' },
+    zh: { t: '✨ AI 申请', h: '说出或输入需要的物品，例如“白色硅胶 2，30mm 螺丝 1 盒”。也可以拍手写清单或物品的照片。键盘上可按 🎤 说话。',
+      ph: '在这里输入，或按键盘上的 🎤…', mic: '🎤 说话', stop: '⏹ 停止', cam: '📷 拍照', go: '✨ 找物品', busy: 'AI 正在读取…', add: '➕ 加入表格',
+      none: '找不到物品，请说清楚一点再试。', un: '不确定：', done: '✅ 已加入。请检查后再提交。', micNo: '录音只能在 MKA Store 应用里使用。这里请按键盘上的 🎤 说话。', rec: '🔴 录音中… 请说话', wait: '正在处理语音…', upd: 'MKA Store 应用还没更新。请完全关闭应用再打开（或用键盘上的 🎤）。' },
+    my: { t: '✨ AI တောင်းခံ', h: 'လိုသည့်ပစ္စည်းကို ပြောပါ သို့မဟုတ် ရိုက်ပါ ဥပမာ "silicon အဖြူ 2, screw 30mm 1 ဘူး"။ လက်ရေးစာရင်း သို့မဟုတ် ပစ္စည်းဓာတ်ပုံလည်း ရိုက်နိုင်သည်။ Keyboard ပေါ်ရှိ 🎤 ကိုနှိပ်ပြီး ပြောနိုင်သည်။',
+      ph: 'ဤနေရာတွင် ရိုက်ပါ သို့မဟုတ် keyboard 🎤 ကိုနှိပ်ပါ…', mic: '🎤 ပြောမည်', stop: '⏹ ရပ်', cam: '📷 ဓာတ်ပုံ', go: '✨ ပစ္စည်းရှာ', busy: 'AI ဖတ်နေသည်…', add: '➕ ဖောင်ထဲထည့်',
+      none: 'ပစ္စည်း မတွေ့ပါ။ ပိုရှင်းအောင် ထပ်ကြိုးစားပါ။', un: 'မသေချာ:', done: '✅ ထည့်ပြီး။ စစ်ပြီးမှ ပို့ပါ။', micNo: 'အသံဖမ်းခြင်းကို MKA Store app ထဲတွင်သာ သုံးနိုင်သည်။ ဤနေရာတွင် keyboard 🎤 ကို နှိပ်ပြီး ပြောပါ။', rec: '🔴 အသံဖမ်းနေသည်… ပြောပါ', wait: 'အသံ စီစဉ်နေသည်…', upd: 'MKA Store app မွမ်းမံရသေးပါ။ app ကို လုံးဝပိတ်ပြီး ပြန်ဖွင့်ပါ (သို့မဟုတ် keyboard 🎤 သုံးပါ)။' }
+  };
+  function L() { var l = 'en'; try { l = localStorage.getItem('mkaLang') || 'en'; } catch (e) {} return AT[l] ? l : 'en'; }
+  function tx(k) { return AT[L()][k] || AT.en[k]; }
+  function $a(i) { return document.getElementById(i); }
+  function esc2(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var KIND = document.getElementById('board') ? 'pink' : 'yellow', PHOTO = '', RES = null, POLL = null, RECID = '', ACK = false;
+  function recReset(msg, cls) { clearInterval(POLL); RECID = ''; ACK = false; $a('aiMic').textContent = tx('mic'); busy(false); if (msg) $a('aiRes').innerHTML = '<div class="' + (cls || 'er') + '">' + esc2(msg) + '</div>'; }
+  function inApp() { try { var ao = location.ancestorOrigins; return !!(ao && ao.length && /purchasedeptmka\.github\.io/.test(ao[ao.length - 1])); } catch (e) { return false; } }
+  
+  if (window.MKA_MODE === 'superior' || !(document.getElementById('lines') || document.getElementById('board'))) { $a('aiFab').style.display = 'none'; }
+
+  window.aiOpen = function () {
+    $a('aiT').textContent = tx('t'); $a('aiH').textContent = tx('h'); $a('aiTxt').placeholder = tx('ph');
+    $a('aiMic').textContent = tx('mic'); $a('aiCamB').textContent = tx('cam'); $a('aiGo').textContent = tx('go');
+    $a('aiBox').classList.add('on');
+  };
+  window.aiClose = function () { $a('aiBox').classList.remove('on'); };
+  window.aiPhoto = function (inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        PHOTO = cv.toDataURL('image/jpeg', 0.8); $a('aiPh').src = PHOTO; $a('aiPh').style.display = 'block';
+        aiRun();
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  function busy(on, msg) {
+    $a('aiGo').disabled = on; $a('aiMic').disabled = on && !RECID; $a('aiCamB').disabled = on;
+    if (on) $a('aiRes').innerHTML = '<div class="sm"><span class="aiSpin"></span>' + esc2(msg || tx('busy')) + '</div>';
+  }
+  window.aiRun = function () {
+    var txt = $a('aiTxt').value.trim();
+    if (!txt && !PHOTO) { $a('aiTxt').focus(); return; }
+    busy(true);
+    google.script.run.withSuccessHandler(show).withFailureHandler(function (e) { busy(false); $a('aiRes').innerHTML = '<div class="er">' + esc2(e.message || e) + '</div>'; })
+      .aiRequest(KIND, txt, PHOTO);
+  };
+   
+  window.aiMicGo = function () {
+    if (!inApp()) { $a('aiRes').innerHTML = '<div class="un">' + esc2(tx('micNo')) + '</div>'; $a('aiTxt').focus(); return; }
+    if (RECID) { window.top.postMessage({ mka: 'recStop', id: RECID }, 'https://purchasedeptmka.github.io'); if (!ACK) recReset(); return; }
+    RECID = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    window.top.postMessage({ mka: 'rec', id: RECID, kind: KIND, lang: L() }, 'https://purchasedeptmka.github.io');
+    $a('aiMic').textContent = tx('stop'); busy(true, tx('rec'));
+    var t0 = Date.now(), id = RECID; ACK = false;
+    setTimeout(function () { if (RECID === id && !ACK) recReset(tx('upd'), 'un'); }, 5000);   
+    clearInterval(POLL);
+    POLL = setInterval(function () {
+      if (Date.now() - t0 > 150000) { clearInterval(POLL); RECID = ''; $a('aiMic').textContent = tx('mic'); busy(false); $a('aiRes').innerHTML = '<div class="er">Timeout</div>'; return; }
+      google.script.run.withSuccessHandler(function (r) {
+        if (!r || id !== RECID) return;
+        clearInterval(POLL); RECID = ''; $a('aiMic').textContent = tx('mic');
+        if (r.error) { busy(false); $a('aiRes').innerHTML = '<div class="er">' + esc2(r.error) + '</div>'; return; }
+        show(r);
+      }).aiPoll(id);
+    }, 2500);
+  };
+  window.addEventListener('message', function (e) {   
+    if (e.origin !== 'https://purchasedeptmka.github.io') return;
+    var d = e.data || {};
+    if (d.mka === 'recState' && d.id === RECID) {
+      ACK = true;
+      if (d.state === 'sent') { $a('aiMic').textContent = tx('mic'); $a('aiMic').disabled = true; busy(true, tx('wait')); }
+      if (d.state === 'error') { clearInterval(POLL); RECID = ''; $a('aiMic').textContent = tx('mic'); busy(false); $a('aiRes').innerHTML = '<div class="er">' + esc2(d.msg || 'Mic error') + '</div>'; }
+    }
+  });
+  function show(r) {
+    busy(false); RES = r;
+    var h = r.summary ? '<div class="sm">' + esc2(r.summary) + '</div>' : '';
+    if (!r.lines.length) h += '<div class="er">' + esc2(tx('none')) + '</div>';
+    h += r.lines.map(function (l, i) {
+      var d = desc(l);
+      return '<label class="it"><input type="checkbox" checked data-i="' + i + '"><span><b>' + esc2(l.code) + '</b> ' + esc2(d) + (l.note ? '<br><small>📝 ' + esc2(l.note) + '</small>' : '') + (l.heard ? '<br><small>“' + esc2(l.heard) + '”</small>' : '') + '</span><span class="q">× ' + l.qty + '</span></label>';
+    }).join('');
+    if (r.unmatched && r.unmatched.length) h += '<div class="un"><b>' + esc2(tx('un')) + '</b><br>' + r.unmatched.map(function (u) { return '• ' + esc2(u.heard) + (u.qty ? ' × ' + u.qty : ''); }).join('<br>') + '</div>';
+    if (r.lines.length) h += '<div class="row"><button type="button" class="b b1" onclick="aiAdd()">' + esc2(tx('add')) + '</button></div>';
+    $a('aiRes').innerHTML = h;
+  }
+  function desc(l) {
+    try { if (KIND === 'pink') return (CODES[l.sec] || {})[l.code] || ''; return CODES[l.code] || ''; } catch (e) { return ''; }
+  }
+  function emptyRow(box) {
+    var rows = box.querySelectorAll('.line');
+    for (var i = 0; i < rows.length; i++) if (!rows[i].querySelector('.item').value.trim() && !rows[i].querySelector('.qty').value.trim()) return rows[i];
+    return null;
+  }
+  window.aiAdd = function () {
+    if (!RES) return;
+    var boxes = document.querySelectorAll('#aiRes input[type=checkbox]');
+    for (var k = 0; k < boxes.length; k++) {
+      if (!boxes[k].checked) continue;
+      var l = RES.lines[Number(boxes[k].getAttribute('data-i'))];
+      var box = KIND === 'pink' ? document.getElementById(l.sec) : document.getElementById('lines');
+      if (!box) continue;
+      var row = emptyRow(box);
+      if (!row) { if (KIND === 'pink') addLine(l.sec); else addLine(); row = emptyRow(box); }
+      if (!row) continue;
+      var it = row.querySelector('.item');
+      it.value = l.code + ' | ' + desc(l);
+      it.dispatchEvent(new Event('change'));
+      row.querySelector('.qty').value = l.qty;
+      if (l.note) {
+        var n = row.querySelector('.inote');
+        if (n) { n.classList.remove('hide'); n.value = l.note; var nb = row.querySelector('button.nb'); if (nb) nb.classList.add('on'); }
+      }
+      if (RES.set && KIND === 'yellow') { var st = row.querySelector('.set'); if (st && !st.value) st.value = RES.set; }
+    }
+    var sc = document.getElementById('sc');
+    if (RES.sc && sc && /^0*$/.test(sc.value.trim())) sc.value = RES.sc;
+    if (RES.set && KIND === 'pink') { var s2 = document.getElementById('set'); if (s2 && !s2.value.trim()) s2.value = RES.set; }
+    if (RES.line && KIND === 'pink') { var ln = document.getElementById('line'); if (ln && !ln.value.trim()) ln.value = RES.line; }
+    $a('aiRes').innerHTML = '<div class="sm">' + esc2(tx('done')) + '</div>';
+    $a('aiTxt').value = ''; PHOTO = ''; $a('aiPh').style.display = 'none'; RES = null;
+    setTimeout(function () { aiClose(); var b = KIND === 'pink' ? document.getElementById('board') : document.getElementById('lines'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 900);
+  };
+})();
+</script>
+</body>
+</html>
