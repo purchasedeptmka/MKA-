@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MKA Store – bridge test</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;margin:0 auto;padding:18px;background:#fff6f1;color:#1f2430}h1{color:#f05a22;font-size:20px}pre{background:#fff;border-radius:12px;padding:12px;white-space:pre-wrap;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.06)}</style>
+<script src="mka-bridge.js"></script>
+</head>
+<body>
+<h1>MKA Store – bridge test</h1>
+<pre id="out">Running…</pre>
+<script>
+var out = document.getElementById('out'), lines = ['Env: ' + MKA_BRIDGE.env];
+function log(s) { lines.push(s); out.textContent = lines.join('\n'); }
+function t(name, fn, args) {
+  return new Promise(function (res) {
+    var s = performance.now(), r = google.script.run.withSuccessHandler(function (x) {
+      log('OK   ' + name + ' – ' + Math.round(performance.now() - s) + ' ms – ' + JSON.stringify(x).slice(0, 80)); res();
+    }).withFailureHandler(function (e) {
+      log('FAIL ' + name + ' – ' + Math.round(performance.now() - s) + ' ms – ' + e.message); res();
+    });
+    r[fn].apply(r, args || []);
+  });
+}
+(async function () {
+  await t('appInit (departments)', 'appInit');
+  await t('appInit again', 'appInit');
+  await t('getProdStaff', 'getProdStaff');
+  await t('blocked function (should FAIL)', 'pushGithub');
+  log('Done.');
+})();
+</script>
+</body>
+</html>
