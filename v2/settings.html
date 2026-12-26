@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MKA – Settings</title><script src="mka-bridge.js"></script>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --ink:#111; --mut:#8a8a8e; --sep:#e3e3e8; --acc:#e8622c; --ok:#34c759; --bad:#ff3b30; --blue:#0a84ff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:16px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif; }
+  .app { position:relative; max-width:640px; margin:0 auto; min-height:100vh; overflow-x:clip; }
+  .scr { position:absolute; top:0; left:0; right:0; height:100vh; overflow:hidden; background:var(--bg); transition:transform .28s ease; padding-bottom:40px; }
+  .scr.cur { position:relative; height:auto; min-height:100vh; overflow:visible; }
+  .scr.off { transform:translateX(100%); } .scr.back { transform:translateX(-30%); }
+  .nav { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:90px 1fr 90px; align-items:center; height:52px; padding:0 8px; background:rgba(242,242,247,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--sep); }
+  .nav b { text-align:center; font-size:17px; }
+  .nav button { border:0; background:none; color:var(--blue); font:17px -apple-system,system-ui; text-align:left; padding:8px 4px; cursor:pointer; white-space:nowrap; }
+  .big { font-size:32px; font-weight:700; margin:14px 18px 6px; }
+  .grp { margin:22px 16px 0; } .gh { font-size:13px; color:var(--mut); text-transform:uppercase; margin:0 16px 6px; letter-spacing:.02em; }
+  .gf { font-size:13px; color:var(--mut); margin:6px 16px 0; }
+  .list { background:var(--card); border-radius:12px; overflow:hidden; }
+  .it { display:flex; align-items:center; gap:12px; min-height:46px; padding:0 14px; position:relative; cursor:pointer; background:var(--card); width:100%; border:0; font:inherit; color:inherit; text-align:left; }
+  .it:active { background:#e5e5ea; }
+  .it + .it:before { content:""; position:absolute; top:0; right:0; left:56px; border-top:1px solid var(--sep); }
+  .noic .it + .it:before { left:14px; }
+  .ic { width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-size:17px; flex:none; }
+  .it .t { flex:1; padding:12px 0; } .it .v { color:var(--mut); font-size:15px; max-width:45%; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .it .ch { color:#c4c4c7; font-size:22px; line-height:1; margin-left:2px; }
+  .it.red .t { color:var(--bad); text-align:center; }
+  .prof { display:flex; align-items:center; gap:14px; padding:14px; }
+  .av { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,#f5c518,#f08bb8 55%,#3b82f6); color:#fff; display:grid; place-items:center; font-size:22px; font-weight:700; flex:none; }
+  .av.ph { background-size:cover; background-position:center; color:transparent; }
+  .bigav { width:112px; height:112px; font-size:40px; margin:22px auto 6px; }
+  .lnk { border:0; background:none; color:var(--blue); font:16px -apple-system,system-ui; padding:8px 10px; cursor:pointer; } .lnk.red { color:var(--bad); }
+  .prof b { font-size:19px; display:block; } .prof small { color:var(--mut); font-size:14px; }
+  .sw { position:relative; width:51px; height:31px; flex:none; } .sw input { opacity:0; width:0; height:0; position:absolute; }
+  .sw i { position:absolute; inset:0; background:#e9e9ea; border-radius:31px; transition:.2s; }
+  .sw i:before { content:""; position:absolute; width:27px; height:27px; left:2px; top:2px; background:#fff; border-radius:50%; box-shadow:0 2px 4px rgba(0,0,0,.2); transition:.2s; }
+  .sw input:checked + i { background:var(--ok); } .sw input:checked + i:before { transform:translateX(20px); }
+  .fld { display:flex; align-items:center; gap:10px; min-height:46px; padding:0 14px; position:relative; }
+  .fld + .fld:before { content:""; position:absolute; top:0; right:0; left:14px; border-top:1px solid var(--sep); }
+  .fld label { width:42%; flex:none; } .fld input, .fld textarea { flex:1; border:0; outline:0; font:inherit; background:none; padding:12px 0; text-align:right; min-width:0; }
+  .fld textarea { text-align:left; min-height:90px; resize:vertical; }
+  .act { display:block; width:calc(100% - 32px); margin:18px 16px 0; padding:13px; border:0; border-radius:12px; background:var(--acc); color:#fff; font:600 16px -apple-system,system-ui; cursor:pointer; }
+  .act:disabled { opacity:.5; }
+  .msg { margin:12px 16px 0; padding:11px 14px; border-radius:12px; font-size:14px; white-space:pre-wrap; display:none; }
+  .msg.ok { display:block; background:#e3f7e8; color:#1d7a35; } .msg.err { display:block; background:#ffe5e3; color:#c4251b; }
+  .chk { color:var(--blue); font-size:18px; visibility:hidden; } .it.on .chk { visibility:visible; }
+  .center { text-align:center; padding:70px 20px; color:var(--mut); }
+  .hide { display:none !important; }
+   
+  :root { --bg:#f5f5f8; --blue:#f05a22; --acc:#f05a22; }
+  .big { background: linear-gradient(135deg,#f05a22,#ff8a3d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav { background: rgba(245,245,248,.92); }
+  .list { border-radius: 14px; box-shadow: 0 3px 14px rgba(20,24,40,.06); }
+  .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ffd3bf; }
+  .act { background: linear-gradient(135deg,#f05a22,#ff8a3d); box-shadow: 0 6px 16px rgba(240,90,34,.3); }
+  .it:active { background: #fff2ea; }
+   
+  :root { --bg:#ffe8d9; --sep:#f3d6c3; }
+  .nav { background: rgba(255,232,217,.92); border-bottom-color: #f3d6c3; }
+  .gh, .gf { color: #a5603a; }
+  .fld select { flex:1; border:0; outline:0; font:inherit; background:none; padding:12px 0; min-width:0; text-align:right; text-align-last:right; color:var(--ink); }
+</style>
+</head>
+<body><script>if(window.MKA_BRIDGE&&MKA_BRIDGE.env==="stg")document.write('<div style="background:repeating-linear-gradient(45deg,#6d28d9,#6d28d9 12px,#7c3aed 12px,#7c3aed 24px);color:#fff;padding:8px 14px;font:700 13px/1.35 system-ui,sans-serif;text-align:center">🧪 STAGING (GitHub v2) – versi test · semua borang jadi TEST</div>')</script>
+<div class="app">
+
+  
+  <div class="scr cur" id="s-main">
+    <div class="nav"><button onclick="goHome()">‹ Home</button><b></b><span></span></div>
+    <div class="big">Settings</div>
+    <div id="load" class="center">Loading…</div>
+    <div id="nolog" class="center hide"><span id="nologMsg">Please log in first in MKA Store.</span><br><br><button class="act" style="width:auto;display:inline-block;padding:11px 24px" onclick="goHome()">Login</button></div>
+
+    <div id="main" class="hide">
+      <div class="grp"><div class="list">
+        <button class="it prof" onclick="go('profile')"><div class="av" id="av"></div><div style="flex:1"><b id="pName"></b><small id="pSub"></small></div><span class="ch">›</span></button>
+      </div></div>
+
+      <div class="grp"><div class="gh">Account</div><div class="list">
+        <button class="it" onclick="go('pin')"><span class="ic" style="background:#8e8e93">🔑</span><span class="t">Change PIN</span><span class="ch">›</span></button>
+        <button class="it" onclick="go('lang')"><span class="ic" style="background:#0a84ff">🌐</span><span class="t">Form language</span><span class="v" id="vLang"></span><span class="ch">›</span></button>
+        <button class="it" onclick="bell()"><span class="ic" style="background:#ff2d55">🔔</span><span class="t">Notifications</span><span class="ch">›</span></button>
+      </div><div class="msg" id="mBell"></div><div class="list hide">
+      </div></div>
+
+      <div id="adminGrp" class="hide">
+        <div class="grp"><div class="gh">Admin</div><div class="list">
+          <div class="it hide" id="testRow" style="cursor:default"><span class="ic" style="background:#ffcc00">🧪</span><span class="t">Test mode</span><label class="sw"><input type="checkbox" id="testOn" onchange="setTest(this.checked)"><i></i></label></div>
+          <button class="it" onclick="go('ann')"><span class="ic" style="background:#ff9f0a">📢</span><span class="t">Announcement</span><span class="v" id="vAnn"></span><span class="ch">›</span></button>
+          <button class="it" onclick="go('cut')"><span class="ic" style="background:#5e5ce6">⏰</span><span class="t">Cutoff time</span><span class="v" id="vCut"></span><span class="ch">›</span></button>
+          <button class="it" onclick="go('tg')"><span class="ic" style="background:#ff3b30">🔔</span><span class="t">Telegram alerts</span><span class="v" id="vTg"></span><span class="ch">›</span></button>
+          <button class="it" onclick="go('sp')"><span class="ic" style="background:#30b0c7">🔐</span><span class="t">Shared PINs</span><span class="v" id="vSp"></span><span class="ch">›</span></button>
+          <button class="it" onclick="openRp()"><span class="ic" style="background:#af52de">🗝️</span><span class="t">Reset staff PIN</span><span class="ch">›</span></button>
+        </div><div class="gf" id="testNote">Test mode ON = every form you fill becomes TEST (No. 90001+).</div></div>
+        <div class="grp"><div class="gh">System</div><div class="list">
+          <button class="it" onclick="go('tools')"><span class="ic" style="background:#34c759">🛠️</span><span class="t">System tools</span><span class="ch">›</span></button>
+          <button class="it" onclick="go('info')"><span class="ic" style="background:#8e8e93">ℹ️</span><span class="t">System info</span><span class="ch">›</span></button>
+        </div></div>
+      </div>
+
+      <div class="grp"><div class="list">
+        <button class="it red" onclick="logout()"><span class="t">Log out</span></button>
+      </div></div>
+      <div class="gf" style="text-align:center;margin-top:18px">MKA Cabinet Design</div>
+    </div>
+  </div>
+
+  
+  <div class="scr off" id="s-profile">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>Profile</b><span></span></div>
+    <div style="text-align:center"><div class="av bigav" id="av2" onclick="$('ph').click()" style="cursor:pointer"></div>
+      <button class="lnk" onclick="$('ph').click()">Change photo</button><button class="lnk red hide" id="phDel" onclick="delPhoto()">Remove</button>
+      <input type="file" id="ph" accept="image/*" class="hide" onchange="pickPhoto(this)"></div>
+    <div class="msg" id="mPh"></div>
+    <div class="grp"><div class="list">
+      <div class="fld"><label>Name</label><input readonly id="fName"></div>
+      <div class="fld"><label>Department</label><input readonly id="fDept"></div>
+      <div class="fld"><label>Role</label><input readonly id="fRole"></div>
+      <div class="fld" id="fLineRow"><label>Line</label><input readonly id="fLine"></div>
+    </div><div class="gf">Name and department are managed by admin in the APP_USERS tab.</div></div>
+  </div>
+
+  
+  <div class="scr off" id="s-pin">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>Change PIN</b><span></span></div>
+    <div class="grp"><div class="list">
+      <div class="fld"><label>Current PIN</label><input type="password" id="oldPin" inputmode="numeric" autocomplete="current-password" placeholder="Required"></div>
+    </div></div>
+    <div class="grp"><div class="list">
+      <div class="fld"><label>New PIN</label><input type="password" id="newPin" inputmode="numeric" autocomplete="new-password" placeholder="6–8 digit"></div>
+      <div class="fld"><label>Confirm PIN</label><input type="password" id="newPin2" inputmode="numeric" autocomplete="new-password" placeholder="Repeat"></div>
+    </div><div class="gf">New PIN must be <span id="pinMin">6</span>–8 digits and different from your current PIN.</div></div>
+    <button class="act" id="bPin" onclick="changePin()">Change PIN</button>
+    <div class="msg" id="mPin"></div>
+  </div>
+
+  
+  <div class="scr off" id="s-lang">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>Form language</b><span></span></div>
+    <div class="grp"><div class="list noic" id="langList"></div>
+    <div class="gf">Default language when opening Yellow / Pink / Blue forms on this phone.</div></div>
+  </div>
+
+  
+  <div class="scr off" id="s-ann">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>Announcement</b><span></span></div>
+    <div class="grp"><div class="list">
+      <div class="it" style="cursor:default"><span class="t">Show announcement</span><label class="sw"><input type="checkbox" id="annOn"><i></i></label></div>
+    </div><div class="gf">Yellow banner at the top of every page (except TV screens).</div></div>
+    <div class="grp"><div class="gh">Message</div><div class="list">
+      <div class="fld"><textarea id="annTxt" maxlength="300" placeholder="Example: Warehouse closes early on Friday at 4.00 pm."></textarea></div>
+    </div></div>
+    <button class="act" onclick="saveAnn()">Save</button>
+    <div class="msg" id="mAnn"></div>
+  </div>
+
+  
+  <div class="scr off" id="s-cut">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>Cutoff time</b><span></span></div>
+    <div class="grp"><div class="list">
+      <div class="fld"><label>🟡 Yellow Form</label><input type="time" id="cut"></div>
+      <div class="fld"><label>🌸 Pink Form</label><input type="time" id="pcut"></div>
+    </div><div class="gf">Forms sent after this time are marked LATE.</div></div>
+    <button class="act" onclick="saveCut()">Save</button>
+    <div class="msg" id="mCut"></div>
+  </div>
+
+  
+  <div class="scr off" id="s-tg">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>Telegram</b><span></span></div>
+    <div class="grp"><div class="gh">Send to group when</div><div class="list noic" id="tgList"></div></div>
+    <button class="act" onclick="saveTg()">Save</button>
+    <div class="msg" id="mTg"></div>
+  </div>
+
+  
+  <div class="scr off" id="s-sp">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>Shared PINs</b><span></span></div>
+    <div class="grp"><div class="gh">Warehouse / Dashboard · <span id="whSt"></span></div><div class="list">
+      <div class="fld"><label>New PIN</label><input type="password" id="whPin" inputmode="numeric" autocomplete="new-password" placeholder="6–8 digit"></div>
+    </div></div>
+    <button class="act" onclick="savePin('warehouse')">Change Warehouse PIN</button>
+    <div class="grp"><div class="gh">Approval Superior · <span id="apSt"></span></div><div class="list">
+      <div class="fld"><label>New PIN</label><input type="password" id="apPin" inputmode="numeric" autocomplete="new-password" placeholder="6–8 digit"></div>
+    </div></div>
+    <button class="act" onclick="savePin('superior')">Change Superior PIN</button>
+    <div class="gf" style="margin-top:12px">Shared PINs, not staff PINs. The old PIN stops working immediately.</div>
+    <div class="msg" id="mSp"></div>
+  </div>
+
+  
+  <div class="scr off" id="s-rp">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>Reset staff PIN</b><span></span></div>
+    <div class="grp"><div class="list">
+      <div class="fld"><label>Department</label><select id="rpDept" onchange="rpNames()"></select></div>
+      <div class="fld"><label>Name</label><select id="rpName" onchange="rpArm(false)"></select></div>
+    </div><div class="gf">For staff who forgot their PIN. The app makes a temporary 6-digit PIN. After logging in with it, the staff must set their own new PIN. Their old PIN stops working immediately and they are logged out on all phones.</div></div>
+    <button class="act" id="bRp" onclick="doRp()">Reset PIN</button>
+    <div class="msg" id="mRp"></div>
+    <div id="rpOut" class="hide" style="margin:14px 16px 0;background:#fff;border-radius:14px;padding:18px 16px;text-align:center;box-shadow:0 3px 14px rgba(20,24,40,.06)">
+      <div style="color:var(--mut);font-size:14px">Temporary PIN for</div>
+      <div id="rpWho" style="font-weight:700;font-size:16px;margin-top:2px"></div>
+      <div id="rpPin" style="font:700 40px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:6px;margin:10px 0;color:#111"></div>
+      <div style="color:var(--mut);font-size:13px">Give this PIN to the staff. It is shown only once and is not saved anywhere.</div>
+    </div>
+  </div>
+
+  
+  <div class="scr off" id="s-tools">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>System tools</b><span></span></div>
+    <div class="grp"><div class="list">
+      <button class="it" onclick="tool('health',this)"><span class="ic" style="background:#34c759">🩺</span><span class="t">Health check</span><span class="ch">›</span></button>
+      <button class="it" onclick="tool('selftest',this)"><span class="ic" style="background:#5e5ce6">🧪</span><span class="t">Self-test all pages</span><span class="ch">›</span></button>
+      <button class="it" onclick="tool('backup',this)"><span class="ic" style="background:#0a84ff">💾</span><span class="t">Back up now</span><span class="ch">›</span></button>
+      <button class="it" onclick="openEnv()"><span class="ic" style="background:#7c3aed">🧪</span><span class="t" id="tEnv">Open STAGING app</span><span class="ch">›</span></button>
+      <button class="it" onclick="go('gh')"><span class="ic" style="background:#24292f">🐙</span><span class="t">GitHub backup</span><span class="v" id="vGh"></span><span class="ch">›</span></button>
+      <button class="it" onclick="tool('cache',this)"><span class="ic" style="background:#ff9f0a">♻️</span><span class="t">Refresh item lists</span><span class="ch">›</span></button>
+    </div></div>
+    <div class="grp"><div class="list">
+      <button class="it red" onclick="tool('logoutall',this)"><span class="t">Log out everyone</span></button>
+    </div></div>
+    <div class="msg" id="mTool"></div>
+  </div>
+
+  
+  <div class="scr off" id="s-gh">
+    <div class="nav"><button onclick="back()">‹ Tools</button><b>GitHub backup</b><span></span></div>
+    <div class="grp"><div class="list">
+      <div class="fld"><label>Repo</label><input readonly value="purchasedeptmka/mka-store-app"></div>
+      <div class="fld"><label>Last save</label><input readonly id="ghLast"></div>
+    </div><div class="gf">All app code is copied to a private GitHub repo every night (only when code changed).</div></div>
+    <div class="grp"><div class="gh">GitHub token · <span id="ghSt"></span></div><div class="list">
+      <div class="fld"><label>Token</label><input type="password" id="ghTok" autocomplete="off" placeholder="github_pat_…"></div>
+    </div><div class="gf">Fine-grained token, repo mka-store-app only, Contents: Read and write.</div></div>
+    <button class="act" onclick="saveGh()">Save token</button>
+    <button class="act" style="background:#24292f;box-shadow:none" onclick="tool('github',this,'mGh')">📤 Save code to GitHub now</button>
+    <div class="msg" id="mGh"></div>
+  </div>
+
+  
+  <div class="scr off" id="s-info">
+    <div class="nav"><button onclick="back()">‹ Settings</button><b>System info</b><span></span></div>
+    <div class="grp"><div class="list">
+      <div class="fld"><label>App version</label><input readonly id="iEnv"></div>
+      <div class="fld"><label>Active staff</label><input readonly id="iUsers"></div>
+      <div class="fld"><label>Last backup</label><input readonly id="iBk"></div>
+      <div class="fld"><label>Last self-test</label><input readonly id="iSt"></div>
+      <div class="fld"><label>Logins (24 h)</label><input readonly id="iLog"></div>
+    </div><div class="gf">Logins in the last 24 hours = successful / failed.</div></div>
+  </div>
+
+</div>
+
+<script>
+  var TOK = '', D = null, INI = '', STACK = ['main'],
+      LANGS = [['en', 'English'], ['zh', '简体中文'], ['my', 'မြန်မာ']],
+      TGL = { MRF: 'New form (Yellow / Pink)', IN: 'Stock IN', OUT: 'Stock OUT', BLUE: 'Blue Form', HOLD: 'Item ON HOLD', EDIT: 'Form edited', CANCEL: 'Form cancelled' };
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function msg(id, ok, t) { var e = $(id); e.className = 'msg ' + (ok ? 'ok' : 'err'); e.textContent = t; }
+  function clr(id) { var e = $(id); if (e) e.className = 'msg'; }
+  function run(fn, args, ok, bad) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(e && e.message || String(e)); }); r[fn].apply(r, args); }
+  function goHome() { var u = window.MKA_URL || ''; if (u) window.open(u + '?page=home', '_top'); else history.back(); }
+
+   
+  function go(k) {
+    var cur = $('s-' + STACK[STACK.length - 1]), nx = $('s-' + k);
+    ['mPin', 'mAnn', 'mCut', 'mTg', 'mSp', 'mTool', 'mPh', 'mBell', 'mGh', 'mRp'].forEach(clr);
+    cur.classList.add('back'); cur.classList.remove('cur'); nx.classList.remove('off'); nx.classList.add('cur'); STACK.push(k); window.scrollTo(0, 0);
+  }
+  function back() {
+    if (STACK.length < 2) return;
+    var cur = $('s-' + STACK.pop()), pv = $('s-' + STACK[STACK.length - 1]);
+    cur.classList.add('off'); cur.classList.remove('cur'); pv.classList.remove('back'); pv.classList.add('cur'); window.scrollTo(0, 0);
+  }
+
+  function token() { var t = ''; ['mkaSes', 'mkaMe'].forEach(function (k) { if (t) return; try { var o = JSON.parse(ls(k) || 'null'); if (o && o.token) t = o.token; } catch (e) {} }); return t; }
+  function load() {
+    TOK = token();
+    if (!TOK) { $('load').classList.add('hide'); $('nolog').classList.remove('hide'); return; }
+    run('getSettingsPage', [TOK], render, function (e) { $('load').classList.add('hide'); $('nolog').classList.remove('hide'); $('nologMsg').textContent = e; });
+  }
+  function render(d) {
+    D = d; $('load').classList.add('hide'); $('main').classList.remove('hide');
+    var nm = d.me.name || '', ini = nm.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ''; }).join('').toUpperCase();
+    INI = ini; setAv($('av'), d.photo); setAv($('av2'), d.photo); $('phDel').classList.toggle('hide', !d.photo); $('pName').textContent = nm; $('pSub').textContent = d.me.dept + ' · ' + d.me.role;
+    $('fName').value = nm; $('fDept').value = d.me.dept; $('fRole').value = d.me.role;
+    if (d.me.line) $('fLine').value = d.me.line; else $('fLineRow').classList.add('hide');
+    $('pinMin').textContent = d.pinMin;
+    renderLang();
+    if (!d.admin) return;
+    $('adminGrp').classList.remove('hide');
+    var tstAcc = String(d.me.dept || '').toUpperCase() === 'TEST';
+    if (d.me.role === 'ALL' && !tstAcc) { $('testRow').classList.remove('hide'); $('testOn').checked = ls('mkaTestAll') === '1'; } else $('testNote').classList.add('hide');
+    var s = d.set, i = d.info;
+    $('annOn').checked = !!s.announceOn; $('annTxt').value = s.announce || ''; $('vAnn').textContent = s.announceOn && s.announce ? 'On' : 'Off';
+    $('cut').value = pad(s.cutoff); $('pcut').value = pad(s.prodCutoff); $('vCut').textContent = pad(s.cutoff) + ' / ' + pad(s.prodCutoff);
+    var keys = Object.keys(s.tg), on = keys.filter(function (k) { return s.tg[k]; }).length;
+    $('vTg').textContent = on + ' / ' + keys.length + ' on';
+    $('tgList').innerHTML = keys.map(function (k) {
+      return '<div class="it" style="cursor:default"><span class="t">' + esc(TGL[k] || k) + '</span><label class="sw"><input type="checkbox" data-k="' + esc(k) + '"' + (s.tg[k] ? ' checked' : '') + '><i></i></label></div>';
+    }).join('');
+    $('whSt').textContent = i.whPinSet ? 'changed' : 'still default'; $('apSt').textContent = i.apprPinSet ? 'changed' : 'still default';
+    $('vSp').textContent = (i.whPinSet && i.apprPinSet) ? 'OK' : '⚠️ Default';
+    var ev = d.env || {}; $('iEnv').value = ev.env === 'STAGING' ? '🧪 STAGING (test)' : '✅ LIVE'; $('tEnv').textContent = ev.env === 'STAGING' ? 'Open LIVE app' : 'Open STAGING app (test)';
+    $('ghSt').textContent = i.ghSet ? 'set' : 'not set'; $('vGh').textContent = i.ghSet ? 'On' : 'Off'; $('ghLast').value = i.ghLast || '-';
+    $('iUsers').value = i.users; $('iBk').value = i.backup; $('iSt').value = i.selftest; $('iLog').value = i.ok24 + ' / ' + i.fail24;
+  }
+  function pad(t) { var m = String(t || '').match(/^(\d{1,2}):(\d{2})$/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }
+  function renderLang() {
+    var cur = ls('mkaLang') || 'en';
+    $('langList').innerHTML = LANGS.map(function (l) { return '<button class="it' + (l[0] === cur ? ' on' : '') + '" onclick="setLang(\'' + l[0] + '\')"><span class="t">' + l[1] + '</span><span class="chk">✓</span></button>'; }).join('');
+    $('vLang').textContent = (LANGS.filter(function (l) { return l[0] === cur; })[0] || LANGS[0])[1];
+  }
+  function setAv(el, photo) {
+    if (photo) { el.style.backgroundImage = 'url("' + photo + '")'; el.classList.add('ph'); el.textContent = ''; }
+    else { el.style.backgroundImage = ''; el.classList.remove('ph'); el.textContent = INI || '?'; }
+  }
+  function pickPhoto(inp) {
+    var f = inp.files && inp.files[0]; inp.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) return msg('mPh', false, 'Please choose an image.');
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var S = 320, c = document.createElement('canvas'), m = Math.min(img.width, img.height);
+        c.width = c.height = S;
+        c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+        var url = c.toDataURL('image/jpeg', 0.85);
+        setAv($('av2'), url); msg('mPh', true, 'Uploading…');
+        run('setMyPhoto', [TOK, url], function (p) { D.photo = p; setAv($('av'), p); setAv($('av2'), p); $('phDel').classList.remove('hide'); try { localStorage.setItem('mkaPhoto_' + D.me.name, p); } catch (e) {} msg('mPh', true, '✓ Photo updated.'); },
+          function (e) { setAv($('av2'), D.photo); msg('mPh', false, e); });
+      };
+      img.onerror = function () { msg('mPh', false, 'Could not read this image.'); };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  }
+  function delPhoto() {
+    if (!confirm('Remove your photo?')) return;
+    run('setMyPhoto', [TOK, ''], function () { D.photo = ''; setAv($('av'), ''); setAv($('av2'), ''); $('phDel').classList.add('hide'); try { localStorage.removeItem('mkaPhoto_' + D.me.name); } catch (e) {} msg('mPh', true, '✓ Photo removed.'); }, failed('mPh'));
+  }
+  function setLang(v) { ls('mkaLang', v); renderLang(); }
+
+  function changePin() {
+    var o = $('oldPin').value.trim(), n = $('newPin').value.trim(), n2 = $('newPin2').value.trim();
+    if (!o || !n) return msg('mPin', false, 'Enter your current and new PIN.');
+    if (n !== n2) return msg('mPin', false, 'New PINs do not match.');
+    $('bPin').disabled = true;
+    run('changeMyPin', [TOK, o, n], function (me) {
+      $('bPin').disabled = false; TOK = me.token;
+      ls('mkaSes', JSON.stringify({ token: me.token, name: me.name, dept: me.dept, role: me.role, pages: me.pages }));
+      try { var old = JSON.parse(ls('mkaMe') || 'null'); if (old) { old.token = me.token; ls('mkaMe', JSON.stringify(old)); } } catch (e) {}
+      $('oldPin').value = $('newPin').value = $('newPin2').value = '';
+      msg('mPin', true, '✓ PIN changed. Use the new PIN next time you log in.');
+    }, function (e) { $('bPin').disabled = false; msg('mPin', false, e); });
+  }
+  function saved(id) { return function (t) { msg(id, true, '✓ ' + t); run('getSettingsPage', [TOK], render, function () {}); }; }
+  function failed(id) { return function (e) { msg(id, false, e); }; }
+  function saveAnn() { run('saveSettings', [TOK, { announce: $('annTxt').value, announceOn: $('annOn').checked }], saved('mAnn'), failed('mAnn')); }
+  function saveCut() { run('saveSettings', [TOK, { cutoff: $('cut').value, prodCutoff: $('pcut').value }], saved('mCut'), failed('mCut')); }
+  function saveTg() {
+    var tg = {}; Array.prototype.forEach.call(document.querySelectorAll('#tgList input'), function (x) { tg[x.getAttribute('data-k')] = x.checked; });
+    run('saveSettings', [TOK, { tg: tg }], saved('mTg'), failed('mTg'));
+  }
+  function savePin(w) {
+    var el = w === 'warehouse' ? $('whPin') : $('apPin'), p = el.value.trim();
+    if (!p) return msg('mSp', false, 'Enter the new PIN first.');
+    if (!confirm('Change the ' + w + ' PIN? The old PIN stops working immediately.')) return;
+    run('setSharedPin', [TOK, w, p], function (t) { el.value = ''; saved('mSp')(t); }, failed('mSp'));
+  }
+  function saveGh() {
+    var t = $('ghTok').value.trim(); if (!t) return msg('mGh', false, 'Paste the token first.');
+    run('setGithubToken', [TOK, t], function (r) { $('ghTok').value = ''; saved('mGh')(r); }, failed('mGh'));
+  }
+  function tool(act, b, mid) {
+    if (act === 'logoutall' && !confirm('Log out everyone? All staff (including you) must log in again.')) return;
+    mid = mid || 'mTool'; b.disabled = true; msg(mid, true, 'Running…');
+    run('adminTool', [TOK, act], function (t) { b.disabled = false; msg(mid, true, t); if (act === 'github') run('getSettingsPage', [TOK], render, function () {}); if (act === 'logoutall') { ls('mkaSes', null); ls('mkaMe', null); setTimeout(goHome, 1500); } },
+      function (e) { b.disabled = false; msg(mid, false, e); });
+  }
+  function inWrapper() { try { var ao = location.ancestorOrigins; if (ao && ao.length) return !/script\.google\.com$/.test(ao[ao.length - 1]); } catch (e) {} return false; }
+  function tellApp(m) { if (!inWrapper()) return; try { window.top.postMessage(m, 'https://purchasedeptmka.github.io'); } catch (e) {} }
+  function bell() {
+    if (inWrapper()) { tellApp({ mka: 'bell', lang: ls('mkaLang') || 'en' }); msg('mBell', true, '🔔 Turning on notifications… allow it when your phone asks.'); }
+    else msg('mBell', false, 'Open MKA Store from the Home Screen icon, then tap Notifications here to turn them on.');
+  }
+  function openEnv() { var ev = (D && D.env) || {}; var u = ev.env === 'STAGING' ? ev.liveUrl : ev.stgUrl; if (u) window.open(u + '?page=home', '_blank'); }
+  function setTest(on) { ls('mkaTestAll', on ? '1' : null); }
+  function logout() {
+    if (!confirm('Log out?')) return;
+    try { google.script.run.appLogout(TOK); } catch (e) {}
+    ls('mkaSes', null); ls('mkaMe', null); ls('mkaTestAll', null); tellApp({ mka: 'ses', ses: '' });
+    setTimeout(goHome, 400);
+  }
+   
+  var RP = null, RP_ARM = false;
+  function openRp() {
+    go('rp'); clr('mRp'); $('rpOut').classList.add('hide'); rpArm(false);
+    if (RP) return rpFill();
+    $('rpDept').innerHTML = '<option value="">Loading…</option>'; $('rpName').innerHTML = '';
+    run('adminPinList', [TOK], function (l) { RP = l || []; rpFill(); }, failed('mRp'));
+  }
+  function rpFill() {
+    $('rpDept').innerHTML = '<option value="">— Choose —</option>' + RP.map(function (d) { return '<option>' + esc(d.dept) + '</option>'; }).join('');
+    rpNames();
+  }
+  function rpNames() {
+    var d = (RP || []).filter(function (x) { return x.dept === $('rpDept').value; })[0];
+    $('rpName').innerHTML = '<option value="">— Choose —</option>' + (d ? d.names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') : '');
+    rpArm(false);
+  }
+  function rpArm(on) { RP_ARM = !!on; var b = $('bRp'); b.textContent = on ? 'Tap again to reset PIN for ' + $('rpName').value : 'Reset PIN'; b.style.background = on ? '#ff3b30' : ''; b.style.boxShadow = on ? 'none' : ''; }
+  function doRp() {
+    var d = $('rpDept').value, n = $('rpName').value;
+    if (!d || !n) return msg('mRp', false, 'Choose department and name first.');
+    if (!RP_ARM) return rpArm(true);
+    rpArm(false); $('bRp').disabled = true; $('rpOut').classList.add('hide'); msg('mRp', true, 'Resetting…');
+    run('adminResetPin', [TOK, d, n], function (r) {
+      $('bRp').disabled = false; clr('mRp');
+      $('rpWho').textContent = r.name + ' · ' + r.dept; $('rpPin').textContent = r.pin; $('rpOut').classList.remove('hide');
+    }, function (e) { $('bRp').disabled = false; msg('mRp', false, e); });
+  }
+  load();
+</script>
+<script>goHome = function () { window.open("home.html" + location.search, "_top"); };</script></body>
+</html>
