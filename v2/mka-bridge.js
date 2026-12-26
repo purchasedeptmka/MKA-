@@ -25,6 +25,22 @@
         if (fail) fail(er, uo); else console.error(er);
       });
   }
+  /* ⚡ Senarai yang jarang berubah (item, nama staff): simpan dalam phone.
+   * Buka form -> terus guna simpanan (0 saat), kemudian ambil yang terbaru di belakang untuk kali seterusnya. */
+  var CACHE_FNS = window.MKA_API ? {} : { appInit: 1, getItems: 1, getBlueItems: 1, getProdItems: 1, getProdStaff: 1, getInstallers: 1, getStaff: 1, getLocList: 1 };
+  var CACHE_MAX = 7 * 864e5;
+  function ckey(fn, args) { return 'mkaC_' + env + '_' + fn + '_' + JSON.stringify(args); }
+  function cget(k) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return o && Date.now() - o.t < CACHE_MAX ? o : null; } catch (e) { return null; } }
+  function cput(k, r) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), r: r })); } catch (e) { try { localStorage.removeItem(k); } catch (x) {} } }
+  function cached(fn, args, ok, fail, uo) {
+    var k = ckey(fn, args), c = cget(k);
+    if (c) {   // terus guna simpanan, kemas kini senyap
+      setTimeout(function () { if (ok) ok(c.r, uo); }, 0);
+      call(fn, args, function (r) { cput(k, r); }, function () {});
+      return;
+    }
+    call(fn, args, function (r, u) { cput(k, r); if (ok) ok(r, u); }, fail, uo);
+  }
   function runner(ok, fail, uo) {
     return new Proxy({}, {
       get: function (t, k) {
@@ -32,7 +48,7 @@
         if (k === 'withFailureHandler') return function (f) { return runner(ok, f, uo); };
         if (k === 'withUserObject') return function (o) { return runner(ok, fail, o); };
         if (typeof k !== 'string') return undefined;
-        return function () { call(k, [].slice.call(arguments), ok, fail, uo); };
+        return function () { var a = [].slice.call(arguments); (CACHE_FNS[k] ? cached : call)(k, a, ok, fail, uo); };
       }
     });
   }
