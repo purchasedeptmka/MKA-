@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head><meta charset="utf-8"><title>MKA Store</title><script>window.MKA_RELOGIN=/[?&]relogin=1\b/.test(location.search);</script><script src="mka-bridge.js"></script>
+<head><script>window.V2P = {"production":"production.html","mypink":"mypink.html","myprodrsc":"myprodrsc.html","myqcrsc":"myqcrsc.html"};</script><meta charset="utf-8"><title>MKA Store</title><script>window.MKA_RELOGIN=/[?&]relogin=1\b/.test(location.search);</script><script src="mka-bridge.js"></script>
 <base target="_top">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -321,7 +321,7 @@
   }
   function openPage(k) {
     if (k === 'hrleave' && ME && ME.ext && ME.ext.hrleave) { window.open(ME.ext.hrleave, '_blank'); return; }   
-    var url = (ME && ME.ext && ME.ext[k]) || (EXEC + (k === 'yellow' ? '?' : '?page=' + k + '&') + 't=' + encodeURIComponent((ME && ME.token) || ''));
+    var url = (window.V2P && V2P[k]) ? new URL(V2P[k] + location.search, location.href).href : (ME && ME.ext && ME.ext[k]) || (EXEC + (k === 'yellow' ? '?' : '?page=' + k + '&') + 't=' + encodeURIComponent((ME && ME.token) || ''));
     if (SSO_APPS[k] && ME && ME.ext && ME.ext[k]) {
       var c = EXT_SSO[k];
       if (c && c.u && Date.now() - c.t < 8 * 60000) { delete EXT_SSO[k]; extSso(k); return goPage(k, c.u); }
