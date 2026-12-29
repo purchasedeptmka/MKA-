@@ -62,6 +62,7 @@
   .box { background:#fff; border-radius:14px; max-width:480px; width:100%; padding:18px; max-height:86vh; overflow:auto; } .box h3 { margin:0 0 8px; color:var(--b); }
   .ub { margin-top:6px; padding:6px 11px; border-radius:16px; border:1px solid #d1d5db; background:#fff; color:#6b7280; font:bold 12px Arial,sans-serif; cursor:pointer; } .ub.on { background:var(--red); color:#fff; border-color:var(--red); }
   .hot { background:var(--red); color:#fff; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:bold; } .li.hotrow { background:#fef2f2; margin:0 -8px; padding-left:8px; padding-right:8px; border-radius:8px; }
+  .sc { display:block; margin:0 0 10px; text-align:center; color:#fff; scroll-margin-top:84px; } .sc.busy { opacity:.5; pointer-events:none; } #cam { position:absolute; width:1px; height:1px; padding:0; opacity:0; pointer-events:none; }
   a.btn, a.btn2 { flex:1; text-align:center; text-decoration:none; min-width:120px; } .ed { background:#fef3c7; color:#78350f; display:flex; justify-content:space-between; align-items:center; gap:10px; }
   @media (max-width:480px) { .r1 { flex-wrap:wrap; } .nm { flex:1 1 100%; } .li .nm { flex:1; } .boxes { width:100%; justify-content:space-between; } .qty button { width:34px; } .qty input { width:54px; } }
 </style>
@@ -82,7 +83,8 @@
       <label id="rmL"></label><textarea id="remark" rows="2" maxlength="300"></textarea>
     </div>
     <div class="card"><h2 data-i="items"></h2>
-      <input id="q" data-p="search" oninput="draw()">
+      <label class="btn sc" id="scB" for="cam">📷 <span data-i="scan"></span></label><input type="file" id="cam" accept="image/*" capture="environment" onchange="scanPic(this)"><canvas id="cv" hidden></canvas><div id="scM" role="status"></div>
+      <input id="q" data-p="search" oninput="$('scM').innerHTML='';draw()">
       <div class="chips" id="chips"></div>
       <div id="list"></div>
       <label data-i="other"></label>
@@ -91,6 +93,7 @@
   </div>
   <div id="pF" class="hide"><div class="chips" id="fchips"></div><div id="forms"></div></div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <div class="bar hide" id="bar"><b id="count"></b><button type="button" class="btn" id="go" onclick="review()" data-i="submit"></button></div>
 <div class="modal hide" id="modal"><div class="box"><h3 id="mT"></h3><div id="mB"></div><div class="acts"><button type="button" class="btn2" id="mN"></button><button type="button" class="btn" id="mY"></button></div></div></div>
 <script>
@@ -122,6 +125,10 @@
   for (var xl in X) for (var xk in X[xl]) T[xl][xk] = X[xl][xk];
   ['en', 'zh', 'my'].forEach(function (l) { T[l].have = 'PHYSICAL STOCK'; T[l].oq = 'ORDER QTY'; T[l].un = 'UNIT'; T[l].note = 'REMARK'; T[l].bal = 'SYSTEM BALANCE'; });   
   T.en.noPh = 'Fill in PHYSICAL STOCK for: {n}'; T.zh.noPh = '请填写 PHYSICAL STOCK（实际数量）：{n}'; T.my.noPh = 'PHYSICAL STOCK (တကယ့်လက်ကျန်) ဖြည့်ပါ: {n}';
+  X = { en:{ scan:'Scan QR / barcode', scR:'Reading code…', scF:'Found: {n}', scN:'Could not read the code. Move closer, make sure it is bright and sharp, then try again, or type the code.', scX:'Code read, but this item is not in the re-order list: {n}', scI:'Cannot open the photo. Try again.' },
+    zh:{ scan:'扫描二维码 / 条码', scR:'正在读取…', scF:'找到：{n}', scN:'无法读取。请靠近一点，确保光线充足、画面清晰后再试，或手动输入编号。', scX:'已读取，但不在补货清单中：{n}', scI:'无法打开照片，请重试。' },
+    my:{ scan:'QR / ဘားကုဒ် စကန်ဖတ်ရန်', scR:'ကုဒ်ဖတ်နေသည်…', scF:'တွေ့ပြီ: {n}', scN:'ကုဒ်ဖတ်၍မရပါ။ နီးနီးကပ်ပြီး အလင်းရောင်ကောင်းကောင်း၊ ကြည်ကြည်လင်လင်ဖြင့် ထပ်ရိုက်ပါ — သို့မဟုတ် ကုဒ်ကို ရိုက်ထည့်ပါ။', scX:'ကုဒ်ဖတ်ပြီးသော်လည်း ပစ္စည်းစာရင်းထဲ မရှိပါ: {n}', scI:'ဓာတ်ပုံဖွင့်၍မရပါ။ ထပ်ကြိုးစားပါ။' } };
+  for (var sl in X) for (var sk in X[sl]) T[sl][sk] = X[sl][sk];
   var EDIT = null;   
   var LANG = 'en', SES = null, D = null, TYPE = '', VIEW = 'all', TAB = '', FV = '', SEL = {}, OTHER = [], busy = false;
   function $(i) { return document.getElementById(i); }
@@ -203,6 +210,40 @@
   function setH(k, v) { var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s.h = v; if (v !== '') $('r-' + k).classList.remove('miss'); }
   function step(k, d) { var q = Math.max(0, ((SEL[k] && SEL[k].q) || 0) + d); $('r-' + k).querySelector('.qty input').value = q || ''; setQ(k, q); }
   function cnt() { var n = picked().length; $('count').textContent = t('count', { n: n }); var c = $('chips').lastChild; if (c) c.textContent = t('sel') + ' (' + n + ')'; }
+  var ZR = null;
+  function scMsg(c, s) { $('scM').innerHTML = '<div class="msg ' + c + '">' + esc(s) + '</div>'; }
+  function codeOf(x) { var m = String(x || '').toUpperCase().trim().match(/ITEM\s*-?\s*(\d{1,4})(?!\d)|^(\d{1,4})$/); return m ? 'ITEM-' + ('0000' + (m[1] || m[2])).slice(-4) : ''; }
+  function zx() {
+    var Z = window.ZXing; if (ZR || !Z) return ZR;
+    var h = new Map(), F = Z.BarcodeFormat; h.set(Z.DecodeHintType.TRY_HARDER, true); h.set(Z.DecodeHintType.POSSIBLE_FORMATS, [F.QR_CODE, F.CODE_128, F.CODE_39, F.EAN_13]);
+    ZR = new Z.MultiFormatReader(); ZR.setHints(h); return ZR;
+  }
+  async function readCode(file) {
+    var u = URL.createObjectURL(file), im = new Image(), cv = $('cv'), c = cv.getContext('2d', { willReadFrequently: true }), det = null, any = '';
+    try {
+      await new Promise(function (ok, no) { im.onload = ok; im.onerror = no; im.src = u; });
+      try { if ('BarcodeDetector' in window) det = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] }); } catch (e) {}
+      var W = im.naturalWidth, H = im.naturalHeight, S = [[1400, 0], [900, 0], [1400, 1], [2200, 0], [3200, 0]];
+      for (var i = 0; i < S.length; i++) {
+        var s = Math.min(1, S[i][0] / Math.max(W, H)), w = Math.round(W * s), h = Math.round(H * s);
+        if (S[i][1]) { cv.width = h; cv.height = w; c.save(); c.translate(h, 0); c.rotate(Math.PI / 2); c.drawImage(im, 0, 0, w, h); c.restore(); } else { cv.width = w; cv.height = h; c.drawImage(im, 0, 0, w, h); }
+        if (det) try { var r = await det.detect(cv), g = r.filter(function (x) { return codeOf(x.rawValue); })[0]; if (g) return g.rawValue; if (r[0]) any = any || r[0].rawValue; } catch (e) {}
+        var R = zx(), Z = window.ZXing;
+        if (R) for (var b = 0; b < 2; b++) try { var x = R.decode(new Z.BinaryBitmap(new Z[b ? 'GlobalHistogramBinarizer' : 'HybridBinarizer'](new Z.HTMLCanvasElementLuminanceSource(cv)))).getText(); if (codeOf(x)) return x; any = any || x; } catch (e) {}
+      }
+      return any;
+    } finally { URL.revokeObjectURL(u); }
+  }
+  async function scanPic(el) {
+    var f = el.files && el.files[0]; if (!f || !D) return;
+    $('scB').classList.add('busy'); scMsg('ed', t('scR'));
+    try {
+      var x = await readCode(f), k = codeOf(x), i = k && find(k);
+      if (!x) scMsg('err', t('scN')); else if (!i) scMsg('err', t('scX', { n: k || x }));
+      else { scMsg('ok', t('scF', { n: i.name })); $('q').value = k; draw(); $('scB').scrollIntoView({ block: 'start' }); var p = $('r-' + k).querySelector('.ph'); p.focus({ preventScroll: true }); p.select(); }
+    } catch (e) { scMsg('err', t('scI')); }
+    el.value = ''; $('scB').classList.remove('busy');
+  }
   function addOther() {
     var n = $('oth').value.trim(); if (!n) return;
     var k = 'OTHER' + (OTHER.length + 1); OTHER.push({ code: k, name: n, bal: '', min: '', low: false }); SEL[k] = { q: 1, u: 'PCS', h: '', n: '' }; $('oth').value = ''; view('sel');
