@@ -1,0 +1,32 @@
+# MKA PO CHECK – proses PO baru secara automatik (sorok harga + clean copy untuk warehouse)
+# Jalan setiap 15 minit (lepas PO Check scan folder PO). Boleh juga tekan "Run workflow" bila-bila masa.
+name: PO auto-process
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [po-new]
+
+concurrency:
+  group: po-auto
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container: mcr.microsoft.com/playwright:v1.49.1-jammy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: robot
+      - name: Process new POs
+        working-directory: robot
+        env:
+          PO_ADMIN_PIN: ${{ secrets.PO_ADMIN_PIN }}
+        run: |
+          npm init -y > /dev/null
+          npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null
+          node po-auto.js
