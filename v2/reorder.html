@@ -62,6 +62,7 @@
   .box { background:#fff; border-radius:14px; max-width:480px; width:100%; padding:18px; max-height:86vh; overflow:auto; } .box h3 { margin:0 0 8px; color:var(--b); }
   .ub { margin-top:6px; padding:6px 11px; border-radius:16px; border:1px solid #d1d5db; background:#fff; color:#6b7280; font:bold 12px Arial,sans-serif; cursor:pointer; } .ub.on { background:var(--red); color:#fff; border-color:var(--red); }
   .hot { background:var(--red); color:#fff; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:bold; } .li.hotrow { background:#fef2f2; margin:0 -8px; padding-left:8px; padding-right:8px; border-radius:8px; }
+  .nx { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 14px; } .nx .btn, .nx .btn2 { margin:0; padding:13px 6px; text-align:center; font-size:15px; } .nx label.btn { color:#fff; } .missq .qty input { border:2px solid var(--red); background:#fef2f2; } .hotb { background:var(--red); color:#fff; font-weight:bold; border-radius:10px; padding:10px 12px; margin:8px 0; } #q { scroll-margin-top:84px; }
   .sc { display:block; margin:0 0 10px; text-align:center; color:#fff; scroll-margin-top:84px; } .sc.busy { opacity:.5; pointer-events:none; } #cam { position:absolute; width:1px; height:1px; padding:0; opacity:0; pointer-events:none; }
   a.btn, a.btn2 { flex:1; text-align:center; text-decoration:none; min-width:120px; } .ed { background:#fef3c7; color:#78350f; display:flex; justify-content:space-between; align-items:center; gap:10px; }
   @media (max-width:480px) { .r1 { flex-wrap:wrap; } .nm { flex:1 1 100%; } .li .nm { flex:1; } .boxes { width:100%; justify-content:space-between; } .qty button { width:34px; } .qty input { width:54px; } }
@@ -129,6 +130,9 @@
     zh:{ scan:'扫描二维码 / 条码', scR:'正在读取…', scF:'找到：{n}', scN:'无法读取。请靠近一点，确保光线充足、画面清晰后再试，或手动输入编号。', scX:'已读取，但不在补货清单中：{n}', scI:'无法打开照片，请重试。' },
     my:{ scan:'QR / ဘားကုဒ် စကန်ဖတ်ရန်', scR:'ကုဒ်ဖတ်နေသည်…', scF:'တွေ့ပြီ: {n}', scN:'ကုဒ်ဖတ်၍မရပါ။ နီးနီးကပ်ပြီး အလင်းရောင်ကောင်းကောင်း၊ ကြည်ကြည်လင်လင်ဖြင့် ထပ်ရိုက်ပါ — သို့မဟုတ် ကုဒ်ကို ရိုက်ထည့်ပါ။', scX:'ကုဒ်ဖတ်ပြီးသော်လည်း ပစ္စည်းစာရင်းထဲ မရှိပါ: {n}', scI:'ဓာတ်ပုံဖွင့်၍မရပါ။ ထပ်ကြိုးစားပါ။' } };
   for (var sl in X) for (var sk in X[sl]) T[sl][sk] = X[sl][sk];
+  X = { en:{ nxS:'Scan next item', nxL:'Choose from list', rm:'Remove', noQ:'Fill in ORDER QTY for: {n}', dupS:'Already in this order: {n}', hotB:'URGENT: {n} item(s)' }, zh:{ nxS:'扫描下一个', nxL:'从清单选择', rm:'移除', noQ:'请填写 ORDER QTY：{n}', dupS:'已在此单中：{n}', hotB:'紧急：{n} 项' }, my:{ nxS:'နောက်ပစ္စည်း စကန်ဖတ်ရန်', nxL:'စာရင်းမှ ရွေးရန်', rm:'ဖယ်ရှားရန်', noQ:'ORDER QTY ဖြည့်ပါ: {n}', dupS:'ဤအော်ဒါတွင် ရှိပြီးသား: {n}', hotB:'အရေးပေါ်: {n} ခု' } };
+  for (var nl in X) for (var nk in X[nl]) T[nl][nk] = X[nl][nk];
+  var SEQ = 0;   
   var EDIT = null;   
   var LANG = 'en', SES = null, D = null, TYPE = '', VIEW = 'all', TAB = '', FV = '', SEL = {}, OTHER = [], busy = false;
   function $(i) { return document.getElementById(i); }
@@ -166,15 +170,16 @@
   function edUi() { $('edBar').classList.toggle('hide', !EDIT); $('edT').textContent = EDIT ? t('edT', { no: EDIT.no }) + (EDIT.status === 'APPROVED' ? ' · ' + t('edA') : '') : ''; $('go').textContent = t(EDIT ? 'save' : 'submit'); }
   function names(v) { var L = D.names.slice(); if (v && L.indexOf(v) < 0) L.unshift(v); $('by').innerHTML = L.map(function (n) { return '<option' + (n === v ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); }
   function meName() { var k = D.me.name.toUpperCase(); return D.names.filter(function (n) { return n.toUpperCase() === k; })[0] || D.me.name; }
-  function blank() { EDIT = null; SEL = {}; OTHER = []; $('remark').value = ''; $('q').value = ''; $('fdate').value = D.today; $('need').value = D.today; VIEW = 'all'; names(meName()); setType('DAILY'); edUi(); }
+  function blank() { EDIT = null; SEQ = 0; SEL = {}; OTHER = []; $('remark').value = ''; $('q').value = ''; $('fdate').value = D.today; $('need').value = D.today; VIEW = 'all'; names(meName()); setType('DAILY'); edUi(); }
   function stopEdit() { blank(); tab('F'); }
   function iso(d) { var p = String(d || '').split('/'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : D.today; }
   function startEdit(no) {
     if (busy) return; var f = D.forms.filter(function (x) { return x.no === no; })[0]; if (!f) return;
     blank(); EDIT = f;
-    f.items.forEach(function (i) {
+    SEQ = f.items.length;
+    f.items.forEach(function (i, x) {
       var k = i.code; if (!D.items.some(function (x) { return x.code === k; })) { k = 'OTHER' + (OTHER.length + 1); OTHER.push({ code: k, name: i.name, bal: '', min: '', low: false }); }
-      SEL[k] = { q: f.status === 'APPROVED' && i.aqty > 0 ? i.aqty : i.qty, u: i.unit, h: i.have, n: i.note, g: i.urg };
+      SEL[k] = { q: f.status === 'APPROVED' && i.aqty > 0 ? i.aqty : i.qty, u: i.unit, h: i.have, n: i.note, g: i.urg, t: SEQ - x };
     });
     $('fdate').value = iso(f.date); if (f.need) $('need').value = iso(f.need); $('remark').value = f.remark; names(f.by); setType('DAILY'); VIEW = 'sel'; edUi(); tab('N'); window.scrollTo(0, 0);
   }
@@ -187,26 +192,32 @@
   }
   function allItems() { return D.items.concat(OTHER); }
   function find(k) { return allItems().filter(function (i) { return i.code === k; })[0]; }
-  function picked() { return allItems().filter(function (i) { return SEL[i.code] && SEL[i.code].q > 0; }); }
+  function isOn(k) { var s = SEL[k]; return !!s && (s.q > 0 || !!s.a); }
+  function picked() { return allItems().filter(function (i) { return isOn(i.code); }).sort(function (a, b) { return (SEL[b.code].t || 0) - (SEL[a.code].t || 0); }); }
+  function hotTop(L) { return L.filter(function (i) { return SEL[i.code].g; }).concat(L.filter(function (i) { return !SEL[i.code].g; })); }
+  function hotBar(n) { return n ? '<div class="hotb">⚡ ' + esc(t('hotB', { n: n })) + '</div>' : ''; }
+  function drop(k) { delete SEL[k]; OTHER = OTHER.filter(function (o) { return o.code !== k; }); draw(); }
+  function pick() { view('all'); $('q').scrollIntoView({ block: 'start' }); $('q').focus({ preventScroll: true }); }
+  function nextBar() { return '<div class="nx"><label class="btn" for="cam">📷 ' + esc(t('nxS')) + '</label><button type="button" class="btn2" onclick="pick()">＋ ' + esc(t('nxL')) + '</button></div>'; }
   function draw() {
     if (!D) return;
     var q = $('q').value.trim().toLowerCase(), sel = picked();
     $('chips').innerHTML = [['all', D.items.length], ['sel', sel.length]].map(function (c) { return '<button type="button" class="chip' + (!q && VIEW === c[0] ? ' on' : '') + '" onclick="view(\'' + c[0] + '\')">' + esc(t(c[0])) + ' (' + c[1] + ')</button>'; }).join('');
-    var L = q ? allItems().filter(function (i) { return q.split(/\s+/).every(function (w) { return (i.name + ' ' + i.code).toLowerCase().indexOf(w) >= 0; }); }) : VIEW === 'sel' ? sel : allItems();
-    $('list').innerHTML = L.length ? L.map(row).join('') : '<div class="empty">' + esc(t('none')) + '</div>';
+    var L = q ? allItems().filter(function (i) { return q.split(/\s+/).every(function (w) { return (i.name + ' ' + i.code).toLowerCase().indexOf(w) >= 0; }); }) : VIEW === 'sel' ? sel : sel.concat(allItems().filter(function (i) { return !isOn(i.code); }));
+    $('list').innerHTML = L.length ? L.map(function (i, x) { return row(i) + (!x && !q && VIEW === 'sel' ? nextBar() : ''); }).join('') : '<div class="empty">' + esc(t('none')) + '</div>';
     cnt();
   }
   function row(i) {
-    var s = SEL[i.code] || {}, on = s.q > 0, k = i.code, o = onOrder(k), oth = /^OTHER/.test(k);
+    var s = SEL[i.code] || {}, on = isOn(i.code), k = i.code, o = onOrder(k), oth = /^OTHER/.test(k);
     return '<div class="it' + (on ? ' on' : '') + '" id="r-' + k + '"><div class="r1"><div class="nm"><b>' + esc(i.name) + '</b><div class="meta">' + (oth ? '' : esc(k)) +
       (i.bal !== '' ? ' · <span class="' + (i.low ? 'low' : '') + '">' + esc(t('bal')) + ' ' + i.bal + (i.min !== '' ? ' (' + esc(t('min')) + ' ' + i.min + ')' : '') + (i.low ? ' ' + esc(t('lowTag')) : '') + '</span>' : '') +
-      (o ? '<br><span class="dup">' + esc(t('dup', o)) + '</span>' : '') + '</div><button type="button" class="ub' + (on && s.g ? ' on' : '') + '" aria-pressed="' + !!(on && s.g) + '" onclick="urg(\'' + k + '\')">⚡ ' + esc(t('urg')) + '</button></div>' +
+      (o ? '<br><span class="dup">' + esc(t('dup', o)) + '</span>' : '') + '</div><button type="button" class="ub' + (on && s.g ? ' on' : '') + '" aria-pressed="' + !!(on && s.g) + '" onclick="urg(\'' + k + '\')">⚡ ' + esc(t('urg')) + '</button>' + (VIEW === 'sel' && on ? ' <button type="button" class="ub" onclick="drop(\'' + k + '\')">✕ ' + esc(t('rm')) + '</button>' : '') + '</div>' +
       '<div class="boxes"><div class="bx"><span>' + esc(t('have')) + '</span><input class="ph" type="number" inputmode="numeric" min="0" aria-label="' + esc(t('have')) + '" value="' + esc(s.h == null ? '' : s.h) + '" oninput="setH(\'' + k + '\',this.value)"></div><div class="bx"><span>' + esc(t('oq')) + '</span><div class="qty"><button type="button" aria-label="-" onclick="step(\'' + k + '\',-1)">−</button><input type="number" inputmode="numeric" min="0" aria-label="Qty" placeholder="0" value="' + (s.q || '') + '" oninput="setQ(\'' + k + '\',this.value)"><button type="button" aria-label="+" onclick="step(\'' + k + '\',1)">+</button></div><span class="ul">' + esc(t('un')) + '</span><select class="un" aria-label="Unit" onchange="setF(\'' + k + '\',\'u\',this.value)">' + D.units.map(function (u) { return '<option' + (u === (s.u || 'PCS') ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></div></div></div>' +
       '<div class="ex"><label>' + esc(t('note')) + '<input class="nt" maxlength="200" value="' + esc(s.n || '') + '" oninput="setF(\'' + k + '\',\'n\',this.value)"></label></div></div>';
   }
   function setF(k, f, v) { var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s[f] = v; }
   function view(v) { VIEW = v; $('q').value = ''; draw(); }
-  function setQ(k, v) { var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s.q = Math.max(0, Number(v) || 0); var r = $('r-' + k); if (!(s.q > 0)) { s.g = false; r.querySelector('.ub').classList.remove('on'); } r.classList.toggle('on', s.q > 0); cnt(); }
+  function setQ(k, v) { var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s.q = Math.max(0, Number(v) || 0); if (s.q > 0) { if (!s.t) s.t = ++SEQ; $('r-' + k).classList.remove('missq'); } var r = $('r-' + k); if (!(s.q > 0)) { s.g = false; r.querySelector('.ub').classList.remove('on'); } r.classList.toggle('on', isOn(k)); cnt(); }
   function setH(k, v) { var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s.h = v; if (v !== '') $('r-' + k).classList.remove('miss'); }
   function step(k, d) { var q = Math.max(0, ((SEL[k] && SEL[k].q) || 0) + d); $('r-' + k).querySelector('.qty input').value = q || ''; setQ(k, q); }
   function cnt() { var n = picked().length; $('count').textContent = t('count', { n: n }); var c = $('chips').lastChild; if (c) c.textContent = t('sel') + ' (' + n + ')'; }
@@ -240,13 +251,13 @@
     try {
       var x = await readCode(f), k = codeOf(x), i = k && find(k);
       if (!x) scMsg('err', t('scN')); else if (!i) scMsg('err', t('scX', { n: k || x }));
-      else { scMsg('ok', t('scF', { n: i.name })); $('q').value = k; draw(); $('scB').scrollIntoView({ block: 'start' }); var p = $('r-' + k).querySelector('.ph'); p.focus({ preventScroll: true }); p.select(); }
+      else { scMsg('ok', t(isOn(k) ? 'dupS' : 'scF', { n: i.name })); var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s.a = 1; s.t = ++SEQ; view('sel'); $('scB').scrollIntoView({ block: 'start' }); var p = $('r-' + k).querySelector('.ph'); p.focus({ preventScroll: true }); p.select(); }
     } catch (e) { scMsg('err', t('scI')); }
     el.value = ''; $('scB').classList.remove('busy');
   }
   function addOther() {
     var n = $('oth').value.trim(); if (!n) return;
-    var k = 'OTHER' + (OTHER.length + 1); OTHER.push({ code: k, name: n, bal: '', min: '', low: false }); SEL[k] = { q: 1, u: 'PCS', h: '', n: '' }; $('oth').value = ''; view('sel');
+    var k = 'OTHER' + (OTHER.length + 1); OTHER.push({ code: k, name: n, bal: '', min: '', low: false }); SEL[k] = { q: 1, u: 'PCS', h: '', n: '', t: ++SEQ }; $('oth').value = ''; view('sel');
   }
 
    
@@ -258,9 +269,12 @@
     if (!L.length) return msg('err', t('noItem'));
     var mi = L.filter(function (i) { var x = SEL[i.code].h; return x === '' || x == null || !(Number(x) >= 0); });
     if (mi.length) { $('q').value = ''; VIEW = 'sel'; draw(); mi.forEach(function (i) { $('r-' + i.code).classList.add('miss'); }); msg('err', t('noPh', { n: mi.map(function (i) { return i.name; }).join(', ') })); $('r-' + mi[0].code).scrollIntoView({ block: 'center' }); return; }
+    var mq = L.filter(function (i) { return !(SEL[i.code].q > 0); });
+    if (mq.length) { $('q').value = ''; VIEW = 'sel'; draw(); mq.forEach(function (i) { $('r-' + i.code).classList.add('missq'); }); msg('err', t('noQ', { n: mq.map(function (i) { return i.name; }).join(', ') })); $('r-' + mq[0].code).scrollIntoView({ block: 'center' }); return; }
+    L = hotTop(L);
     if (TYPE === 'URGENT' && !$('need').value) return msg('err', t('noNeed'));
     if (TYPE === 'URGENT' && !rm) return msg('err', t('noReason'));
-    modal(EDIT ? t('saveQ', { no: EDIT.no }) : t('cTitle'), '<p class="hint">' + esc($('fdate').value.split('-').reverse().join('/')) + ' · <b>' + esc($('by').value) + '</b></p><span class="bd ' + TYPE + '">' + esc(t(TYPE)) + '</span>' + (rm ? '<p class="hint">' + esc(rm) + '</p>' : '') + L.map(function (i) { var s = SEL[i.code]; return '<div class="li"><div class="nm">' + (s.g ? '<span class="hot">' + esc(t('urg')) + '</span> ' : '') + esc(i.name) + '<div class="meta">' + esc(t('have')) + ': <b>' + esc(s.h) + '</b>' + (s.n ? ' · ' + esc(s.n) : '') + '</div>' + '</div><div class="q">' + s.q + ' ' + esc(s.u) + '</div></div>'; }).join(''), t(EDIT ? 'save' : 'send'), function () {
+    modal(EDIT ? t('saveQ', { no: EDIT.no }) : t('cTitle'), '<p class="hint">' + esc($('fdate').value.split('-').reverse().join('/')) + ' · <b>' + esc($('by').value) + '</b></p><span class="bd ' + TYPE + '">' + esc(t(TYPE)) + '</span>' + (rm ? '<p class="hint">' + esc(rm) + '</p>' : '') + hotBar(L.filter(function (i) { return SEL[i.code].g; }).length) + L.map(function (i) { var s = SEL[i.code]; return '<div class="li"><div class="nm">' + (s.g ? '<span class="hot">' + esc(t('urg')) + '</span> ' : '') + esc(i.name) + '<div class="meta">' + esc(t('have')) + ': <b>' + esc(s.h) + '</b>' + (s.n ? ' · ' + esc(s.n) : '') + '</div>' + '</div><div class="q">' + s.q + ' ' + esc(s.u) + '</div></div>'; }).join(''), t(EDIT ? 'save' : 'send'), function () {
       $('mY').textContent = t('sending');
       var tk = SES.token, test = false; try { test = localStorage.getItem('mkaTestAll') === '1' && SES.role === 'ALL'; } catch (e) {}
       var ed = EDIT;
@@ -278,6 +292,8 @@
     $('fchips').innerHTML = S.map(function (s) { var n = D.forms.filter(function (f) { return !s || f.status === s; }).length; return '<button type="button" class="chip' + (FV === s ? ' on' : '') + '" onclick="FV=\'' + s + '\';drawForms()">' + esc(t(s || 'fAll')) + ' (' + n + ')</button>'; }).join('');
     var L = D.forms.filter(function (f) { return !FV || f.status === FV; });
     if (!FV) L = L.filter(function (f) { return f.status === 'PENDING'; }).concat(L.filter(function (f) { return f.status !== 'PENDING'; }));
+    var hf = function (f) { return (f.status === 'PENDING' || f.status === 'APPROVED') && f.items.some(function (i) { return i.urg; }); }, rk = function (f) { return (!FV && f.status !== 'PENDING' ? 2 : 0) + (hf(f) ? 0 : 1); };
+    L = L.map(function (f, x) { return [rk(f), x, f]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (a) { return a[2]; });
     $('forms').innerHTML = L.length ? L.map(card).join('') : '<div class="empty">' + esc(t('noForm')) + '</div>';
   }
   function card(f) {
@@ -289,7 +305,7 @@
     a += '<div class="acts"><button type="button" class="btn2" onclick="pdf(\'' + f.no + '\')">📄 ' + esc(t('pdf')) + '</button>' + ((f.status === 'PENDING' && (f.mine || D.appr)) || (f.status === 'APPROVED' && D.appr) ? '<button type="button" class="btn2" onclick="startEdit(\'' + f.no + '\')">✏️ ' + esc(t('edit')) + '</button>' : '') + '</div>';
     return '<div class="f ' + f.status + '" id="f-' + f.no + '"><div class="hd"><span>' + esc(f.no) + ' <span class="bd ' + f.type + '">' + esc(t(f.type)) + '</span></span><span class="bd ' + f.status + '">' + esc(t(f.status)) + '</span></div>' +
       '<div class="meta">' + esc(t('date')) + ' <b>' + esc(f.date) + '</b> · ' + esc(t('by')) + ' <b>' + esc(f.by) + '</b> · ' + esc(f.at) + (f.need ? ' · ' + esc(t('need')) + ' <b>' + esc(f.need) + '</b>' : '') + '</div>' + (f.remark ? '<div class="meta">💬 ' + esc(f.remark) + '</div>' : '') + (f.edit ? '<div class="meta">✏️ ' + esc(t('edBy')) + ': ' + esc(f.edit.replace(/:\d\d$/, '')) + '</div>' : '') +
-      '<div>' + f.items.map(function (i, k) {
+      (f.status === 'PENDING' || f.status === 'APPROVED' ? hotBar(f.items.filter(function (i) { return i.urg; }).length) : '') + '<div>' + f.items.map(function (i, k) {
         var m = []; if (i.bal !== '') m.push(t('bal') + ' ' + i.bal + (i.min !== '' ? ' (' + t('min') + ' ' + i.min + ')' : ''));  if (i.note) m.push('📝 ' + i.note);
         var q = can ? '<input type="number" inputmode="numeric" min="0" class="aq" aria-label="Qty" value="' + i.qty + '"><div class="meta">' + esc(t('ask')) + ' ' + i.qty + ' ' + esc(i.unit) + '</div>' : (i.aqty !== '' && i.aqty !== i.qty && f.status !== 'REJECTED' ? '<s>' + i.qty + '</s> ' + i.aqty : i.qty) + ' ' + esc(i.unit);
         return '<div class="li' + (i.urg ? ' hotrow' : '') + '"><div class="nm">' + (i.urg ? '<span class="hot">' + esc(t('urg')) + '</span> ' : '') + esc(i.name) + '<div class="meta cmp">' + (i.have !== '' ? '<b>' + esc(t('have')) + ' ' + esc(i.have) + '</b>' + (m.length ? ' · ' : '') : '') + esc(m.join(' · ')) + '</div></div><div class="q">' + q + '</div></div>'; }).join('') + '</div>' +
