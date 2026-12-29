@@ -502,9 +502,11 @@ function loadSync(){var el=$('syncBox');if(!el)return;
     var h='<div class="card"><div class="row"><div style="flex:1"><b style="font-size:22px">'+list.length+'</b> new PO not processed</div><button class="btn bp" id="syncAll" onclick="syncAll()" '+(list.length?'':'disabled')+'>⚡ Process all</button></div><div id="syncLog" class="pos" style="margin-top:8px"></div></div>';
     h+='<div id="admList">'+list.map(function(p){return '<div class="po NEW" id="a_'+p.id+'"><div class="pom"><div class="pon">'+esc(p.po)+'</div><div class="pos">'+esc(p.supplier)+' · '+esc(p.sc)+' · '+esc(p.date)+'</div><div class="pos" id="s_'+p.id+'"></div></div><button class="btn bs mini" onclick="processOne(\''+p.id+'\',true)">Process</button></div>'}).join('')+'</div>';
     h+='<div class="card"><b>Re-process an existing PO</b><div class="pos">Type PO no:</div><div class="row" style="margin-top:8px"><input id="rpo" class="inp" placeholder="PO-1126-242"><button class="btn bs" onclick="reprocess()">Go</button></div></div>';
-    el.innerHTML='<div id="probBox"></div>'+h;loadProbs()}).catch(function(e){el.innerHTML='<div class="card">⚠ '+esc(e)+'</div>';if(/PIN/.test(e))ADMIN.pin=''})}
+    el.innerHTML='<div id="probBox"></div>'+h;loadProbs();
+    var pend=false;try{pend=localStorage.getItem('pcSyncRun')==='1'}catch(e){}
+    if(pend&&list.length){$('syncLog').innerHTML='<b>▶ Continuing unfinished processing…</b>';setTimeout(function(){syncAll(true)},800)}else if(!list.length){try{localStorage.removeItem('pcSyncRun')}catch(e){}}}).catch(function(e){el.innerHTML='<div class="card">⚠ '+esc(e)+'</div>';if(/PIN/.test(e))ADMIN.pin=''})}
 function loadProbs(){var b=$('probBox');if(!b)return;run('api_adminProblems',ADMIN.pin).then(function(l){ADMIN.probs=l;
-  if(!l.length){b.innerHTML='<div class="card" style="color:#047857;font-weight:600">✅ Tiada PO bermasalah</div>';return}
+  if(!l.length){b.innerHTML='<div class="card" style="color:#047857;font-weight:600">✅ No problem POs</div>';return}
   var ic={review:'🔍',po:'📝',file:'📄'};
   b.innerHTML='<div class="card" style="border:2px solid #F59E0B"><b>⚠ PO bermasalah ('+l.length+')</b><div class="pos" style="white-space:normal">Betulkan nama fail di Drive (app akan baca semula dalam 15 minit), atau Abaikan.</div><div style="margin-top:8px">'+l.map(function(x,i){
     return '<div class="po PENDING" style="cursor:default"><div class="pom"><div class="pon" style="font-size:14px">'+ic[x.kind]+' '+esc(x.title)+'</div><div class="pos" style="white-space:normal">'+esc(x.sub)+'</div><div class="note" style="white-space:normal">'+esc(x.why)+'</div><div class="row" style="margin-top:6px;flex-wrap:wrap">'+
@@ -590,9 +592,16 @@ function makePdf(id){var b=$('pdfBtn');b.disabled=true;b.textContent='⏳ '+t('m
   .catch(function(e){b.disabled=false;b.textContent='📄 PDF / WhatsApp';toast('⚠ '+e,4000)})}
 function reprocess(){var q=$('rpo').value.trim();if(!q)return;run('api_search',{po:q}).then(function(l){if(!l.length){toast('Not found');return}
   var h='<h3>Re-process</h3>'+l.map(function(p){return '<div class="po '+p.status+'"><div class="pom"><div class="pon">'+esc(p.po)+'</div><div class="pos">'+esc(p.supplier)+' · '+esc(p.status)+'</div><div class="pos" id="s_'+p.id+'"></div></div><button class="btn bp mini" onclick="processOne(\''+p.id+'\',true)">Process</button></div>'}).join('')+'<button class="btn bs" style="width:100%" onclick="closeModal()">Close</button>';openModal(h)})}
-async function syncAll(){var b=$('syncAll');b.disabled=true;var ok=0,bad=0;
-  for(var i=0;i<ADMIN.list.length;i++){$('syncLog').textContent='Processing '+(i+1)+' / '+ADMIN.list.length+' ...';
+/* Process all: skrin kekal hidup (Wake Lock) + kalau terhenti, sambung sendiri bila buka semula */
+var WL=null,SYNC_RUN=false;
+async function wlOn(){try{if('wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',function(){WL=null})}}catch(e){}}
+function wlOff(){try{if(WL)WL.release()}catch(e){}WL=null}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&SYNC_RUN)wlOn()});
+async function syncAll(auto){if(SYNC_RUN)return;var b=$('syncAll');if(!auto&&(!b||b.disabled))return;if(b)b.disabled=true;SYNC_RUN=true;var ok=0,bad=0,n=ADMIN.list.length;
+  try{localStorage.setItem('pcSyncRun','1')}catch(e){}wlOn();
+  for(var i=0;i<n;i++){$('syncLog').innerHTML='<b>Processing '+(i+1)+' / '+n+' ...</b><br><span style="color:#B45309;font-weight:600">⚠️ Keep this app open until done – the screen will stay on. If it stops, it continues automatically next time you open Purchase.</span>';
     try{await processOne(ADMIN.list[i].id,false);ok++}catch(e){bad++}}
+  try{localStorage.removeItem('pcSyncRun')}catch(e){}wlOff();SYNC_RUN=false;
   $('syncLog').textContent='Done ✓ '+ok+' ok'+(bad?' · '+bad+' failed':'');refreshCounts()}
 async function processOne(id,showPreview){var s=$('s_'+id);if(s)s.textContent='⏳ processing...';
   try{var r=await redactPdf(id);
