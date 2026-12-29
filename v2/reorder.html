@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MKA – Re-order Form</title><script src="mka-bridge.js"></script>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --b:#15803d; --g:#5f6b63; --bd:#cfe3d5; --red:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { font-family:Arial,Helvetica,"Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif; margin:0; color:#1f2a22; background:#eef6f0; padding-bottom:96px; min-height:100vh; }
+  header { background:#fff; border-bottom:4px solid var(--b); padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  header h1 { margin:0; font-size:20px; color:var(--b); } header .sub { color:var(--g); font-size:13px; margin-top:3px; }
+  header select { width:auto; padding:8px; font-size:14px; }
+  main { max-width:960px; margin:0 auto; padding:14px 12px; }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .tabs button { padding:13px 8px; border-radius:12px; border:1px solid var(--bd); background:#fff; font:bold 15px Arial,sans-serif; color:var(--g); cursor:pointer; }
+  .tabs button.on { background:var(--b); color:#fff; border-color:var(--b); }
+  .n { display:inline-block; min-width:22px; padding:2px 6px; border-radius:11px; background:var(--red); color:#fff; font-size:12px; margin-left:4px; }
+  .card { background:#fff; border-radius:14px; padding:16px; margin-bottom:14px; border:1px solid var(--bd); }
+  .card h2 { margin:0 0 8px; font-size:16px; color:var(--b); }
+  .hint { color:var(--g); font-size:13px; margin:6px 0 0; line-height:1.4; }
+  label { display:block; font-size:13px; font-weight:bold; color:#2f5f3e; margin:12px 0 4px; }
+  label.rq::after { content:' *'; color:var(--red); }
+  input, select, textarea { width:100%; padding:11px; border:1px solid var(--bd); border-radius:10px; font-size:16px; background:#fff; font-family:inherit; color:inherit; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--b); }
+  .hide { display:none !important; }
+  .types { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .types button { padding:14px 8px; border-radius:12px; border:2px solid var(--bd); background:#fff; font:bold 16px Arial,sans-serif; cursor:pointer; color:inherit; }
+  .types small { display:block; font-weight:normal; font-size:12px; color:var(--g); margin-top:3px; }
+  .types .d.on { border-color:var(--b); background:#dcfce7; } .types .u.on { border-color:var(--red); background:#fde2e2; }
+  .chips { display:flex; gap:8px; margin:10px 0; flex-wrap:wrap; }
+  .chip { padding:9px 13px; border-radius:20px; border:1px solid var(--bd); background:#fff; font:14px Arial,sans-serif; cursor:pointer; color:inherit; }
+  .chip.on { background:var(--b); color:#fff; border-color:var(--b); }
+  .it { border:1px solid #dfece3; border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .it.on { background:#ecfdf1; border-color:var(--b); }
+  .r1 { display:flex; align-items:center; gap:10px; } .nm { flex:1; min-width:0; } .nm b { display:block; font-size:15px; overflow-wrap:anywhere; }
+  .meta { font-size:12px; color:var(--g); margin-top:3px; line-height:1.5; }
+  .low { color:var(--red); font-weight:bold; } .dup { color:#92400e; background:#fef3c7; border-radius:6px; padding:1px 6px; display:inline-block; }
+  .qty { display:flex; align-items:center; gap:4px; flex:none; }
+  .qty button { width:38px; height:40px; border-radius:10px; border:1px solid var(--bd); background:#fff; color:var(--b); font-size:20px; font-weight:bold; cursor:pointer; }
+  .qty input { width:62px; text-align:center; padding:8px 2px; font-weight:bold; }
+  .boxes { display:flex; gap:12px; flex:none; align-items:flex-start; } .bx .ul { margin-top:8px; } .un { padding:8px; height:40px; font-size:15px; } .bx > span { display:block; font-size:11px; font-weight:bold; color:#2f5f3e; margin-bottom:4px; text-align:center; white-space:nowrap; }
+  .ph { width:104px; height:40px; text-align:center; padding:8px 4px; font-weight:bold; background:#fffbeb; border-color:#e5c76b; } .miss .ph { border:2px solid var(--red); background:#fef2f2; }
+  .ex label { margin:0; font-size:11px; } .ex label input, .ex label select { margin-top:4px; font-weight:normal; color:#1f2a22; } .cmp b { color:#1f2a22; } .nm .meta b { display:inline; font-size:inherit; } .ex { display:grid; grid-template-columns:1fr; gap:8px; margin-top:8px; } .ex input, .ex select { padding:9px 8px; font-size:14px; }
+  .addb, .btn2 { padding:12px; border-radius:10px; border:1px solid var(--b); background:#fff; color:var(--b); font:bold 15px Arial,sans-serif; cursor:pointer; }
+  .oth { display:grid; grid-template-columns:1fr auto; gap:8px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bd); padding:12px 16px; display:flex; gap:12px; align-items:center; justify-content:center; z-index:6; }
+  .bar b { color:var(--b); }
+  .btn { background:var(--b); color:#fff; border:0; padding:13px 20px; border-radius:12px; font:bold 16px Arial,sans-serif; cursor:pointer; }
+  .btn.red { background:#fff; color:var(--red); border:1px solid var(--red); } .btn:disabled, .btn2:disabled { opacity:.5; }
+  .msg { padding:12px; border-radius:12px; margin-bottom:12px; font-size:15px; } .ok { background:#dcfce7; color:#14532d; } .err { background:#fde2e2; color:#7f1d1d; }
+  .f { border:1px solid var(--bd); border-left:6px solid #9ca3af; border-radius:12px; background:#fff; padding:14px; margin-bottom:12px; }
+  .f.PENDING { border-left-color:#f59e0b; } .f.APPROVED { border-left-color:var(--b); } .f.ORDERED { border-left-color:#2563eb; } .f.REJECTED { border-left-color:var(--red); }
+  .hd { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center; font-weight:bold; }
+  .bd { font-size:12px; font-weight:bold; padding:3px 9px; border-radius:12px; background:#e5e7eb; color:#374151; }
+  .bd.PENDING { background:#fef3c7; color:#78350f; } .bd.APPROVED, .bd.DAILY { background:#dcfce7; color:#14532d; } .bd.ORDERED { background:#dbeafe; color:#1e3a8a; } .bd.REJECTED, .bd.URGENT { background:#fde2e2; color:#7f1d1d; }
+  .li { display:flex; gap:10px; align-items:center; border-top:1px solid #e8f0ea; padding:9px 0; } .li:first-child { border-top:0; } .li .q { flex:none; text-align:right; font-weight:bold; } .li .q input { width:76px; text-align:center; padding:8px 4px; font-weight:bold; }
+  .li s { color:#9ca3af; font-weight:normal; }
+  .acts { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; } .acts > button { flex:1; min-width:120px; }
+  .empty { text-align:center; color:var(--g); padding:26px 8px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:20; }
+  .box { background:#fff; border-radius:14px; max-width:480px; width:100%; padding:18px; max-height:86vh; overflow:auto; } .box h3 { margin:0 0 8px; color:var(--b); }
+  .ub { margin-top:6px; padding:6px 11px; border-radius:16px; border:1px solid #d1d5db; background:#fff; color:#6b7280; font:bold 12px Arial,sans-serif; cursor:pointer; } .ub.on { background:var(--red); color:#fff; border-color:var(--red); }
+  .hot { background:var(--red); color:#fff; border-radius:6px; padding:2px 7px; font-size:11px; font-weight:bold; } .li.hotrow { background:#fef2f2; margin:0 -8px; padding-left:8px; padding-right:8px; border-radius:8px; }
+  a.btn, a.btn2 { flex:1; text-align:center; text-decoration:none; min-width:120px; } .ed { background:#fef3c7; color:#78350f; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  @media (max-width:480px) { .r1 { flex-wrap:wrap; } .nm { flex:1 1 100%; } .li .nm { flex:1; } .boxes { width:100%; justify-content:space-between; } .qty button { width:34px; } .qty input { width:54px; } }
+</style>
+</head>
+<body><script>if(window.MKA_BRIDGE&&MKA_BRIDGE.env==="stg")document.write('<div style="background:repeating-linear-gradient(45deg,#6d28d9,#6d28d9 12px,#7c3aed 12px,#7c3aed 24px);color:#fff;padding:8px 14px;font:700 13px/1.35 system-ui,sans-serif;text-align:center">🧪 STAGING (GitHub v2) – test version · all forms are TEST</div>')</script><script>(function(){function show(a){var o=document.getElementById("mkaAnn");if(o)o.remove();if(!a||!a.on||!a.text)return;var d=document.createElement("div");d.id="mkaAnn";d.style.cssText="background:#fff3cd;color:#664d03;padding:9px 14px;font:600 14px/1.35 system-ui,sans-serif;text-align:center;border-bottom:1px solid #ffe69c;text-transform:none";d.textContent="\ud83d\udce2 "+a.text;document.body.insertBefore(d,document.body.firstChild);}try{show(JSON.parse(localStorage.getItem("mkaAnn")||"null"))}catch(e){}google.script.run.withSuccessHandler(function(a){try{localStorage.setItem("mkaAnn",JSON.stringify(a))}catch(e){}show(a)}).withFailureHandler(function(){}).getAnnounce();})();</script><style>#mkaMenuBar,#mkaMenuBar *{text-transform:none!important;letter-spacing:normal}#mkaMenuBar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:12px;padding:13px 16px 15px;background:linear-gradient(135deg,#f05a22 0%,#ff8a3d 100%);border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(240,90,34,.28);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin-bottom:8px}#mkaMenuBar .mb-back{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#c2410c;text-decoration:none;border-radius:999px;padding:8px 16px 8px 9px;font-size:15px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .12s}#mkaMenuBar .mb-back:active{transform:scale(.95)}#mkaMenuBar .mb-back i{font-style:normal;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f05a22,#ff8a3d);color:#fff;display:grid;place-items:center;font-size:16px;line-height:1;padding-bottom:2px}#mkaMenuBar .mb-logo{width:34px;height:34px;border-radius:10px;background:#fff;padding:3px;box-shadow:0 2px 6px rgba(0,0,0,.15);flex:none}#mkaMenuBar .mb-t{color:#fff;line-height:1.15}#mkaMenuBar .mb-t b{display:block;font-size:19px;font-weight:900;letter-spacing:.3px}#mkaMenuBar .mb-t small{font-size:12.5px;font-weight:600;opacity:.92}</style><div id="mkaMenuBar"><a class="mb-back" href="home.html" target="_top" onclick="try{window.open(this.href,'_top');return false;}catch(e){}"><i>‹</i>Menu</a><img class="mb-logo" alt="MKA" src="data:image/png;base64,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"><div class="mb-t"><b>MKA Store</b><small>MKA Cabinet Design</small></div></div><script>(function(){try{var ao=location.ancestorOrigins;if(ao&&ao.length&&!/script\.google\.com$/.test(ao[ao.length-1])){var b=document.getElementById("mkaMenuBar");if(b)b.remove();}}catch(e){}})();</script><script>try{document.querySelector("#mkaMenuBar a").href="home.html"+location.search;}catch(e){}</script>
+<header><div><h1>🛒 <span data-i="title"></span></h1><div class="sub" id="who"></div></div>
+  <select id="lang" onchange="setLang(this.value)" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="my">မြန်မာ</option></select></header>
+<main>
+  <div class="tabs"><button type="button" id="tN" onclick="tab('N')"></button><button type="button" id="tF" onclick="tab('F')"></button></div>
+  <div id="msg"></div>
+  <div id="load" class="empty"></div>
+  <div id="pN" class="hide">
+    <div class="msg ed hide" id="edBar"><b id="edT"></b><button type="button" class="btn2" onclick="stopEdit()" data-i="edStop"></button></div>
+    <div class="card"><div class="types"><div><label class="rq" data-i="date" for="fdate"></label><input type="date" id="fdate"></div><div><label class="rq" data-i="req" for="by"></label><select id="by"></select></div></div></div>
+    <div class="card"><h2 data-i="type"></h2>
+      <div class="types" style="grid-template-columns:1fr"><button type="button" class="d" id="bD" onclick="setType('DAILY')"></button></div>
+      <div id="needBox"><label class="rq" data-i="need"></label><input type="date" id="need"></div>
+      <label id="rmL"></label><textarea id="remark" rows="2" maxlength="300"></textarea>
+    </div>
+    <div class="card"><h2 data-i="items"></h2>
+      <input id="q" data-p="search" oninput="draw()">
+      <div class="chips" id="chips"></div>
+      <div id="list"></div>
+      <label data-i="other"></label>
+      <div class="oth"><input id="oth" data-p="otherPh" maxlength="120"><button type="button" class="addb" onclick="addOther()" data-i="add"></button></div>
+    </div>
+  </div>
+  <div id="pF" class="hide"><div class="chips" id="fchips"></div><div id="forms"></div></div>
+</main>
+<div class="bar hide" id="bar"><b id="count"></b><button type="button" class="btn" id="go" onclick="review()" data-i="submit"></button></div>
+<div class="modal hide" id="modal"><div class="box"><h3 id="mT"></h3><div id="mB"></div><div class="acts"><button type="button" class="btn2" id="mN"></button><button type="button" class="btn" id="mY"></button></div></div></div>
+<script>
+  var T = {
+    en: { title:'RE-ORDER FORM', newT:'New order', formT:'My orders', apprT:'Orders', type:'Order type', DAILY:'DAILY', URGENT:'URGENT', dSub:'Wednesday & Friday', uSub:'Any day', need:'Needed by', remark:'Remark (optional)', reason:'Reason for urgent',
+      hintD:'Today is an order day (Wednesday / Friday).', hintO:'Today is not an order day. Use URGENT if the item cannot wait until {d}.', wed:'Wednesday', fri:'Friday',
+      items:'Items to order', search:'Search item name or code', low:'Low stock', all:'All items', sel:'Selected', bal:'Balance', min:'min', lowTag:'LOW', dup:'Already in {no} ({st}): {q}', have:'Actual count', note:'Item remark', other:'Item not in the list', otherPh:'Type item name, size, colour', add:'Add',
+      submit:'Submit', count:'{n} item(s)', noItem:'Fill in the quantity for at least one item.', noReason:'Fill in the reason for urgent.', noNeed:'Choose the date needed.', cTitle:'Send for approval?', back:'Back', send:'Send', sending:'Sending…', sent:'{no} sent. Waiting for ADMIN or THAN THAN YU to approve.',
+      loading:'Loading…', noLow:'No low stock item.', none:'No item found.', noForm:'No order here.', login:'Please open this form from MKA Store and login again.', PENDING:'Waiting approval', APPROVED:'Approved', REJECTED:'Rejected', ORDERED:'Ordered', CANCELLED:'Cancelled', fAll:'All',
+      approve:'Approve', reject:'Reject', rejWhy:'Reason for reject', apNote:'Note to warehouse (optional)', apHint:'You can change the quantity. 0 = do not order.', cancel:'Cancel order', cancelQ:'Cancel {no}?', mark:'Mark as ordered', po:'PO no. (optional)', copy:'Copy list', copied:'List copied.', by:'By', ask:'asked', own:'This is your own order. ADMIN must approve it.', done:'{no} updated.' },
+    zh: { title:'补货单', newT:'新补货单', formT:'我的补货单', apprT:'补货单', type:'补货类型', DAILY:'日常 DAILY', URGENT:'紧急 URGENT', dSub:'星期三和星期五', uSub:'任何一天', need:'需要日期', remark:'备注（可选）', reason:'紧急原因',
+      hintD:'今天是补货日（星期三 / 星期五）。', hintO:'今天不是补货日。如果不能等到{d}，请选紧急。', wed:'星期三', fri:'星期五',
+      items:'要补的物品', search:'搜索物品名称或编号', low:'库存不足', all:'全部物品', sel:'已选', bal:'库存', min:'最低', lowTag:'不足', dup:'已在 {no}（{st}）：{q}', have:'实际数量', note:'物品备注', other:'清单里没有的物品', otherPh:'输入名称、尺寸、颜色', add:'添加',
+      submit:'提交', count:'{n} 项', noItem:'请至少填写一项物品的数量。', noReason:'请填写紧急原因。', noNeed:'请选择需要日期。', cTitle:'提交审批？', back:'返回', send:'提交', sending:'提交中…', sent:'{no} 已提交，等待 ADMIN 或 THAN THAN YU 批准。',
+      loading:'加载中…', noLow:'没有库存不足的物品。', none:'找不到物品。', noForm:'没有补货单。', login:'请从 MKA Store 打开并重新登录。', PENDING:'等待批准', APPROVED:'已批准', REJECTED:'已拒绝', ORDERED:'已下单', CANCELLED:'已取消', fAll:'全部',
+      approve:'批准', reject:'拒绝', rejWhy:'拒绝原因', apNote:'给仓库的备注（可选）', apHint:'可以修改数量。0 = 不下单。', cancel:'取消补货单', cancelQ:'取消 {no}？', mark:'标记为已下单', po:'PO 编号（可选）', copy:'复制清单', copied:'清单已复制。', by:'申请人', ask:'申请', own:'这是你自己的补货单，必须由 ADMIN 批准。', done:'{no} 已更新。' },
+    my: { title:'RE-ORDER FORM', newT:'အော်ဒါအသစ်', formT:'ကျွန်ုပ်၏ အော်ဒါများ', apprT:'အော်ဒါများ', type:'အော်ဒါ အမျိုးအစား', DAILY:'ပုံမှန် DAILY', URGENT:'အရေးပေါ် URGENT', dSub:'ဗုဒ္ဓဟူးနှင့် သောကြာ', uSub:'မည်သည့်နေ့မဆို', need:'လိုအပ်သည့်ရက်', remark:'မှတ်ချက် (မဖြည့်လည်းရ)', reason:'အရေးပေါ် အကြောင်းရင်း',
+      hintD:'ယနေ့သည် အော်ဒါတင်ရမည့်နေ့ (ဗုဒ္ဓဟူး / သောကြာ) ဖြစ်သည်။', hintO:'ယနေ့သည် အော်ဒါတင်ရမည့်နေ့ မဟုတ်ပါ။ {d} အထိ မစောင့်နိုင်လျှင် URGENT ကို သုံးပါ။', wed:'ဗုဒ္ဓဟူးနေ့', fri:'သောကြာနေ့',
+      items:'မှာမည့် ပစ္စည်းများ', search:'ပစ္စည်းအမည် / ကုဒ် ရှာရန်', low:'လက်ကျန်နည်း', all:'ပစ္စည်းအားလုံး', sel:'ရွေးထားသည်', bal:'လက်ကျန်', min:'အနည်းဆုံး', lowTag:'နည်း', dup:'{no} တွင် ရှိပြီး ({st}): {q}', have:'တကယ့်လက်ကျန်', note:'ပစ္စည်း မှတ်ချက်', other:'စာရင်းတွင် မပါသော ပစ္စည်း', otherPh:'အမည်၊ အရွယ်အစား၊ အရောင် ရိုက်ပါ', add:'ထည့်ရန်',
+      submit:'တင်သွင်းရန်', count:'{n} ခု', noItem:'ပစ္စည်း အနည်းဆုံး 1 ခု၏ အရေအတွက် ဖြည့်ပါ။', noReason:'အရေးပေါ် အကြောင်းရင်း ဖြည့်ပါ။', noNeed:'လိုအပ်သည့်ရက် ရွေးပါ။', cTitle:'ခွင့်ပြုချက်တောင်းရန် ပို့မလား?', back:'နောက်သို့', send:'ပို့ရန်', sending:'ပို့နေသည်…', sent:'{no} ပို့ပြီး။ ADMIN သို့မဟုတ် THAN THAN YU ခွင့်ပြုရန် စောင့်ပါ။',
+      loading:'ဖွင့်နေသည်…', noLow:'လက်ကျန်နည်းသော ပစ္စည်း မရှိပါ။', none:'ပစ္စည်း မတွေ့ပါ။', noForm:'အော်ဒါ မရှိပါ။', login:'MKA Store မှ ဖွင့်ပြီး ပြန်ဝင်ပါ။', PENDING:'ခွင့်ပြုချက် စောင့်ဆဲ', APPROVED:'ခွင့်ပြုပြီး', REJECTED:'ပယ်ချပြီး', ORDERED:'မှာပြီး', CANCELLED:'ပယ်ဖျက်ပြီး', fAll:'အားလုံး',
+      approve:'ခွင့်ပြုရန်', reject:'ပယ်ချရန်', rejWhy:'ပယ်ချရသည့် အကြောင်းရင်း', apNote:'ဂိုဒေါင်သို့ မှတ်ချက် (မဖြည့်လည်းရ)', apHint:'အရေအတွက် ပြင်နိုင်သည်။ 0 = မမှာပါ။', cancel:'အော်ဒါ ပယ်ဖျက်ရန်', cancelQ:'{no} ကို ပယ်ဖျက်မလား?', mark:'မှာပြီးဟု မှတ်ရန်', po:'PO နံပါတ် (မဖြည့်လည်းရ)', copy:'စာရင်း ကူးရန်', copied:'စာရင်း ကူးပြီး။', by:'တောင်းသူ', ask:'တောင်းခံ', own:'ဤအော်ဒါသည် သင့်ကိုယ်ပိုင်ဖြစ်သည်။ ADMIN က ခွင့်ပြုရမည်။', done:'{no} ပြင်ပြီး။' }
+  };
+  var X = {
+    en: { date:'Date', req:'Requested by', noDate:'Choose the date.', noBy:'Choose who requests the order.', urg:'URGENT', edit:'Edit / add item', edT:'Editing {no}', edStop:'Stop editing', edA:'This form is already approved. After you save, it must be approved again.', save:'Save changes', saveQ:'Save changes to {no}?', saved:'{no} saved. Waiting for approval.', edBy:'Edited', pdf:'PDF', pdfOk:'PDF ready', open:'Open / print PDF', wa:'Send to WhatsApp' },
+    zh: { date:'日期', req:'申请人', noDate:'请选择日期。', noBy:'请选择申请人。', urg:'紧急', edit:'修改 / 加物品', edT:'正在修改 {no}', edStop:'停止修改', edA:'此单已批准。保存后需要重新批准。', save:'保存修改', saveQ:'保存 {no} 的修改？', saved:'{no} 已保存，等待批准。', edBy:'修改', pdf:'PDF', pdfOk:'PDF 已生成', open:'打开 / 打印 PDF', wa:'发送到 WhatsApp' },
+    my: { date:'ရက်စွဲ', req:'တောင်းသူ', noDate:'ရက်စွဲ ရွေးပါ။', noBy:'တောင်းသူ ရွေးပါ။', urg:'အရေးပေါ်', edit:'ပြင်ရန် / ပစ္စည်းထည့်ရန်', edT:'{no} ကို ပြင်နေသည်', edStop:'မပြင်တော့ပါ', edA:'ဤအော်ဒါ ခွင့်ပြုပြီးဖြစ်သည်။ သိမ်းပြီးလျှင် ထပ်မံ ခွင့်ပြုရမည်။', save:'သိမ်းရန်', saveQ:'{no} ပြင်ဆင်ချက် သိမ်းမလား?', saved:'{no} သိမ်းပြီး။ ခွင့်ပြုချက် စောင့်ပါ။', edBy:'ပြင်သူ', pdf:'PDF', pdfOk:'PDF ရပြီ', open:'PDF ဖွင့် / ပရင့်', wa:'WhatsApp ပို့ရန်' }
+  };
+  for (var xl in X) for (var xk in X[xl]) T[xl][xk] = X[xl][xk];
+  ['en', 'zh', 'my'].forEach(function (l) { T[l].have = 'PHYSICAL STOCK'; T[l].oq = 'ORDER QTY'; T[l].un = 'UNIT'; T[l].note = 'REMARK'; T[l].bal = 'SYSTEM BALANCE'; });   
+  T.en.noPh = 'Fill in PHYSICAL STOCK for: {n}'; T.zh.noPh = '请填写 PHYSICAL STOCK（实际数量）：{n}'; T.my.noPh = 'PHYSICAL STOCK (တကယ့်လက်ကျန်) ဖြည့်ပါ: {n}';
+  var EDIT = null;   
+  var LANG = 'en', SES = null, D = null, TYPE = '', VIEW = 'all', TAB = '', FV = '', SEL = {}, OTHER = [], busy = false;
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function t(k, v) { var s = T[LANG][k] || T.en[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
+  function msg(c, s) { $('msg').innerHTML = s ? '<div class="msg ' + c + '" role="status">' + esc(s) + '</div>' : ''; if (s) window.scrollTo(0, 0); }
+  function fail(e) { busy = false; lock(false); closeM(); var m = String((e && e.message) || e).replace(/^(Error|Exception):\s*/, ''); msg('err', m === 'LOGIN' ? t('login') : m);
+    if (D && /refresh/i.test(m)) google.script.run.withSuccessHandler(function (l) { D.forms = l; if (TAB === 'F') drawForms(); }).withFailureHandler(function () {}).getReorders(SES.token); }
+  function lock(b) { var a = document.querySelectorAll('.btn,.btn2'); for (var i = 0; i < a.length; i++) a[i].disabled = b; }
+  function run(ok) { busy = true; lock(true); return google.script.run.withSuccessHandler(function (r) { busy = false; lock(false); ok(r); }).withFailureHandler(fail); }
+  function modal(title, html, yes, fn) { $('mT').textContent = title; $('mB').innerHTML = html; $('mY').textContent = yes; $('mN').textContent = t('back'); $('mY').onclick = function () { if (!busy) fn(); }; $('mN').onclick = closeM; $('mN').classList.toggle('hide', yes === 'OK'); $('modal').classList.remove('hide'); }
+  function closeM() { $('modal').classList.add('hide'); }
+
+  function setLang(l) {
+    LANG = T[l] ? l : 'en'; try { localStorage.setItem('mkaLang', LANG); } catch (e) {}
+    $('lang').value = LANG;
+    var a = document.querySelectorAll('[data-i]'), i; for (i = 0; i < a.length; i++) a[i].textContent = t(a[i].getAttribute('data-i'));
+    a = document.querySelectorAll('[data-p]'); for (i = 0; i < a.length; i++) a[i].placeholder = t(a[i].getAttribute('data-p'));
+    $('bD').textContent = t('DAILY');
+    if (!D) { $('load').textContent = t('loading'); tabs(); return; }
+    edUi(); setType(TYPE); draw(); drawForms();
+  }
+  function tabs() {
+    var n = D && D.appr ? D.forms.filter(function (f) { return f.status === 'PENDING'; }).length : 0;
+    $('tN').textContent = t('newT'); $('tF').innerHTML = esc(t(D && D.appr ? 'apprT' : 'formT')) + (n ? '<span class="n">' + n + '</span>' : '');
+    $('tN').className = TAB === 'N' ? 'on' : ''; $('tF').className = TAB === 'F' ? 'on' : '';
+  }
+  function tab(x) { if (!D) return; TAB = x; msg(); $('pN').classList.toggle('hide', x !== 'N'); $('pF').classList.toggle('hide', x !== 'F'); $('bar').classList.toggle('hide', x !== 'N'); tabs(); if (x === 'N') draw(); else drawForms(); }
+  function setType(x) {
+    TYPE = x; $('bD').className = 'd' + (x === 'DAILY' ? ' on' : '');
+    $('needBox').classList.toggle('hide', x !== 'URGENT'); $('rmL').textContent = t(x === 'URGENT' ? 'reason' : 'remark'); $('rmL').className = x === 'URGENT' ? 'rq' : '';
+  }
+
+   
+  function edUi() { $('edBar').classList.toggle('hide', !EDIT); $('edT').textContent = EDIT ? t('edT', { no: EDIT.no }) + (EDIT.status === 'APPROVED' ? ' · ' + t('edA') : '') : ''; $('go').textContent = t(EDIT ? 'save' : 'submit'); }
+  function names(v) { var L = D.names.slice(); if (v && L.indexOf(v) < 0) L.unshift(v); $('by').innerHTML = L.map(function (n) { return '<option' + (n === v ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); }
+  function meName() { var k = D.me.name.toUpperCase(); return D.names.filter(function (n) { return n.toUpperCase() === k; })[0] || D.me.name; }
+  function blank() { EDIT = null; SEL = {}; OTHER = []; $('remark').value = ''; $('q').value = ''; $('fdate').value = D.today; $('need').value = D.today; VIEW = 'all'; names(meName()); setType('DAILY'); edUi(); }
+  function stopEdit() { blank(); tab('F'); }
+  function iso(d) { var p = String(d || '').split('/'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : D.today; }
+  function startEdit(no) {
+    if (busy) return; var f = D.forms.filter(function (x) { return x.no === no; })[0]; if (!f) return;
+    blank(); EDIT = f;
+    f.items.forEach(function (i) {
+      var k = i.code; if (!D.items.some(function (x) { return x.code === k; })) { k = 'OTHER' + (OTHER.length + 1); OTHER.push({ code: k, name: i.name, bal: '', min: '', low: false }); }
+      SEL[k] = { q: f.status === 'APPROVED' && i.aqty > 0 ? i.aqty : i.qty, u: i.unit, h: i.have, n: i.note, g: i.urg };
+    });
+    $('fdate').value = iso(f.date); if (f.need) $('need').value = iso(f.need); $('remark').value = f.remark; names(f.by); setType('DAILY'); VIEW = 'sel'; edUi(); tab('N'); window.scrollTo(0, 0);
+  }
+  function urg(k) { var s = SEL[k], on = !(s && s.g && s.q > 0); if (!(s && s.q > 0)) step(k, 1); SEL[k].g = on; var b = $('r-' + k).querySelector('.ub'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  function onOrder(code) {
+    var c = Date.now() - 14 * 864e5, r = null;
+    D.forms.forEach(function (f) { if (r || (EDIT && EDIT.no === f.no) || !(f.status === 'PENDING' || f.status === 'APPROVED' || (f.status === 'ORDERED' && f.ts > c))) return;
+      f.items.forEach(function (i) { var q = i.aqty === '' ? i.qty : i.aqty; if (i.code === code && q > 0) r = { no: f.no, st: t(f.status), q: q + ' ' + i.unit }; }); });
+    return r;
+  }
+  function allItems() { return D.items.concat(OTHER); }
+  function find(k) { return allItems().filter(function (i) { return i.code === k; })[0]; }
+  function picked() { return allItems().filter(function (i) { return SEL[i.code] && SEL[i.code].q > 0; }); }
+  function draw() {
+    if (!D) return;
+    var q = $('q').value.trim().toLowerCase(), sel = picked();
+    $('chips').innerHTML = [['all', D.items.length], ['sel', sel.length]].map(function (c) { return '<button type="button" class="chip' + (!q && VIEW === c[0] ? ' on' : '') + '" onclick="view(\'' + c[0] + '\')">' + esc(t(c[0])) + ' (' + c[1] + ')</button>'; }).join('');
+    var L = q ? allItems().filter(function (i) { return q.split(/\s+/).every(function (w) { return (i.name + ' ' + i.code).toLowerCase().indexOf(w) >= 0; }); }) : VIEW === 'sel' ? sel : allItems();
+    $('list').innerHTML = L.length ? L.map(row).join('') : '<div class="empty">' + esc(t('none')) + '</div>';
+    cnt();
+  }
+  function row(i) {
+    var s = SEL[i.code] || {}, on = s.q > 0, k = i.code, o = onOrder(k), oth = /^OTHER/.test(k);
+    return '<div class="it' + (on ? ' on' : '') + '" id="r-' + k + '"><div class="r1"><div class="nm"><b>' + esc(i.name) + '</b><div class="meta">' + (oth ? '' : esc(k)) +
+      (i.bal !== '' ? ' · <span class="' + (i.low ? 'low' : '') + '">' + esc(t('bal')) + ' ' + i.bal + (i.min !== '' ? ' (' + esc(t('min')) + ' ' + i.min + ')' : '') + (i.low ? ' ' + esc(t('lowTag')) : '') + '</span>' : '') +
+      (o ? '<br><span class="dup">' + esc(t('dup', o)) + '</span>' : '') + '</div><button type="button" class="ub' + (on && s.g ? ' on' : '') + '" aria-pressed="' + !!(on && s.g) + '" onclick="urg(\'' + k + '\')">⚡ ' + esc(t('urg')) + '</button></div>' +
+      '<div class="boxes"><div class="bx"><span>' + esc(t('have')) + '</span><input class="ph" type="number" inputmode="numeric" min="0" aria-label="' + esc(t('have')) + '" value="' + esc(s.h == null ? '' : s.h) + '" oninput="setH(\'' + k + '\',this.value)"></div><div class="bx"><span>' + esc(t('oq')) + '</span><div class="qty"><button type="button" aria-label="-" onclick="step(\'' + k + '\',-1)">−</button><input type="number" inputmode="numeric" min="0" aria-label="Qty" placeholder="0" value="' + (s.q || '') + '" oninput="setQ(\'' + k + '\',this.value)"><button type="button" aria-label="+" onclick="step(\'' + k + '\',1)">+</button></div><span class="ul">' + esc(t('un')) + '</span><select class="un" aria-label="Unit" onchange="setF(\'' + k + '\',\'u\',this.value)">' + D.units.map(function (u) { return '<option' + (u === (s.u || 'PCS') ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></div></div></div>' +
+      '<div class="ex"><label>' + esc(t('note')) + '<input class="nt" maxlength="200" value="' + esc(s.n || '') + '" oninput="setF(\'' + k + '\',\'n\',this.value)"></label></div></div>';
+  }
+  function setF(k, f, v) { var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s[f] = v; }
+  function view(v) { VIEW = v; $('q').value = ''; draw(); }
+  function setQ(k, v) { var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s.q = Math.max(0, Number(v) || 0); var r = $('r-' + k); if (!(s.q > 0)) { s.g = false; r.querySelector('.ub').classList.remove('on'); } r.classList.toggle('on', s.q > 0); cnt(); }
+  function setH(k, v) { var s = SEL[k] = SEL[k] || { u: 'PCS', h: '', n: '' }; s.h = v; if (v !== '') $('r-' + k).classList.remove('miss'); }
+  function step(k, d) { var q = Math.max(0, ((SEL[k] && SEL[k].q) || 0) + d); $('r-' + k).querySelector('.qty input').value = q || ''; setQ(k, q); }
+  function cnt() { var n = picked().length; $('count').textContent = t('count', { n: n }); var c = $('chips').lastChild; if (c) c.textContent = t('sel') + ' (' + n + ')'; }
+  function addOther() {
+    var n = $('oth').value.trim(); if (!n) return;
+    var k = 'OTHER' + (OTHER.length + 1); OTHER.push({ code: k, name: n, bal: '', min: '', low: false }); SEL[k] = { q: 1, u: 'PCS', h: '', n: '' }; $('oth').value = ''; view('sel');
+  }
+
+   
+  function review() {
+    if (busy) return; msg();
+    var L = picked(), rm = $('remark').value.trim();
+    if (!$('fdate').value) return msg('err', t('noDate'));
+    if (!$('by').value) return msg('err', t('noBy'));
+    if (!L.length) return msg('err', t('noItem'));
+    var mi = L.filter(function (i) { var x = SEL[i.code].h; return x === '' || x == null || !(Number(x) >= 0); });
+    if (mi.length) { $('q').value = ''; VIEW = 'sel'; draw(); mi.forEach(function (i) { $('r-' + i.code).classList.add('miss'); }); msg('err', t('noPh', { n: mi.map(function (i) { return i.name; }).join(', ') })); $('r-' + mi[0].code).scrollIntoView({ block: 'center' }); return; }
+    if (TYPE === 'URGENT' && !$('need').value) return msg('err', t('noNeed'));
+    if (TYPE === 'URGENT' && !rm) return msg('err', t('noReason'));
+    modal(EDIT ? t('saveQ', { no: EDIT.no }) : t('cTitle'), '<p class="hint">' + esc($('fdate').value.split('-').reverse().join('/')) + ' · <b>' + esc($('by').value) + '</b></p><span class="bd ' + TYPE + '">' + esc(t(TYPE)) + '</span>' + (rm ? '<p class="hint">' + esc(rm) + '</p>' : '') + L.map(function (i) { var s = SEL[i.code]; return '<div class="li"><div class="nm">' + (s.g ? '<span class="hot">' + esc(t('urg')) + '</span> ' : '') + esc(i.name) + '<div class="meta">' + esc(t('have')) + ': <b>' + esc(s.h) + '</b>' + (s.n ? ' · ' + esc(s.n) : '') + '</div>' + '</div><div class="q">' + s.q + ' ' + esc(s.u) + '</div></div>'; }).join(''), t(EDIT ? 'save' : 'send'), function () {
+      $('mY').textContent = t('sending');
+      var tk = SES.token, test = false; try { test = localStorage.getItem('mkaTestAll') === '1' && SES.role === 'ALL'; } catch (e) {}
+      var ed = EDIT;
+      run(function (r) {
+        closeM(); D.forms = r.forms; blank(); FV = ''; tab('F'); msg('ok', t(ed ? 'saved' : 'sent', { no: r.no }));
+      })[ed ? 'updateReorder' : 'submitReorder']({ token: tk, no: ed ? ed.no : '', ver: ed ? ed.edit : '', date: $('fdate').value, by: $('by').value, test: test, testPin: test ? tk : '', type: TYPE, need: TYPE === 'URGENT' ? $('need').value : '', remark: rm,
+        items: L.map(function (i) { var s = SEL[i.code]; return { code: /^OTHER/.test(i.code) ? '' : i.code, name: i.name, qty: s.q, unit: s.u, have: s.h, note: s.n, urgent: !!s.g }; }) });
+    });
+  }
+
+   
+  function drawForms() {
+    tabs();
+    var S = ['', 'PENDING', 'APPROVED', 'ORDERED', 'REJECTED'];
+    $('fchips').innerHTML = S.map(function (s) { var n = D.forms.filter(function (f) { return !s || f.status === s; }).length; return '<button type="button" class="chip' + (FV === s ? ' on' : '') + '" onclick="FV=\'' + s + '\';drawForms()">' + esc(t(s || 'fAll')) + ' (' + n + ')</button>'; }).join('');
+    var L = D.forms.filter(function (f) { return !FV || f.status === FV; });
+    if (!FV) L = L.filter(function (f) { return f.status === 'PENDING'; }).concat(L.filter(function (f) { return f.status !== 'PENDING'; }));
+    $('forms').innerHTML = L.length ? L.map(card).join('') : '<div class="empty">' + esc(t('noForm')) + '</div>';
+  }
+  function card(f) {
+    var can = D.appr && f.status === 'PENDING' && (D.admin || !f.mine), a = '';
+    if (can) a = '<p class="hint">' + esc(t('apHint')) + '</p><input id="nt-' + f.no + '" maxlength="300" placeholder="' + esc(t('apNote')) + '" aria-label="' + esc(t('apNote')) + '"><div class="acts"><button type="button" class="btn red" onclick="rej(\'' + f.no + '\')">' + esc(t('reject')) + '</button><button type="button" class="btn" onclick="appr(\'' + f.no + '\')">' + esc(t('approve')) + '</button></div>';
+    else if (D.appr && f.status === 'PENDING') a = '<p class="hint">' + esc(t('own')) + '</p>';
+    if (f.status === 'PENDING' && f.mine) a += '<div class="acts"><button type="button" class="btn2" onclick="canc(\'' + f.no + '\')">' + esc(t('cancel')) + '</button></div>';
+    if (D.admin && (f.status === 'APPROVED' || f.status === 'ORDERED')) a = '<div class="acts"><button type="button" class="btn2" onclick="copyL(\'' + f.no + '\')">' + esc(t('copy')) + '</button>' + (f.status === 'APPROVED' ? '<button type="button" class="btn" onclick="ord(\'' + f.no + '\')">' + esc(t('mark')) + '</button>' : '') + '</div>';
+    a += '<div class="acts"><button type="button" class="btn2" onclick="pdf(\'' + f.no + '\')">📄 ' + esc(t('pdf')) + '</button>' + ((f.status === 'PENDING' && (f.mine || D.appr)) || (f.status === 'APPROVED' && D.appr) ? '<button type="button" class="btn2" onclick="startEdit(\'' + f.no + '\')">✏️ ' + esc(t('edit')) + '</button>' : '') + '</div>';
+    return '<div class="f ' + f.status + '" id="f-' + f.no + '"><div class="hd"><span>' + esc(f.no) + ' <span class="bd ' + f.type + '">' + esc(t(f.type)) + '</span></span><span class="bd ' + f.status + '">' + esc(t(f.status)) + '</span></div>' +
+      '<div class="meta">' + esc(t('date')) + ' <b>' + esc(f.date) + '</b> · ' + esc(t('by')) + ' <b>' + esc(f.by) + '</b> · ' + esc(f.at) + (f.need ? ' · ' + esc(t('need')) + ' <b>' + esc(f.need) + '</b>' : '') + '</div>' + (f.remark ? '<div class="meta">💬 ' + esc(f.remark) + '</div>' : '') + (f.edit ? '<div class="meta">✏️ ' + esc(t('edBy')) + ': ' + esc(f.edit.replace(/:\d\d$/, '')) + '</div>' : '') +
+      '<div>' + f.items.map(function (i, k) {
+        var m = []; if (i.bal !== '') m.push(t('bal') + ' ' + i.bal + (i.min !== '' ? ' (' + t('min') + ' ' + i.min + ')' : ''));  if (i.note) m.push('📝 ' + i.note);
+        var q = can ? '<input type="number" inputmode="numeric" min="0" class="aq" aria-label="Qty" value="' + i.qty + '"><div class="meta">' + esc(t('ask')) + ' ' + i.qty + ' ' + esc(i.unit) + '</div>' : (i.aqty !== '' && i.aqty !== i.qty && f.status !== 'REJECTED' ? '<s>' + i.qty + '</s> ' + i.aqty : i.qty) + ' ' + esc(i.unit);
+        return '<div class="li' + (i.urg ? ' hotrow' : '') + '"><div class="nm">' + (i.urg ? '<span class="hot">' + esc(t('urg')) + '</span> ' : '') + esc(i.name) + '<div class="meta cmp">' + (i.have !== '' ? '<b>' + esc(t('have')) + ' ' + esc(i.have) + '</b>' + (m.length ? ' · ' : '') : '') + esc(m.join(' · ')) + '</div></div><div class="q">' + q + '</div></div>'; }).join('') + '</div>' +
+      (f.aby ? '<div class="meta">' + esc(t(f.status === 'REJECTED' ? 'REJECTED' : 'APPROVED')) + ': <b>' + esc(f.aby) + '</b> · ' + esc(f.aat) + (f.anote ? ' · 💬 ' + esc(f.anote) : '') + '</div>' : '') +
+      (f.oby ? '<div class="meta">' + esc(t('ORDERED')) + ': <b>' + esc(f.oby) + '</b> · ' + esc(f.oat) + (f.po ? ' · PO ' + esc(f.po) : '') + '</div>' : '') + a + '</div>';
+  }
+  function got(no) { return function (l) { closeM(); D.forms = l; drawForms(); msg('ok', t('done', { no: no })); }; }
+  function verOf(no) { return D.forms.filter(function (x) { return x.no === no; })[0].edit; }
+  function pdf(no) {
+    if (busy) return; modal(t('pdf') + ' ' + no, '<p>' + esc(t('loading')) + '</p>', 'OK', closeM);
+    run(function (r) { modal(t('pdfOk'), '<p>' + esc(r.name) + '</p><div class="acts"><a class="btn" target="_blank" rel="noopener" href="' + esc(r.url) + '">' + esc(t('open')) + '</a><a class="btn2" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(r.text) + '">' + esc(t('wa')) + '</a></div>', 'OK', closeM); }).makeReorderPdf(SES.token, no);
+  }
+  function appr(no) { if (busy) return; var q = [].map.call(document.querySelectorAll('#f-' + no + ' .aq'), function (x) { return x.value; }); run(got(no)).decideReorder(SES.token, no, true, q, $('nt-' + no).value, verOf(no)); }
+  function rej(no) { if (busy) return; modal(t('reject') + ' ' + no, '<label class="rq">' + esc(t('rejWhy')) + '</label><textarea id="why" rows="2" maxlength="300"></textarea>', t('reject'), function () { var w = $('why').value.trim(); if (!w) { $('why').focus(); return; } run(got(no)).decideReorder(SES.token, no, false, null, w, verOf(no)); }); }
+  function ord(no) { if (busy) return; modal(t('mark') + ' ' + no, '<label>' + esc(t('po')) + '</label><input id="po" maxlength="80">', t('mark'), function () { run(got(no)).markReordered(SES.token, no, $('po').value); }); }
+  function canc(no) { if (busy) return; modal(t('cancelQ', { no: no }), '', t('cancel'), function () { run(got(no)).cancelReorder(SES.token, no); }); }
+  function copyL(no) {
+    var f = D.forms.filter(function (x) { return x.no === no; })[0], n = 0;
+    var s = f.items.filter(function (i) { return i.aqty > 0; }).map(function (i) { n++; return n + '. ' + (i.urg ? 'URGENT - ' : '') + i.name + ' - ' + i.aqty + ' ' + i.unit + (i.note ? ' (' + i.note + ')' : ''); }).join('\n');
+    var a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove();
+    if (ok) msg('ok', t('copied')); else modal(no, '<textarea rows="10" readonly>' + esc(s) + '</textarea>', 'OK', closeM);
+  }
+
+  (function () {
+    var l = 'en'; try { SES = JSON.parse(localStorage.getItem('mkaSes') || 'null'); l = localStorage.getItem('mkaLang') || 'en'; } catch (e) {}
+    setLang(l);
+    if (!SES || !SES.token) { $('load').textContent = t('login'); return; }
+    google.script.run.withSuccessHandler(function (d) {
+      D = d; $('load').classList.add('hide'); $('who').textContent = d.me.name + ' · ' + d.me.dept; blank(); setLang(LANG); tab(d.appr && d.forms.some(function (f) { return f.status === 'PENDING'; }) ? 'F' : 'N');
+    }).withFailureHandler(function (e) { $('load').classList.add('hide'); fail(e); }).getReorderInit(SES.token);
+  })();
+</script>
+</body>
+</html>
