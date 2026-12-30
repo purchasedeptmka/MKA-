@@ -338,5 +338,176 @@
     }).withFailureHandler(function (e) { $('load').classList.add('hide'); fail(e); }).getReorderInit(SES.token);
   })();
 </script>
+
+<style>
+  #mkaILFab { position:fixed; left:14px; bottom:calc(env(safe-area-inset-bottom) + 86px); z-index:60; border:none; border-radius:999px; background:#0f766e; color:#fff;
+    font:700 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; padding:11px 14px; box-shadow:0 6px 18px rgba(15,118,110,.38); cursor:pointer; z-index:2147482000; }
+  #mkaILFab:active { transform:scale(.96); }
+  #mkaILBox { --ilfs:14px; position:fixed; left:8px; top:80px; width:340px; height:360px; z-index:2147483000; background:#fff; border-radius:12px;
+    box-shadow:0 12px 40px rgba(0,0,0,.32); display:none; flex-direction:column; overflow:hidden; border:1px solid #9fd3cb;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif; color:#222; text-transform:none; }
+  #mkaILBox.on { display:flex; }
+  #mkaILBox.min { height:auto !important; }
+  #mkaILBox.min .iltools, #mkaILBox.min .illist, #mkaILBox.min .ilrs { display:none; }
+  #mkaILBox .ilhd { display:flex; align-items:center; gap:4px; padding:7px 6px 7px 10px; background:#0f766e; color:#fff; cursor:move; touch-action:none; user-select:none; -webkit-user-select:none; flex:none; }
+  #mkaILBox .ilhd b { flex:1; min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #mkaILBox .ilhd button { border:none; background:rgba(255,255,255,.18); color:#fff; border-radius:7px; width:30px; height:28px; font-size:14px; cursor:pointer; flex:none; padding:0; }
+  #mkaILBox .ilhd button:hover { background:rgba(255,255,255,.32); }
+  #mkaILBox .iltools { display:flex; gap:5px; padding:7px 8px; border-bottom:1px solid #e3efed; align-items:center; flex-wrap:wrap; background:#f6fbfa; flex:none; }
+  #mkaILBox .iltools input { flex:1 1 120px; min-width:0; padding:8px 10px; border:1px solid #cfe3df; border-radius:9px; font-size:15px; background:#fff; }
+  #mkaILBox .illang, #mkaILBox .ilfs { display:flex; gap:3px; }
+  #mkaILBox .iltools span { padding:5px 8px; border-radius:999px; border:1px solid #cfe3df; font-size:12px; cursor:pointer; background:#fff; color:#0f766e; font-weight:700; user-select:none; }
+  #mkaILBox .illang span.on { background:#0f766e; color:#fff; border-color:#0f766e; }
+  #mkaILBox .illist { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:2px 10px 18px; font-size:var(--ilfs); }
+  #mkaILBox .ilit { padding:8px 2px; border-bottom:1px solid #eef4f3; cursor:pointer; }
+  #mkaILBox .ilit:active { background:#e8f6f3; }
+  #mkaILBox .ilit code { font:700 11px/1.4 ui-monospace,Menlo,Consolas,monospace; color:#0f766e; background:#e3f3f0; border-radius:6px; padding:1px 6px; }
+  #mkaILBox .ilit .en { font-weight:700; margin-top:3px; }
+  #mkaILBox .ilit .zh { color:#333; margin-top:2px; font-size:1.05em; }
+  #mkaILBox .ilit .my { color:#333; margin-top:2px; line-height:1.7; font-size:1.05em; }
+  #mkaILBox .ilit .sm { font-size:.85em; color:#777; font-weight:400; }
+  #mkaILBox .ilmsg { padding:18px; color:#777; font-size:13px; text-align:center; }
+  #mkaILBox .ilrs { position:absolute; right:0; bottom:0; width:26px; height:26px; cursor:nwse-resize; touch-action:none; z-index:2;
+    background:linear-gradient(135deg, transparent 0 50%, #0f766e 50% 56%, transparent 56% 66%, #0f766e 66% 72%, transparent 72% 82%, #0f766e 82% 88%, transparent 88%); }
+   
+  #mkaILBox .ilaa { display:none; }
+  #mkaILBox.narrow .ilaa { display:inline-block; }
+  #mkaILBox.narrow .ilhd { padding:5px 4px 5px 8px; gap:3px; }
+  #mkaILBox.narrow .ilhd .t { display:none; }
+  #mkaILBox.narrow .ilhd button { width:26px; height:26px; font-size:13px; }
+  #mkaILBox .ilopts { display:flex; gap:5px; flex-wrap:wrap; }
+  #mkaILBox.narrow .ilopts { display:none; }
+  #mkaILBox.narrow.showopt .ilopts { display:flex; }
+  #mkaILBox.narrow .iltools { padding:5px; gap:4px; }
+  #mkaILBox.narrow .iltools input { padding:6px 8px; font-size:14px; flex-basis:100%; }
+  #mkaILBox.narrow .illist { padding:0 6px 16px; }
+  #mkaILBox.narrow .ilit { padding:6px 0; }
+  @media (pointer:coarse) { #mkaILBox .ilrs { width:40px; height:40px; } }
+  #mkaILToast { position:fixed; left:50%; transform:translateX(-50%); top:14px; background:#1f2937; color:#fff; padding:9px 16px; border-radius:999px;
+    font:600 13px system-ui,sans-serif; z-index:2147483600; display:none; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+   
+  body.mkaIL-full #mkaILFab { display:none; }
+  body.mkaIL-full #mkaILBox { position:static; display:flex; width:auto !important; height:calc(100vh - 110px) !important; max-width:900px; margin:10px auto; box-shadow:0 4px 18px rgba(0,0,0,.08); }
+  body.mkaIL-full #mkaILBox .ilhd { cursor:default; }
+  body.mkaIL-full #mkaILBox .ilx, body.mkaIL-full #mkaILBox .ilbig, body.mkaIL-full #mkaILBox .ilmin, body.mkaIL-full #mkaILBox .ilrs { display:none; }
+</style>
+<button id="mkaILFab" type="button" title="Item list">📖 Item</button>
+<div id="mkaILBox" role="dialog" aria-label="Item list">
+  <div class="ilhd"><b>📖<span class="t"> ITEM LIST · 物品 · ပစ္စည်း</span></b>
+    <button type="button" class="ilaa" title="Language / text size">Aa</button>
+    <button type="button" class="ilmin" title="Minimize">▁</button><button type="button" class="ilbig" title="Size: small / medium / full">⤢</button><button type="button" class="ilx" title="Close">✕</button></div>
+  <div class="iltools"><input type="search" class="ilq" placeholder="🔍 Search · 搜索 · ရှာ" autocomplete="off">
+    <div class="ilopts"><div class="illang"><span data-l="all">ALL</span><span data-l="en">EN</span><span data-l="zh">中文</span><span data-l="my">မြန်မာ</span></div>
+    <div class="ilfs"><span data-f="-1">A−</span><span data-f="1">A+</span></div></div></div>
+  <div class="illist"><div class="ilmsg">⏳ Loading…</div></div>
+  <div class="ilrs" title="Drag to resize"></div>
+</div>
+<div id="mkaILToast"></div>
+<script>
+(function () {
+  var box = document.getElementById('mkaILBox'), fab = document.getElementById('mkaILFab');
+  if (!box || !fab || box.getAttribute('data-ok')) return;
+  box.setAttribute('data-ok', '1');
+  var hd = box.querySelector('.ilhd'), rs = box.querySelector('.ilrs'), list = box.querySelector('.illist'), q = box.querySelector('.ilq');
+  var DATA = null, loading = false, LANG = 'all', FS = 14, GEO = null, PREV = null;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  LANG = ls('mkaILLang') || ({ zh: 'zh', my: 'my' }[ls('mkaLang')] || 'all');
+  FS = Math.max(11, Math.min(22, +ls('mkaILFs') || 14));
+  try { GEO = JSON.parse(ls('mkaILGeo') || 'null'); } catch (e) { GEO = null; }
+  var FULL = !!window.MKA_IL_FULL;
+
+   
+  function vw() { return window.innerWidth || document.documentElement.clientWidth; }
+  function vh() { return window.innerHeight || document.documentElement.clientHeight; }
+  function defGeo() { var w = Math.min(360, vw() - 16), h = Math.min(Math.round(vh() * 0.5), 480); return { x: Math.max(8, vw() - w - 12), y: Math.max(8, vh() - h - 90), w: w, h: h }; }
+   
+  function topSafe() {
+    var y = 4;
+    ['mkaMenuBar', 'mkaStg', 'mkaAnn'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      var r = el.getBoundingClientRect(); if (r.height && r.bottom > 0 && r.bottom < vh() / 3) y = Math.max(y, Math.round(r.bottom) + 4);
+    });
+    return y;
+  }
+  function fit(g) {
+    g = g || defGeo();
+    g.w = Math.max(160, Math.min(g.w, vw() - 8)); g.h = Math.max(120, Math.min(g.h, vh() - 8));
+    var hh = box.classList.contains('min') ? 44 : g.h;   
+    g.x = Math.max(4, Math.min(g.x, vw() - g.w - 4)); var ty = topSafe(); g.h = Math.min(g.h, vh() - ty - 4); g.y = Math.max(ty, Math.min(g.y, vh() - hh - 4));
+    return g;
+  }
+  function apply() { if (FULL) return; GEO = fit(GEO); box.style.left = GEO.x + 'px'; box.style.top = GEO.y + 'px'; box.style.width = GEO.w + 'px'; box.style.height = GEO.h + 'px'; box.classList.toggle('narrow', GEO.w < 300); }
+  function save() { ls('mkaILGeo', JSON.stringify(GEO)); }
+  function drag(el, onMove) {
+    var st = null;
+    el.addEventListener('pointerdown', function (e) {
+      if (FULL || (e.target.closest && e.target.closest('button'))) return;
+      st = { px: e.clientX, py: e.clientY, g: { x: GEO.x, y: GEO.y, w: GEO.w, h: GEO.h } };
+      try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function (e) { if (!st) return; onMove(st.g, e.clientX - st.px, e.clientY - st.py); apply(); });
+    var end = function () { if (st) { st = null; PREV = null; save(); } };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  drag(hd, function (g, dx, dy) { GEO.x = g.x + dx; GEO.y = g.y + dy; });
+  drag(rs, function (g, dx, dy) { GEO.w = g.w + dx; GEO.h = g.h + dy; box.classList.remove('min'); });
+  window.addEventListener('resize', function () { if (box.classList.contains('on')) apply(); });
+
+   
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function chips() { var a = box.querySelectorAll('.illang span'); for (var i = 0; i < a.length; i++) a[i].classList.toggle('on', a[i].getAttribute('data-l') === LANG); box.style.setProperty('--ilfs', FS + 'px'); }
+  function row(it) {
+    var en = '<div class="en">' + esc(it.en) + '</div>', zh = it.zh ? '<div class="zh">' + esc(it.zh) + '</div>' : '', my = it.my ? '<div class="my">' + esc(it.my) + '</div>' : '';
+    var body = LANG === 'en' ? en : LANG === 'zh' ? (zh || en) + (zh ? '<div class="sm">' + esc(it.en) + '</div>' : '') :
+      LANG === 'my' ? (my || en) + (my ? '<div class="sm">' + esc(it.en) + '</div>' : '') : en + zh + my;
+    return '<div class="ilit" data-c="' + esc(it.c) + '"><code>' + esc(it.c) + '</code>' + body + '</div>';
+  }
+  function draw() {
+    chips();
+    if (!DATA) { list.innerHTML = '<div class="ilmsg">⏳ Loading…</div>'; return; }
+    var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var rows = DATA.filter(function (it) { if (!words.length) return true; var h = (it.c + ' ' + it.en + ' ' + it.zh + ' ' + it.my).toLowerCase(); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
+    list.innerHTML = rows.length ? rows.map(row).join('') : '<div class="ilmsg">No item · 没有 · မရှိပါ</div>';
+  }
+  function load() {
+    if (loading) return;
+    try { var c = JSON.parse(ls('mkaC_il3') || 'null'); if (c && c.length && !DATA) { DATA = c; draw(); } } catch (e) {}
+    if (!(window.google && google.script && google.script.run)) { if (!DATA) list.innerHTML = '<div class="ilmsg">Cannot load list.</div>'; return; }
+    loading = true;
+    google.script.run.withSuccessHandler(function (d) { loading = false; DATA = d || []; ls('mkaC_il3', JSON.stringify(DATA)); draw(); })
+      .withFailureHandler(function (e) { loading = false; if (!DATA) list.innerHTML = '<div class="ilmsg">⚠️ ' + esc((e && e.message) || e) + '</div>'; }).getItemList3();
+  }
+  function toast(t) { var el = document.getElementById('mkaILToast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(function () { el.style.display = 'none'; }, 1600); }
+
+   
+  function open() { box.classList.add('on'); fab.style.display = 'none'; apply(); load(); draw(); ls('mkaILOpen', '1'); }
+  function close() { box.classList.remove('on'); fab.style.display = ''; ls('mkaILOpen', '0'); }
+  fab.onclick = open;
+  box.querySelector('.ilx').onclick = close;
+  box.querySelector('.ilmin').onclick = function () { box.classList.toggle('min'); apply(); save(); };
+  box.querySelector('.ilbig').onclick = function () {   
+    box.classList.remove('min');
+    var full = GEO.w >= Math.min(vw() - 20, 880) && GEO.h >= vh() - topSafe() - 20, small = GEO.w <= 240 && GEO.h <= 260;
+    if (full) GEO = { x: GEO.x, y: GEO.y, w: Math.min(220, vw() - 16), h: Math.min(230, Math.round(vh() * 0.35)) };
+    else if (small) { var w = Math.min(360, vw() - 16), h = Math.min(Math.round(vh() * 0.5), 480); GEO = { x: GEO.x, y: GEO.y, w: w, h: h }; }
+    else { var fw = Math.min(vw() - 12, 900), ty = topSafe(); GEO = { x: Math.round((vw() - fw) / 2), y: ty, w: fw, h: vh() - ty - 6 }; }
+    apply(); save();
+  };
+  box.querySelector('.ilaa').onclick = function () { box.classList.toggle('showopt'); };
+  hd.addEventListener('dblclick', function (e) { if (!(e.target.closest && e.target.closest('button'))) box.querySelector('.ilbig').onclick(); });
+  q.oninput = draw;
+  box.querySelector('.illang').onclick = function (e) { var l = e.target && e.target.getAttribute('data-l'); if (!l) return; LANG = l; ls('mkaILLang', l); draw(); };
+  box.querySelector('.ilfs').onclick = function (e) { var f = e.target && +e.target.getAttribute('data-f'); if (!f) return; FS = Math.max(11, Math.min(22, FS + f)); ls('mkaILFs', String(FS)); chips(); };
+  list.onclick = function (e) {   
+    var el = e.target; while (el && el !== list && !el.getAttribute('data-c')) el = el.parentNode;
+    if (!el || el === list) return;
+    var c = el.getAttribute('data-c'), ok = function () { toast('✔ ' + c + ' copied'); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(ok, function () { toast(c); }); else toast(c); } catch (x) { toast(c); }
+  };
+  if (FULL) { document.body.classList.add('mkaIL-full'); open(); }
+  else if (ls('mkaILOpen') === '1') open();   
+})();
+</script>
 </body>
 </html>
