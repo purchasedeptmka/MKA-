@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head><script>window.V2P = {"production":"production.html","mypink":"mypink.html","myprodrsc":"myprodrsc.html","myqcrsc":"myqcrsc.html","yellow2":"yellow2.html","myyellow":"myyellow.html","returnform":"returnform.html","rsc":"rsc.html","myrsc":"myrsc.html","warehouse":"warehouse.html","blue":"blue.html","pocheck":"pocheck.html","stockcount":"stockcount.html","scboard":"scboard.html","reorder":"reorder.html","superior":"superior.html","yellow":"yellow.html","mybomrsc":"mybomrsc.html","dashboard":"dashboard.html","screport":"screport.html","supfu":"supfu.html","settings":"settings.html","itemlist":"itemlist.html"};function v2u(k,u,url){if(!(window.V2P&&V2P[k])||!u)return u||url;var q=u.split("?")[1]||"";return q?url+(url.indexOf("?")>=0?"&":"?")+q:url;}</script><meta charset="utf-8"><title>MKA Store</title><script>window.MKA_RELOGIN=/[?&]relogin=1\b/.test(location.search);try{var _t=new URLSearchParams(location.search).get("t"),_s=JSON.parse(localStorage.getItem("mkaSes")||"null");if(_t&&!MKA_RELOGIN&&(!_s||_s.token!==_t))localStorage.setItem("mkaSes",JSON.stringify({token:_t}));}catch(e){}</script><script src="mka-bridge.js"></script>
+<head><script>window.V2P = {"production":"production.html","mypink":"mypink.html","myprodrsc":"myprodrsc.html","myqcrsc":"myqcrsc.html","mypurrsc":"mypurrsc.html","yellow2":"yellow2.html","myyellow":"myyellow.html","returnform":"returnform.html","rsc":"rsc.html","myrsc":"myrsc.html","warehouse":"warehouse.html","blue":"blue.html","pocheck":"pocheck.html","stockcount":"stockcount.html","scboard":"scboard.html","reorder":"reorder.html","superior":"superior.html","yellow":"yellow.html","mybomrsc":"mybomrsc.html","dashboard":"dashboard.html","screport":"screport.html","supfu":"supfu.html","settings":"settings.html","itemlist":"itemlist.html"};function v2u(k,u,url){if(!(window.V2P&&V2P[k])||!u)return u||url;var q=u.split("?")[1]||"";return q?url+(url.indexOf("?")>=0?"&":"?")+q:url;}</script><meta charset="utf-8"><title>MKA Store</title><script>window.MKA_RELOGIN=/[?&]relogin=1\b/.test(location.search);try{var _t=new URLSearchParams(location.search).get("t"),_s=JSON.parse(localStorage.getItem("mkaSes")||"null");if(_t&&!MKA_RELOGIN&&(!_s||_s.token!==_t))localStorage.setItem("mkaSes",JSON.stringify({token:_t}));}catch(e){}</script><script src="mka-bridge.js"></script>
 <base target="_top">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -38,6 +38,7 @@
   .t-mybomrsc { background: #d9f99d; }
   .t-myprodrsc { background: #a5f3fc; }
   .t-myqcrsc { background: #fecaca; }
+  .t-mypurrsc { background: #fde68a; }
   .t-returnform { background: #e7e5e4; }
   .t-itemlist { background: #d5efeb; }
   .t-reorder { background: #bbf7d0; box-shadow: inset 0 0 0 3px #15803d; }
@@ -136,7 +137,7 @@
 </div>
 <script>
   var D = [], ME = null, EXEC = '';
-  var ICON = { hrleave: '🏖️', yellow2: '🟡', yellow: '📝', production: '🌸', blue: '🧰', pocheck: '🧾', stockcount: '🔢', superior: '🧑‍💼', warehouse: '🏭', dashboard: '📊', myyellow: '📋', mypink: '📋', screport: '📑', returnform: '↩️', rsc: '🛠️', myrsc: '📋', mybomrsc: '📐', myprodrsc: '🏭', myqcrsc: '🔍', scboard: '🪵', reorder: '🛒', supfu: '📨', settings: '⚙️', itemlist: '📖' };
+  var ICON = { hrleave: '🏖️', yellow2: '🟡', yellow: '📝', production: '🌸', blue: '🧰', pocheck: '🧾', stockcount: '🔢', superior: '🧑‍💼', warehouse: '🏭', dashboard: '📊', myyellow: '📋', mypink: '📋', screport: '📑', returnform: '↩️', rsc: '🛠️', myrsc: '📋', mybomrsc: '📐', myprodrsc: '🏭', myqcrsc: '🔍', mypurrsc: '🛒', scboard: '🪵', reorder: '🛒', supfu: '📨', settings: '⚙️', itemlist: '📖' };
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -205,7 +206,7 @@
     ['WAREHOUSE', ['reorder', 'warehouse', 'blue', 'pocheck', 'stockcount', 'scboard']],
     ['SUPERIOR', ['superior', 'yellow']],
     ['ADMIN / REPORT', ['dashboard', 'screport']],
-    ['PURCHASE', ['supfu']]
+    ['PURCHASE', ['supfu', 'mypurrsc']]
   ];
   function tileHtml(me, k) {
     return '<button type="button" class="tile t-' + k + '" onclick="openPage(\'' + k + '\')"><span class="bdg" id="bdg-' + k + '" style="display:none"></span><i>' + (ICON[k] || '📄') + '</i><b>' + esc((me.titles[k] || k).replace(/^\S+\s/, '')) + '</b></button>';
