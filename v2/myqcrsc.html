@@ -46,6 +46,41 @@
   .duo.three { grid-template-columns:1fr 1fr 1fr; }
   .duo button.on.x { border-color:#ea580c; background:#fff1e6; color:#c2410c; }
   .btn.warn { background:#ea580c; }
+  .pkbox { border:2px solid #e0458c; border-radius:14px; padding:12px; margin:12px 0; background:#fff5fa; }
+  .pkhd { display:flex; justify-content:space-between; align-items:center; gap:8px; color:#b0226a; font-size:14px; }
+  .pkx { border:0; background:#fde1ee; color:#b0226a; border-radius:8px; padding:6px 10px; font-weight:700; font-size:12px; white-space:nowrap; }
+  .pkmeta { font-size:12px; color:#6b3a55; margin:4px 0 10px; font-weight:700; }
+  .pkg { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .pkg .full { grid-column:1 / -1; }
+  .pksec { margin-top:12px; border-top:1px dashed #f0a6c8; padding-top:8px; }
+  .pksec h5 { margin:0 0 6px; font-size:13px; color:#b0226a; }
+  .pkrow { background:#fff; border:1px solid #f3c3d9; border-radius:10px; padding:8px; margin-bottom:8px; }
+  .pkr1 { display:flex; gap:6px; align-items:center; }
+  .pkr1 .n { font-weight:800; color:#b0226a; min-width:16px; }
+  .pkr1 input.it { flex:1; min-width:0; width:auto; }
+  .pkr1 input.qt { width:72px; flex:none; }
+  .pkr1 .dl { border:0; background:#f1f1f1; border-radius:8px; padding:9px 11px; flex:none; }
+  .pkrow input.nt { margin-top:6px; width:100%; }
+  .pkrs { display:flex; gap:6px; margin-top:6px; }
+  .pkrs button { flex:1; border:1px solid #e0458c; background:#fff; color:#b0226a; border-radius:8px; padding:7px 4px; font-size:11px; font-weight:700; }
+  .pkrs button.on { background:#e0458c; color:#fff; }
+  .itl { margin:8px 0; border:1px solid #f3c3d9; border-radius:10px; overflow:hidden; background:#fff; }
+  .itr { display:flex; align-items:center; gap:8px; padding:8px 10px; border-top:1px solid #f6dbe7; }
+  .itr:first-child { border-top:0; }
+  .itr.pu { cursor:pointer; }
+  .itr.pu input[type=checkbox] { width:20px; height:20px; flex:none; margin:0; }
+  .itx { flex:1; min-width:0; font-size:13px; }
+  .itq { font-weight:800; color:#b0226a; }
+  .itp { font-size:12px; color:#166534; margin-top:3px; font-weight:700; }
+  .itp.w { color:#b45309; }
+  .its { display:flex; gap:4px; flex:none; }
+  .its button { border:1.5px solid #cbd5e1; background:#fff; color:#475569; border-radius:8px; padding:7px 9px; font-size:11px; font-weight:800; }
+  .its button.o.on { background:#f97316; border-color:#f97316; color:#fff; }
+  .its button.s.on { background:#16a34a; border-color:#16a34a; color:#fff; }
+  .its button:disabled { opacity:.75; }
+  .pkadd { border:1px dashed #e0458c; background:transparent; color:#b0226a; border-radius:8px; padding:8px; width:100%; font-weight:700; }
+  .btn.pink { background:#e0458c; box-shadow:0 6px 16px rgba(224,69,140,.28); }
+  .pkr { border:1px solid #f9a8d4; background:#fdf2f8; border-radius:10px; padding:8px 10px; font-size:12px; margin-top:8px; }
   .pdbox { border:2px dashed #0891b2; border-radius:12px; padding:10px 12px; margin-top:12px; background:#f0fbff; }
   .pdbox h4 { margin:0 0 4px; color:#0e7490; font-size:14px; }
   .pdr { border:1px solid #bae6fd; background:#f0f9ff; border-radius:10px; padding:8px 10px; font-size:12px; margin-top:8px; }
@@ -136,7 +171,7 @@
     en: { t_rsc:'RSC FORM / REWORK SC FORM', t_myrsc:'MY INSTALLER RSC', t_mybomrsc:'MY BOM RSC', t_myprodrsc:'MY PRODUCTION RSC', t_myqcrsc:'MY QC PRODUCTION RSC',
       s1:'INSTALLER', s2:'LOGISTIC – BRING BACK', s3:'BOM', s4:'PRODUCTION', s5:'QC', s6:'COMPLETE',
       w1:'Installer submits photos (MAKE NEW / MODIFY)', w2:'Bring item to factory, scan PENDING RSC + photo', w3:'BOM draws new drawing', w4:'Supervisor assigns, staff scans & works on item',
-      w5:'QC accept / reject, scan DONE RSC', w6:'Installer gets notification: ready at DONE RSC', s7:'DONE RECEIVED (INSTALLER)', w7:'Installer collects own item at DONE RSC with photo proof', pdHead:'UPDATED DRAWING (PRODUCTION)', pdHint:'Upload the updated drawing photos (can add many) and remark. You can update again later.', pdPh:'Drawing photos', pdBtn:'💾 SAVE DRAWING', recvHint:'Collect your item at DONE RSC, scan the location QR and take photo as proof.', recvBtn:'✅ DONE RECEIVED', waitRecv:'Waiting {n} to collect at DONE RSC.', recvBy:'Received by',
+      w5:'QC accept / reject, scan DONE RSC', w6:'Installer gets notification: ready at DONE RSC', s7:'DONE RECEIVED (INSTALLER)', w7:'Installer collects own item at DONE RSC with photo proof', pdHead:'UPDATED DRAWING (PRODUCTION)', pdHint:'Upload the updated drawing photos (can add many) and remark. You can update again later.', pdPh:'Drawing photos', pdBtn:'💾 SAVE DRAWING', pinkBtn:'PINK FORM (RSC) – REQUEST MATERIAL', pinkNo:'PINK FORM (RSC)', recvHint:'Collect your item at DONE RSC, scan the location QR and take photo as proof.', recvBtn:'✅ DONE RECEIVED', waitRecv:'Waiting {n} to collect at DONE RSC.', recvBy:'Received by',
       login:'Login', loginHint:'Login with your department, name and PIN (same as MKA Store).', dept:'Department', name:'Name', pin:'PIN', pickName:'-- choose name --', pick:'-- choose --',
       sc:'SC number', date:'Date', set:'Set', carrier:'Bring back by (lorry / installer)', carrierHint:'This person will see the form in MY INSTALLER RSC and must scan PENDING RSC at the factory.',
       remark:'Remark', photos:'Photos', addCam:'📷 Take photo', addGal:'🖼 Gallery', mkNew:'MAKE NEW', modify:'MODIFY', phRemark:'Remark for this photo', needPh:'At least 1 photo is required.',
@@ -157,7 +192,7 @@
       noLogin:'Please login first.', photosOf:'{n} photo(s)' },
     zh: { t_rsc:'RSC 返工单', t_myrsc:'我的安装 RSC', t_mybomrsc:'我的 BOM RSC', t_myprodrsc:'我的生产 RSC', t_myqcrsc:'我的 QC 生产 RSC',
       s1:'安装员', s2:'物流 – 带回工厂', s3:'BOM', s4:'生产', s5:'QC 质检', s6:'完成',
-      w1:'安装员提交照片（新做 / 修改）', w2:'带回工厂，扫描 PENDING RSC + 拍照', w3:'BOM 画新图', w4:'主管分配，员工扫描取货并制作', w5:'QC 接受 / 拒绝，扫描 DONE RSC', w6:'安装员收到通知：在 DONE RSC 取货', s7:'已领取（安装员）', w7:'安装员本人到 DONE RSC 领取并拍照作证明', pdHead:'更新图纸（生产）', pdHint:'上传更新后的图纸照片（可多张）和备注，之后可再更新。', pdPh:'图纸照片', pdBtn:'💾 保存图纸', recvHint:'到 DONE RSC 领取你的货，扫描位置 QR 并拍照作证明。', recvBtn:'✅ 已领取 DONE RECEIVED', waitRecv:'等待 {n} 到 DONE RSC 领取。', recvBy:'领取人',
+      w1:'安装员提交照片（新做 / 修改）', w2:'带回工厂，扫描 PENDING RSC + 拍照', w3:'BOM 画新图', w4:'主管分配，员工扫描取货并制作', w5:'QC 接受 / 拒绝，扫描 DONE RSC', w6:'安装员收到通知：在 DONE RSC 取货', s7:'已领取（安装员）', w7:'安装员本人到 DONE RSC 领取并拍照作证明', pdHead:'更新图纸（生产）', pdHint:'上传更新后的图纸照片（可多张）和备注，之后可再更新。', pdPh:'图纸照片', pdBtn:'💾 保存图纸', pinkBtn:'粉色单 PINK FORM (RSC) – 申请材料', pinkNo:'粉色单 (RSC)', recvHint:'到 DONE RSC 领取你的货，扫描位置 QR 并拍照作证明。', recvBtn:'✅ 已领取 DONE RECEIVED', waitRecv:'等待 {n} 到 DONE RSC 领取。', recvBy:'领取人',
       login:'登录', loginHint:'用部门、姓名和 PIN 登录（与 MKA Store 相同）。', dept:'部门', name:'姓名', pin:'PIN', pickName:'-- 选择姓名 --', pick:'-- 选择 --',
       sc:'SC 编号', date:'日期', set:'套 (SET)', carrier:'由谁带回（罗厘 / 安装员）', carrierHint:'此人会在“我的安装 RSC”看到此单，到工厂后必须扫描 PENDING RSC。',
       remark:'备注', photos:'照片', addCam:'📷 拍照', addGal:'🖼 相册', mkNew:'新做', modify:'修改', phRemark:'此照片备注', needPh:'至少需要 1 张照片。',
@@ -178,7 +213,7 @@
       noLogin:'请先登录。', photosOf:'{n} 张照片' },
     my: { t_rsc:'RSC FORM / REWORK SC FORM', t_myrsc:'MY INSTALLER RSC', t_mybomrsc:'MY BOM RSC', t_myprodrsc:'MY PRODUCTION RSC', t_myqcrsc:'MY QC PRODUCTION RSC',
       s1:'INSTALLER', s2:'LOGISTIC – စက်ရုံသို့ ပြန်ယူ', s3:'BOM', s4:'PRODUCTION', s5:'QC', s6:'ပြီးဆုံး',
-      w1:'Installer ဓာတ်ပုံတင် (အသစ်လုပ် / ပြင်ဆင်)', w2:'စက်ရုံသို့ ယူလာ၊ PENDING RSC scan + ဓာတ်ပုံ', w3:'BOM ပုံအသစ်ဆွဲ', w4:'Supervisor တာဝန်ပေး၊ ဝန်ထမ်း scan ပြီး လုပ်', w5:'QC လက်ခံ / ငြင်း၊ DONE RSC scan', w6:'Installer ထံ အသိပေး: DONE RSC တွင် အသင့်', s7:'လက်ခံပြီး (INSTALLER)', w7:'Installer ကိုယ်တိုင် DONE RSC မှ ယူပြီး ဓာတ်ပုံ အထောက်အထား', pdHead:'ပုံဆွဲ အသစ် (PRODUCTION)', pdHint:'ပုံဆွဲ အသစ် ဓာတ်ပုံများ (အများအပြား) နှင့် မှတ်ချက် တင်ပါ။ နောက်မှ ထပ်ပြင်နိုင်သည်။', pdPh:'ပုံဆွဲ ဓာတ်ပုံ', pdBtn:'💾 ပုံဆွဲ သိမ်းရန်', recvHint:'DONE RSC မှ သင့်ပစ္စည်းယူ၊ QR scan ပြီး ဓာတ်ပုံရိုက်ပါ။', recvBtn:'✅ DONE RECEIVED', waitRecv:'{n} DONE RSC မှ ယူရန် စောင့်နေသည်။', recvBy:'လက်ခံသူ',
+      w1:'Installer ဓာတ်ပုံတင် (အသစ်လုပ် / ပြင်ဆင်)', w2:'စက်ရုံသို့ ယူလာ၊ PENDING RSC scan + ဓာတ်ပုံ', w3:'BOM ပုံအသစ်ဆွဲ', w4:'Supervisor တာဝန်ပေး၊ ဝန်ထမ်း scan ပြီး လုပ်', w5:'QC လက်ခံ / ငြင်း၊ DONE RSC scan', w6:'Installer ထံ အသိပေး: DONE RSC တွင် အသင့်', s7:'လက်ခံပြီး (INSTALLER)', w7:'Installer ကိုယ်တိုင် DONE RSC မှ ယူပြီး ဓာတ်ပုံ အထောက်အထား', pdHead:'ပုံဆွဲ အသစ် (PRODUCTION)', pdHint:'ပုံဆွဲ အသစ် ဓာတ်ပုံများ (အများအပြား) နှင့် မှတ်ချက် တင်ပါ။ နောက်မှ ထပ်ပြင်နိုင်သည်။', pdPh:'ပုံဆွဲ ဓာတ်ပုံ', pdBtn:'💾 ပုံဆွဲ သိမ်းရန်', pinkBtn:'PINK FORM (RSC) – ပစ္စည်း တောင်းရန်', pinkNo:'PINK FORM (RSC)', recvHint:'DONE RSC မှ သင့်ပစ္စည်းယူ၊ QR scan ပြီး ဓာတ်ပုံရိုက်ပါ။', recvBtn:'✅ DONE RECEIVED', waitRecv:'{n} DONE RSC မှ ယူရန် စောင့်နေသည်။', recvBy:'လက်ခံသူ',
       login:'Login', loginHint:'ဌာန၊ အမည်၊ PIN ဖြင့် login ဝင်ပါ (MKA Store နှင့်တူ)။', dept:'ဌာန', name:'အမည်', pin:'PIN', pickName:'-- အမည်ရွေးပါ --', pick:'-- ရွေးပါ --',
       sc:'SC နံပါတ်', date:'ရက်စွဲ', set:'SET', carrier:'ပြန်ယူလာမည့်သူ (lorry / installer)', carrierHint:'ဤသူသည် MY INSTALLER RSC တွင် မြင်ရပြီး စက်ရုံတွင် PENDING RSC scan ရမည်။',
       remark:'မှတ်ချက်', photos:'ဓာတ်ပုံ', addCam:'📷 ဓာတ်ပုံရိုက်', addGal:'🖼 Gallery', mkNew:'အသစ်လုပ် (MAKE NEW)', modify:'ပြင်ဆင် (MODIFY)', phRemark:'ဤပုံအတွက် မှတ်ချက်', needPh:'ဓာတ်ပုံ အနည်းဆုံး 1 ပုံ လိုသည်။',
@@ -215,7 +250,7 @@
   function dIso(s) { return String(s || '').split('-').reverse().join('/'); }
   function thumb(u) { var m = /\/d\/([\w-]+)/.exec(u || '') || /[?&]id=([\w-]+)/.exec(u || ''); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w600' : u; }
   function tok() { return SES ? SES.token : ''; }
-  function ME() { if (TEST_PIN && !(SES && SES.dept === 'TEST')) return { name: SES ? SES.name : 'TEST ADMIN', all: true, isBom: true, isSup: true, test: true }; return INIT && INIT.me; }
+  function ME() { if (TEST_PIN && !(SES && SES.dept === 'TEST')) return { name: SES ? SES.name : 'TEST ADMIN', all: true, isBom: true, isSup: true, isPur: true, test: true }; return INIT && INIT.me; }
   function confirmBox(title, html, goText, onGo) {
     $('mTitle').textContent = title; $('mBody').innerHTML = html; $('mGo').textContent = goText; $('mNo').textContent = t('cNo');
     $('modal').classList.remove('hide');
@@ -361,9 +396,11 @@
     if (MODE === 'mybomrsc') return st === 'BOM';
     if (MODE === 'myprodrsc') return st === 'WAIT ASSIGN' || st === 'ASSIGNED' || st === 'IN PROCESS';
     if (MODE === 'myqcrsc') return st === 'QC';
+    if (MODE === 'mypurrsc') return (f.pitems || []).some(function (x) { return x.src === 'ORDER'; });
     return st === 'TO FACTORY' || st === 'COMPLETE';
   }
-  function isTodo(f) { return relevant(f) && canAct(f); }
+  function purPend(f) { return (f.pitems || []).filter(function (x) { return x.src === 'ORDER' && !x.pur; }); }
+  function isTodo(f) { if (MODE === 'mypurrsc') { var m = ME(); return !!(m && (m.all || m.isPur) && purPend(f).length); } return relevant(f) && canAct(f); }
   function isDone(f) { return f.status === 'COMPLETE' || f.status === 'RECEIVED'; }
 
    
@@ -373,7 +410,7 @@
     var v = $('view');
     if (!INIT) { v.innerHTML = '<div class="empty">' + esc(t('loading')) + '</div>'; return; }
     if (!SES && !TEST_PIN) { v.innerHTML = viewLogin(); return; }
-    if (CUR) { v.innerHTML = viewForm(CUR); return; }
+    if (CUR) { try { v.innerHTML = viewForm(CUR); } catch (e) { v.innerHTML = '<button type="button" class="btn sec back" onclick="backF()">' + esc(t('back')) + '</button><div class="msg err" style="display:block">' + esc((e && (e.stack || e.message)) || e) + '</div>'; } return; }
     v.innerHTML = MODE === 'rsc' ? viewForm(null) : viewList();
   }
   function viewLogin() {
@@ -400,7 +437,7 @@
     return '<div class="fc' + (td ? ' act' : '') + '" onclick="openF(\'' + esc(f.no) + '\')"><div class="r1"><span>' + esc(f.no) + (f.test ? ' 🧪' : '') + '</span>' + pill(f.status) + '</div>' +
       '<div class="mt">SC ' + esc(f.sc) + ' · SET ' + esc(f.set) + ' · ' + esc(dIso(f.date)) + ' · ' + esc(f.by) + '</div>' +
       '<div class="mt">🚚 ' + esc(f.carrier) + (f.assign && f.assign.staff ? ' · 👷 ' + esc(f.assign.staff) : '') + (f.prod && f.prod.qc ? ' · 🔍 ' + esc(f.prod.qc) : '') + (f.loc ? ' · 📍 ' + esc(f.loc) : '') + '</div>' +
-      stepsHtml(f) + (f.qc && f.qc.result === 'ITEM MISSING' && isDone(f) ? '<div class="miss">⚠️ ' + esc(t('missing')) + ': ' + esc(f.qc.remark) + '</div>' : '') + (td ? '<div class="todo">' + esc(t('todo')) + '</div>' : '') + '</div>';
+      stepsHtml(f) + (purPend(f).length ? '<div class="mt" style="color:#b45309;font-weight:700">🛒 ' + esc(t('purPendN', { n: purPend(f).length })) + '</div>' : '') + (f.qc && f.qc.result === 'ITEM MISSING' && isDone(f) ? '<div class="miss">⚠️ ' + esc(t('missing')) + ': ' + esc(f.qc.remark) + '</div>' : '') + (td ? '<div class="todo">' + esc(t('todo')) + '</div>' : '') + '</div>';
   }
   function openF(no) { CUR = (LIST || []).filter(function (x) { return x.no === no; })[0] || null; PH = {}; SCAN = {}; VAL = { nDate: VAL.nDate || today() }; OPEN = {}; hideMsg(); render(); window.scrollTo(0, 0); }
   function backF() { CUR = null; PH = {}; SCAN = {}; VAL = { nDate: today() }; OPEN = {}; hideMsg(); render(); }
@@ -418,6 +455,7 @@
       h += '<div class="sec ' + state + '"><div class="hd" onclick="tog(\'' + key + '\',' + open + ')"><div class="num">' + (state === 'done' ? '✓' : (i + 1)) + '</div>' +
         '<div class="tt"><b>' + esc(t('s' + (i + 1))) + '</b><small>' + (s.sum || esc(t('w' + (i + 1)))) + '</small></div><div class="ar">' + (open ? '▲' : '▼') + '</div></div>' +
         (open ? '<div class="bd">' + (s.body || '<div class="wait">' + esc(t('w' + (i + 1))) + '</div>') + '</div>' : '') + '</div>';
+      if (i === 3 && f && typeof purCard === 'function') h += purCard(f);   
     });
     if (f && ME() && ME().all) h += '<button type="button" class="btn sec" onclick="delF()">' + esc(t('del')) + '</button>';
     if (!f) h += '<div class="card" style="margin-top:16px"><h2>' + esc(t('myForms')) + '</h2>' + viewList() + '</div>';
@@ -477,6 +515,65 @@
     return s;
   }
    
+  function canMark(f) {
+    var m = ME(), st = f.status; if (!m || st === 'RECEIVED') return false;
+    return !!(m.all || m.isSup || m.isPur || m.dept === 'WAREHOUSE' || nk((f.assign || {}).staff) === nk(m.name));
+  }
+  function srcOf(x) { var v = VAL['src_' + x.id]; return v !== undefined ? v : (x.src || ''); }
+  function setSrc(id, s) { var x = (CUR && CUR.pitems || []).filter(function (y) { return y.id === id; })[0]; if (!x) return; var cur = srcOf(x); VAL['src_' + id] = cur === s ? '' : s; render(); }
+  function pinkList(f) {
+    var items = f.pitems || [], ok = canMark(f), changed = false;
+    var h = (f.pinks || []).map(function (k) {
+      var its = items.filter(function (x) { return x.pink === k.no; });
+      var r = '<div class="pkr">🌸 <b>' + esc(t('pinkNo')) + ': ' + esc(k.no) + '</b> · ' + esc(k.by) + ' · ' + esc(dt(k.at)) + (k.cancelled ? ' · <b style="color:#c62828">' + esc(t('pkCancelled')) + '</b>' : '') + '</div>';
+      if (!its.length) return r;
+      r += '<div class="itl">' + its.map(function (x) {
+        var s = srcOf(x); if (s !== (x.src || '')) changed = true;
+        var lock = !ok || !!x.pur;
+        var b = function (v, cls) { return '<button type="button" class="' + cls + (s === v ? ' on' : '') + '"' + (lock ? ' disabled' : ' onclick="setSrc(\'' + esc(x.id) + '\',\'' + v + '\')"') + '>' + esc(t(v === 'ORDER' ? 'srcOrder' : 'srcStock')) + '</button>'; };
+        return '<div class="itr"><div class="itx"><b>' + esc(x.code) + '</b> – ' + esc(x.desc) + ' <span class="itq">× ' + esc(x.qty) + '</span>' +
+          (x.pur ? '<div class="itp">🛒 PO ' + esc(x.pur.po) + ' · ETA ' + esc(dIso(x.pur.eta)) + '</div>' : (s === 'ORDER' && x.src === 'ORDER' ? '<div class="itp w">🛒 ' + esc(t('purWait1')) + '</div>' : '')) + '</div>' +
+          '<div class="its">' + b('ORDER', 'o') + b('STOCK', 's') + '</div></div>';
+      }).join('') + '</div>';
+      return r;
+    }).join('');
+    if (ok && items.length) h += '<p class="hint">' + esc(t('srcHint')) + '</p>' + (changed ? actBtn('pksrc', t('srcSave'), 'pink') : '');
+    return h;
+  }
+   
+  function purCard(f) {
+    var ord = (f.pitems || []).filter(function (x) { return x.src === 'ORDER'; }), pend = ord.filter(function (x) { return !x.pur; }), m = ME();
+    var state = pend.length ? 'cur' : ord.length ? 'done' : 'wait', key = 'SP', open = OPEN[key] !== undefined ? OPEN[key] : (state === 'cur' || MODE === 'mypurrsc');
+    var sum = !ord.length ? esc(t('w_pur')) : pend.length ? '🛒 ' + esc(t('purPendN', { n: pend.length })) : '✅ ' + esc(t('purAllDone', { n: ord.length }));
+    var h = '<div class="sec ' + state + '"><div class="hd" onclick="tog(\'' + key + '\',' + open + ')"><div class="num">' + (state === 'done' ? '✓' : '🛒') + '</div>' +
+      '<div class="tt"><b>' + esc(t('s_pur')) + '</b><small>' + sum + '</small></div><div class="ar">' + (open ? '▲' : '▼') + '</div></div>';
+    if (!open) return h + '</div>';
+    var b = '', isP = m && (m.all || m.isPur);
+    if (!ord.length) b = '<div class="wait">' + esc(t('purNone')) + '</div>';
+    else {
+      b += '<div class="itl">' + ord.map(function (x) {
+        var ck = VAL['pc_' + x.id] !== undefined ? VAL['pc_' + x.id] : !x.pur;
+        return '<label class="itr pu">' + (isP ? '<input type="checkbox"' + (ck ? ' checked' : '') + ' onchange="VAL[\'pc_' + esc(x.id) + '\']=this.checked">' : '') +
+          '<div class="itx"><b>' + esc(x.code) + '</b> – ' + esc(x.desc) + ' <span class="itq">× ' + esc(x.qty) + '</span> <span class="hint">· ' + esc(x.pink) + '</span>' +
+          (x.pur ? '<div class="itp">✅ PO <b>' + esc(x.pur.po) + '</b> · ETA <b>' + esc(dIso(x.pur.eta)) + '</b> · ' + esc(x.pur.by) + ' · ' + esc(dt(x.pur.at)) + '</div>' + thumbs(x.pur.photos) : '<div class="itp w">⏳ ' + esc(t('purWait1')) + '</div>') + '</div></label>';
+      }).join('') + '</div>';
+      if (isP) b += '<div class="pdbox"><h4>🛒 ' + esc(t('purHead')) + '</h4><p class="hint">' + esc(t('purHint')) + '</p>' +
+        '<div class="pkg"><div><label class="rq">' + esc(t('poNo')) + '</label>' + inpHtml('purPo', 'text', 'autocomplete="off"') + '</div>' +
+        '<div><label class="rq">' + esc(t('eta')) + '</label>' + inpHtml('purEta', 'date') + '</div></div>' +
+        '<label class="rq">' + esc(t('purPh')) + '</label>' + phBox('pur') + actBtn('purchase', t('purBtn')) + '</div>';
+      else if (pend.length) b += '<div class="wait">' + esc(t('purWait')) + '</div>';
+    }
+    return h + '<div class="bd">' + b + '</div></div>';
+  }
+  function openPink(no) {
+    var base = (INIT && INIT.url) || '';
+    if (!base) { boot(); return show('err', 'PLEASE TRY AGAIN IN A FEW SECONDS.'); }
+    var url = base + '?page=production&rsc=' + encodeURIComponent(no), inW = false;
+    try { var ao = location.ancestorOrigins; inW = !!(ao && ao.length && !/script\.google\.com$/.test(ao[ao.length - 1])); } catch (e) {}
+    if (inW) window.top.postMessage({ mka: 'open', page: 'production', title: '🌸 PINK FORM · ' + no, url: url }, '*');
+    else window.open(url, '_blank');
+  }
+   
   function pdList(f) {
     return (f.pdraw || []).map(function (d) { return '<div class="pdr">✏️ <b>' + esc(t('pdHead')) + '</b> · ' + esc(d.by) + ' · ' + esc(dt(d.at)) + (d.remark ? '<br>💬 ' + esc(d.remark) : '') + thumbs(d.photos) + '</div>'; }).join('');
   }
@@ -488,6 +585,9 @@
     h += kv([[t('assignedTo'), S.staff], [t('by'), S.by], [t('at'), dt(S.at)], [t('pickedAt'), f.pick ? dt(f.pick.at) : ''], [t('qcTo'), fin ? P.qc : ''], [t('remark'), fin ? P.remark : '']]);
     if (fin) h += thumbs(P.photos);
     h += pdList(f);
+    if ((st === 'WAIT ASSIGN' || st === 'ASSIGNED' || st === 'IN PROCESS') && m && (m.all || m.isSup || mine))
+      h += (window.PK && window.PK.no === f.no) ? pinkForm(f) : '<button type="button" class="btn full pink" onclick="pinkOpen(\'' + esc(f.no) + '\')">🌸 ' + esc(t('pinkBtn')) + '</button>';   
+    h += pinkList(f);   
     if ((st === 'WAIT ASSIGN' || st === 'ASSIGNED' || st === 'IN PROCESS') && m && (m.all || m.isSup || mine))
       h += '<div class="pdbox"><h4>✏️ ' + esc(t('pdHead')) + '</h4><p class="hint">' + esc(t('pdHint')) + '</p><label class="rq">' + esc(t('pdPh')) + '</label>' + phBox('pdraw') +
         '<label>' + esc(t('remark')) + '</label>' + txtHtml('pdRem') + actBtn('proddraw', t('pdBtn'), 'sec') + '</div>';
@@ -587,6 +687,12 @@
       if (!err && (p.result === 'ACCEPT' || p.result === 'MISSING')) { p.scan = SCAN.done; p.photos = phData('qc'); if (!p.photos.length) err = t('needPh'); else if (!p.scan) err = t('notScanned') + ': DONE RSC'; }
     }
     if (act === 'proddraw') { p.photos = phData('pdraw'); p.remark = VAL.pdRem || ''; if (!p.photos.length) err = t('needPh'); }
+    if (act === 'pksrc') { p.marks = (CUR.pitems || []).filter(function (x) { return srcOf(x) !== (x.src || ''); }).map(function (x) { return { id: x.id, src: srcOf(x) }; }); if (!p.marks.length) err = t('srcNone'); }
+    if (act === 'purchase') {
+      p.ids = (CUR.pitems || []).filter(function (x) { return x.src === 'ORDER' && (VAL['pc_' + x.id] !== undefined ? VAL['pc_' + x.id] : !x.pur); }).map(function (x) { return x.id; });
+      p.po = String(VAL.purPo || '').trim(); p.eta = VAL.purEta || ''; p.photos = phData('pur');
+      if (!p.ids.length) err = t('purPick'); else if (!p.po) err = t('fill') + ' ' + t('poNo'); else if (!p.eta) err = t('fill') + ' ' + t('eta'); else if (!p.photos.length) err = t('needPh');
+    }
     if (act === 'receive') { p.scan = SCAN.recv; p.photos = phData('recv'); if (!p.photos.length) err = t('needPh'); else if (!p.scan) err = t('notScanned') + ': DONE RSC'; }
     if (err) return show('err', esc(err));
     run(p);
@@ -634,6 +740,7 @@
       }).withFailureHandler(function (e) { if (!INIT) show('err', esc((e && e.message) || e)); }).getRscBoot(tok(), MODE, TEST_PIN);
     setTimeout(function () { needQr(function () {}); }, 4000);   
   }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && BOOTED && !typing()) boot(); });   
   function loadInit() { boot(); }
   function loadList() { boot(); }
   (function init() {
@@ -645,6 +752,140 @@
     loadC(); render();
     setTimeout(boot, 0);   
   })();
+</script>
+<script>
+   
+  (function () {
+    var X = {
+      en: { pkTitle:'PINK FORM (RSC) – REQUEST MATERIAL', pkBoard:'BOARD', pkAbs:'ABS', pkAcc:'ACCESSORIES / STEEL / RUNNER', pkItem:'Type code / colour / name', pkQty:'Qty', pkNote:'Remark (optional)', pkAdd:'+ ADD ROW',
+        pkBom:'BOM MISCALCULATE', pkDef:'PRODUCTION DEFECT', pkLine:'Line', pkBy:'Requested by', pkDate:'Production date', pkSend:'🌸 SUBMIT PINK FORM TO WAREHOUSE', pkSending:'SENDING…', pkLoading:'LOADING ITEM LIST…',
+        pkOk:'✅ PINK FORM {no} SENT ({n} ITEMS) – LINKED TO {r}.', pkLate:'⚠ SUBMITTED AFTER 1.30PM – MARKED LATE.', pkErrItem:'{s} ROW {r}: INVALID ITEM, CHOOSE FROM THE LIST.', pkErrQty:'{s} ROW {r}: PLEASE FILL IN QTY.',
+        pkErrLine:'PLEASE FILL IN LINE.', pkErrBy:'PLEASE CHOOSE REQUESTED BY.', pkErrDate:'PLEASE CHOOSE PRODUCTION DATE.', pkErrNone:'PLEASE ADD AT LEAST ONE ITEM.', pkCrit:'SUBMIT 1.00PM – 1.30PM · COLLECT 4.00PM – 4.30PM', pkClose:'✖ CLOSE',
+        t_mypurrsc:'MY PURCHASE RSC', pkCancelled:'CANCELLED', srcOrder:'ORDER', srcStock:'STOCK', srcHint:'Tap ORDER (need to buy) or STOCK (take from warehouse) for each item, then SAVE. ORDER items go to PURCHASE.', srcSave:'💾 SAVE ORDER / STOCK', srcNone:'Nothing changed.',
+        s_pur:'PURCHASE', w_pur:'Items marked ORDER in Pink Form come here', purNone:'No ORDER item yet. Mark items as ORDER in the Pink Form list under PRODUCTION.', purPendN:'{n} ORDER item(s) waiting PO', purAllDone:'{n} ORDER item(s) – PO done',
+        purWait1:'Waiting PURCHASE (PO & ETA)', purWait:'Waiting PURCHASE to key in photo, PO number & ETA.', purHead:'KEY IN PO', purHint:'Tick the item(s) for this PO, key in PO number, ETA and photo, then SAVE.', poNo:'PO number', eta:'ETA', purPh:'Photo (PO / item)', purBtn:'💾 SAVE PO & ETA', purPick:'Please tick the ORDER item(s) for this PO.' },
+      zh: { pkTitle:'粉色单 PINK FORM (RSC) – 申请材料', pkBoard:'板材', pkAbs:'ABS 封边条', pkAcc:'配件 / 钢材 / 路轨', pkItem:'输入编号 / 颜色 / 名称', pkQty:'数量', pkNote:'备注（可选）', pkAdd:'+ 添加一行',
+        pkBom:'BOM 计算错误', pkDef:'生产缺陷', pkLine:'生产线 (Line)', pkBy:'申请人', pkDate:'生产日期', pkSend:'🌸 提交粉色单到仓库', pkSending:'提交中…', pkLoading:'正在加载物品列表…',
+        pkOk:'✅ 粉色单 {no} 已提交（{n} 项）– 已连接 {r}。', pkLate:'⚠ 下午1:30后提交 – 已标记迟交 (LATE)。', pkErrItem:'{s} 第 {r} 行：物品无效，请从列表中选择。', pkErrQty:'{s} 第 {r} 行：请填写数量。',
+        pkErrLine:'请填写生产线。', pkErrBy:'请选择申请人。', pkErrDate:'请选择生产日期。', pkErrNone:'请至少添加一个物品。', pkCrit:'下午 1:00 – 1:30 提交 · 下午 4:00 – 4:30 领取', pkClose:'✖ 关闭',
+        t_mypurrsc:'我的采购 RSC', pkCancelled:'已取消', srcOrder:'订购 ORDER', srcStock:'库存 STOCK', srcHint:'每个物品选择 订购（需要买）或 库存（仓库拿），然后保存。订购的物品会转到采购。', srcSave:'💾 保存 订购 / 库存', srcNone:'没有更改。',
+        s_pur:'采购 PURCHASE', w_pur:'粉色单中标记“订购”的物品会来到这里', purNone:'还没有订购物品。请在生产部分的粉色单清单中标记订购。', purPendN:'{n} 个订购物品等待 PO', purAllDone:'{n} 个订购物品 – PO 已完成',
+        purWait1:'等待采购（PO 和 ETA）', purWait:'等待采购填写照片、PO 号码和 ETA。', purHead:'填写 PO', purHint:'勾选此 PO 的物品，填写 PO 号码、ETA 和照片，然后保存。', poNo:'PO 号码', eta:'ETA 到货日期', purPh:'照片（PO / 物品）', purBtn:'💾 保存 PO 和 ETA', purPick:'请勾选此 PO 的订购物品。' },
+      my: { pkTitle:'PINK FORM (RSC) – ပစ္စည်း တောင်းရန်', pkBoard:'BOARD', pkAbs:'ABS', pkAcc:'ဆက်စပ်ပစ္စည်း / သံမဏိ / RUNNER', pkItem:'ကုတ် / အရောင် / အမည် ရိုက်ပါ', pkQty:'ပမာဏ', pkNote:'မှတ်ချက် (မဖြည့်လည်းရ)', pkAdd:'+ အတန်းထပ်ထည့်ရန်',
+        pkBom:'BOM မှားယွင်းတွက်ချက်', pkDef:'ထုတ်လုပ်မှု ချို့ယွင်းချက်', pkLine:'Line', pkBy:'တောင်းခံသူ', pkDate:'ထုတ်လုပ်မည့်ရက်စွဲ', pkSend:'🌸 ဂိုဒေါင်သို့ PINK FORM ပို့မည်', pkSending:'ပို့နေသည်…', pkLoading:'ပစ္စည်းစာရင်း ဖွင့်နေသည်…',
+        pkOk:'✅ PINK FORM {no} ပို့ပြီး (ပစ္စည်း {n} မျိုး) – {r} နှင့် ချိတ်ပြီး။', pkLate:'⚠ နေ့လယ် 1:30 နောက်ပိုင်း ပို့သဖြင့် LATE ဟု မှတ်ထားသည်။', pkErrItem:'{s} အတန်း {r}: ပစ္စည်း မမှန်ပါ၊ စာရင်းထဲမှ ရွေးပါ။', pkErrQty:'{s} အတန်း {r}: ပမာဏ ဖြည့်ပါ။',
+        pkErrLine:'Line ဖြည့်ပါ။', pkErrBy:'တောင်းခံသူ ရွေးပါ။', pkErrDate:'ထုတ်လုပ်မည့်ရက်စွဲ ရွေးပါ။', pkErrNone:'ပစ္စည်း အနည်းဆုံး တစ်ခု ထည့်ပါ။', pkCrit:'1.00PM – 1.30PM ပို့ · 4.00PM – 4.30PM ယူ', pkClose:'✖ ပိတ်ရန်',
+        t_mypurrsc:'MY PURCHASE RSC', pkCancelled:'ပယ်ဖျက်ပြီး', srcOrder:'ORDER (ဝယ်ရန်)', srcStock:'STOCK (ဂိုဒေါင်)', srcHint:'ပစ္စည်းတစ်ခုချင်းအတွက် ORDER (ဝယ်ရန်) သို့ STOCK (ဂိုဒေါင်မှယူ) ရွေးပြီး SAVE နှိပ်ပါ။ ORDER ပစ္စည်းများ PURCHASE သို့ ရောက်မည်။', srcSave:'💾 ORDER / STOCK သိမ်းရန်', srcNone:'ပြောင်းလဲမှု မရှိပါ။',
+        s_pur:'PURCHASE', w_pur:'Pink Form တွင် ORDER ဟုမှတ်ထားသော ပစ္စည်းများ ဤနေရာသို့ ရောက်မည်', purNone:'ORDER ပစ္စည်း မရှိသေးပါ။', purPendN:'ORDER ပစ္စည်း {n} ခု PO စောင့်နေသည်', purAllDone:'ORDER ပစ္စည်း {n} ခု – PO ပြီး',
+        purWait1:'PURCHASE စောင့်နေသည် (PO & ETA)', purWait:'PURCHASE မှ ဓာတ်ပုံ၊ PO နံပါတ်နှင့် ETA ဖြည့်ရန် စောင့်နေသည်။', purHead:'PO ဖြည့်ရန်', purHint:'ဤ PO အတွက် ပစ္စည်းများ အမှတ်ခြစ်၊ PO နံပါတ်၊ ETA နှင့် ဓာတ်ပုံ ထည့်ပြီး SAVE နှိပ်ပါ။', poNo:'PO နံပါတ်', eta:'ETA', purPh:'ဓာတ်ပုံ (PO / ပစ္စည်း)', purBtn:'💾 PO & ETA သိမ်းရန်', purPick:'ဤ PO အတွက် ORDER ပစ္စည်း အမှတ်ခြစ်ပါ။' }
+    };
+    for (var l in X) { T[l] = T[l] || {}; for (var k in X[l]) T[l][k] = X[l][k]; }
+  })();
+  window.PK = null;
+  var PKI = null, PKS = null, PKBUSY = false, PKGOT = false, PKSEC = [['board', 'pkBoard'], ['abs', 'pkAbs'], ['acc', 'pkAcc']];
+  function pkRow() { return { i: '', q: '', r: '', n: '' }; }
+  function pkCode(v) { return String(v || '').split('|')[0].trim().toUpperCase(); }
+  function pkStaff(name) {
+    var out = null;
+    (PKS || []).forEach(function (g) { (g.names || []).forEach(function (n) { if (!out && nk(n[0]) === nk(name)) out = { n: n[0], line: g.line || '' }; }); });
+    return out;
+  }
+  function pkDefaults() {
+    var P = window.PK, m = ME(); if (!P || !PKS || P.by || !m) return;
+    var o = pkStaff(m.name); if (o) { P.by = o.n; if (!P.line) P.line = o.line; }
+  }
+  function pkSetItems(d) {
+    PKI = { board: {}, abs: {}, acc: {} };
+    var box = $('pkDL'); if (!box) { box = document.createElement('div'); box.id = 'pkDL'; box.style.display = 'none'; document.body.appendChild(box); }
+    var html = '';
+    PKSEC.forEach(function (s) {
+      html += '<datalist id="pkdl_' + s[0] + '">';
+      (d[s[0]] || []).forEach(function (i) { PKI[s[0]][i.code] = i.desc; html += '<option value="' + esc(i.code + ' | ' + (i.label || i.desc)) + '">'; });
+      html += '</datalist>';
+    });
+    box.innerHTML = html;
+  }
+  function pkRe() { if (window.PK && !typing()) render(); }
+  function pkLoad() {
+    if (PKGOT) return; PKGOT = true;
+    try { var c = JSON.parse(localStorage.getItem('mkaC_getProdItems') || 'null'); if (c) pkSetItems(c); } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem('mkaC_getProdStaff') || 'null'); if (s) { PKS = s; pkDefaults(); } } catch (e) {}
+    google.script.run.withSuccessHandler(function (d) { try { localStorage.setItem('mkaC_getProdItems', JSON.stringify(d)); } catch (e) {} pkSetItems(d); pkRe(); })
+      .withFailureHandler(function (e) { PKGOT = false; show('err', esc((e && e.message) || e)); }).getProdItems();
+    google.script.run.withSuccessHandler(function (g) { try { localStorage.setItem('mkaC_getProdStaff', JSON.stringify(g)); } catch (e) {} PKS = g; pkDefaults(); pkRe(); })
+      .withFailureHandler(function () {}).getProdStaff();
+  }
+  function pinkOpen(no) {
+    if (!CUR || CUR.no !== no) return;
+    if (!window.PK || window.PK.no !== no) window.PK = { no: no, line: '', by: '', date: today(), rows: { board: [pkRow(), pkRow()], abs: [pkRow()], acc: [pkRow()] } };
+    pkDefaults(); pkLoad(); hideMsg(); render();
+    setTimeout(function () { var b = $('pkBox'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  }
+  function pinkClose() { window.PK = null; render(); }
+  function pkSet(sec, i, k, v) { var P = window.PK; if (P && P.rows[sec][i]) P.rows[sec][i][k] = v; }
+  function pkRsn(sec, i, r) { var x = window.PK.rows[sec][i]; x.r = x.r === r ? '' : r; render(); }
+  function pkAdd(sec) { window.PK.rows[sec].push(pkRow()); render(); }
+  function pkDel(sec, i) { window.PK.rows[sec].splice(i, 1); if (!window.PK.rows[sec].length) window.PK.rows[sec].push(pkRow()); render(); }
+  function pkBy(v) { var P = window.PK; P.by = v; var o = pkStaff(v); if (o && o.line && !String(P.line || '').trim()) P.line = o.line; render(); }
+  function pinkForm(f) {
+    var P = window.PK, h = '<div class="pkbox" id="pkBox"><div class="pkhd"><b>🌸 ' + esc(t('pkTitle')) + '</b><button type="button" class="pkx" onclick="pinkClose()">' + esc(t('pkClose')) + '</button></div>' +
+      '<div class="pkmeta">' + esc(f.no) + ' · SC ' + esc(f.sc) + (f.set ? ' · SET ' + esc(f.set) : '') + ' · NO. RSCP-xxxxx</div>';
+    if (!PKI) h += '<div class="wait">' + esc(t('pkLoading')) + '</div>';
+    var opts = '<option value="">' + esc(t('pickName')) + '</option>', found = false;
+    (PKS || []).forEach(function (g) {
+      opts += '<optgroup label="' + esc(g.group) + '">' + (g.names || []).map(function (n) { if (n[0] === P.by) found = true; return '<option value="' + esc(n[0]) + '"' + (n[0] === P.by ? ' selected' : '') + '>' + esc(n[0] + (n[1] ? ' – ' + n[1] : '')) + '</option>'; }).join('') + '</optgroup>';
+    });
+    if (P.by && !found) opts += '<option selected value="' + esc(P.by) + '">' + esc(P.by) + '</option>';
+    h += '<div class="pkg"><div class="full"><label class="rq">' + esc(t('pkBy')) + '</label><select onchange="pkBy(this.value)">' + opts + '</select></div>' +
+      '<div><label class="rq">' + esc(t('pkLine')) + '</label><input type="text" value="' + esc(P.line) + '" oninput="PK.line=this.value" autocomplete="off"></div>' +
+      '<div><label class="rq">' + esc(t('pkDate')) + '</label><input type="date" value="' + esc(P.date) + '" onchange="PK.date=this.value"></div></div>';
+    PKSEC.forEach(function (s) {
+      var sec = s[0];
+      h += '<div class="pksec"><h5>' + esc(t(s[1])) + '</h5>';
+      P.rows[sec].forEach(function (r, i) {
+        h += '<div class="pkrow"><div class="pkr1"><span class="n">' + (i + 1) + '</span>' +
+          '<input class="it" type="text" list="pkdl_' + sec + '" value="' + esc(r.i) + '" placeholder="' + esc(t('pkItem')) + '" oninput="pkSet(\'' + sec + '\',' + i + ',\'i\',this.value)" autocomplete="off">' +
+          '<input class="qt" type="number" min="1" inputmode="numeric" value="' + esc(r.q) + '" placeholder="' + esc(t('pkQty')) + '" oninput="pkSet(\'' + sec + '\',' + i + ',\'q\',this.value)">' +
+          '<button type="button" class="dl" onclick="pkDel(\'' + sec + '\',' + i + ')">✕</button></div>' +
+          '<input class="nt" type="text" value="' + esc(r.n) + '" placeholder="' + esc(t('pkNote')) + '" oninput="pkSet(\'' + sec + '\',' + i + ',\'n\',this.value)">' +
+          (sec === 'board' ? '<div class="pkrs"><button type="button" class="' + (r.r === 'BOM' ? 'on' : '') + '" onclick="pkRsn(\'board\',' + i + ',\'BOM\')">' + esc(t('pkBom')) + '</button>' +
+            '<button type="button" class="' + (r.r === 'DEFECT' ? 'on' : '') + '" onclick="pkRsn(\'board\',' + i + ',\'DEFECT\')">' + esc(t('pkDef')) + '</button></div>' : '') + '</div>';
+      });
+      h += '<button type="button" class="pkadd" onclick="pkAdd(\'' + sec + '\')">' + esc(t('pkAdd')) + '</button></div>';
+    });
+    h += '<p class="hint" style="margin-top:12px">⏰ ' + esc(t('pkCrit')) + '</p>' +
+      '<button type="button" class="btn full pink" onclick="pinkSend()"' + (PKBUSY ? ' disabled' : '') + '>' + esc(PKBUSY ? t('pkSending') : t('pkSend')) + '</button></div>';
+    return h;
+  }
+  function pinkSend() {
+    var P = window.PK; if (PKBUSY || !P || !CUR || CUR.no !== P.no) return; hideMsg();
+    if (!PKI) return show('err', esc(t('pkLoading')));
+    var scNo = String(CUR.sc || '').replace(/^R?SC\s*[-:.]?\s*/i, '').trim();
+    var p = { sc: 'RSC ' + (scNo || CUR.no), set: CUR.set || '', line: String(P.line || '').trim(), prodDate: P.date, requestedBy: P.by, board: [], abs: [], acc: [], rsc: CUR.no }, n = 0;
+    if (TEST_PIN) { p.test = true; p.testPin = TEST_PIN; }
+    for (var s = 0; s < PKSEC.length; s++) {
+      var sec = PKSEC[s][0], rows = P.rows[sec];
+      for (var i = 0; i < rows.length; i++) {
+        var v = String(rows[i].i || '').trim(), q = String(rows[i].q || '').trim();
+        if (!v && !q) continue;
+        var c = pkCode(v);
+        if (!PKI[sec][c]) return show('err', esc(t('pkErrItem', { s: t(PKSEC[s][1]), r: i + 1 })));
+        if (!(Number(q) > 0)) return show('err', esc(t('pkErrQty', { s: t(PKSEC[s][1]), r: i + 1 })));
+        p[sec].push({ code: c, qty: q, reason: sec === 'board' ? rows[i].r : '', note: String(rows[i].n || '').trim() }); n++;
+      }
+    }
+    if (!p.requestedBy) return show('err', esc(t('pkErrBy')));
+    if (!p.line) return show('err', esc(t('pkErrLine')));
+    if (!p.prodDate) return show('err', esc(t('pkErrDate')));
+    if (!n) return show('err', esc(t('pkErrNone')));
+    PKBUSY = true; render();
+    google.script.run.withSuccessHandler(function (res) {
+        PKBUSY = false; window.PK = null;
+        show('okm', esc(t('pkOk', { no: res.formNo, n: res.count, r: p.rsc })) + (res.late ? '<br>' + esc(t('pkLate')) : ''));
+        boot();
+      }).withFailureHandler(function (e) { PKBUSY = false; render(); show('err', esc((e && e.message) || e)); })
+      .submitProd(p);
+  }
 </script>
 <script>
    
