@@ -326,7 +326,7 @@ need_lr:['SELECT LINE AND RECEIVED BY','请选择生产线和接收人','လိ�
 nodata:['NO KEY-IN','无记录','မှတ်တမ်းမရှိ'],delq:['DELETE THIS?','确定删除？','ဖျက်မလား?'],
 pasteHint:['ONE LINE PER BOARD: BOARD [TAB] SIZE [TAB] QTY','每行一种板材：板材 [TAB] 尺寸 [TAB] 数量','တစ်ကြောင်းလျှင် ပျဉ်တစ်မျိုး: ပျဉ် [TAB] အရွယ် [TAB] အရေအတွက်'],
 add:['ADD','添加','ထည့်'],setname:['SET NAME','套名','အစုံအမည်'],reading:['READING PDF…','读取PDF中…','PDF ဖတ်နေသည်…'],
-notable:['NO BOARD TABLE FOUND IN THIS PDF','此PDF中找不到板材表','ဤ PDF တွင် ပျဉ်ဇယား မတွေ့ပါ'],frompdf:['FROM PDF','来自PDF','PDF မှ'],
+ocr:['IMAGE PDF – READING (OCR)','图片PDF – 正在识别','ပုံ PDF – ဖတ်နေသည်'],ocrchk:['READ FROM IMAGE PDF – CHECK QTY BEFORE SAVE','从图片PDF读取 – 保存前请检查数量','ပုံ PDF မှ ဖတ်ထားသည် – မသိမ်းမီ အရေအတွက် စစ်ပါ'],notable:['NO BOARD TABLE FOUND IN THIS PDF','此PDF中找不到板材表','ဤ PDF တွင် ပျဉ်ဇယား မတွေ့ပါ'],frompdf:['FROM PDF','来自PDF','PDF မှ'],
 checksave:['CHECK BOARDS AND QTY, THEN SAVE.','请检查板材和数量后保存。','ပျဉ်နှင့် အရေအတွက် စစ်ပြီး သိမ်းပါ။'],exists:['THIS SC ALREADY EXISTS — SAVING WILL UPDATE IT.','此SC已存在 — 保存将更新。','SC ရှိပြီး — သိမ်းလျှင် ပြင်ဆင်မည်။'],
 newh:['NEW SC FILE','新SC文件','SC ဖိုင်အသစ်'],edith:['EDIT SC FILE','编辑SC文件','SC ဖိုင်ပြင်'],checkq:['CHECK BEFORE SUBMIT','提交前检查','မတင်မီ စစ်ပါ'],
 by:['BY','由','ဖြင့်'],retover:['RETURN MORE THAN OUT','退回多于出库','ပြန်အပ် > ထုတ်'],selfirst:['SELECT SC AND SET FIRST','请先选择SC和套','SC နှင့် အစုံ အရင်ရွေးပါ'],
@@ -562,16 +562,105 @@ function parsePage(it,meta,st){
     if(d)st.rows.push({set:st.cur||'-',board:d.toUpperCase(),code:cd.toUpperCase(),qty:q});});
 }
 async function parseSCPdf(lib,buf,fname){
-  const pdf=await lib.getDocument({data:buf}).promise;const meta={},st={cur:'',rows:[]};
+  const pdf=await lib.getDocument({data:buf}).promise;let meta={},st={cur:'',rows:[]},nText=0,ocr=false;
   for(let p=1;p<=pdf.numPages;p++){
     const pg=await pdf.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
     const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>{const x=i.transform[4],h=Math.abs(i.transform[3])||8,w=i.width||0;return{s:i.str.trim(),x,x1:x+w,c:x+w/2,y:vp.height-i.transform[5]-h/2}});
-    parsePage(it,meta,st);
+    nText+=it.length;parsePage(it,meta,st);
   }
+  if(!st.rows.length&&nText<10){meta={};st={cur:'',rows:[]};await ocrPdf(pdf,meta,st);ocr=true}
   const base=String(fname||'').replace(/\.pdf$/i,'').split('_');base.shift();const pi=base.findIndex(x=>/^PO$/i.test(x));
   meta.customer=(pi<0?base:base.slice(0,pi)).join(' ').trim().toUpperCase();
   const sets=[];st.rows.forEach(r=>{let s=sets.find(x=>x.key===r.set);if(!s){s={key:r.set,name:/^SET\b/.test(r.set)?r.set:'SET '+r.set,boards:[]};sets.push(s)}s.boards.push({board:r.board,code:r.code,size:'',qty:r.qty||''})});
-  return{meta,sets};
+  return{meta,sets,ocr};
+}
+/* ---- OCR untuk PDF gambar (Microsoft Print to PDF / scan) ---- */
+
+// Cari garisan jadual dalam gambar page, kemudian baca kolum No / Set / Description / Planned Qty secara berasingan
+function gridFind(img){
+  const W=img.width,H=img.height,d=img.data,dark=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];dark[i]=(r+g+b)<330?1:0}
+  const rowC=new Array(H).fill(0);for(let y=0;y<H;y++){let c=0;for(let x=0;x<W;x++)c+=dark[y*W+x];rowC[y]=c}
+  const maxR=Math.max.apply(null,rowC);
+  const cl=(arr,thr)=>{const L=[];let s=-1;for(let i=0;i<=arr.length;i++){const on=i<arr.length&&arr[i]>=thr;if(on&&s<0)s=i;if(!on&&s>=0){L.push({a:s,b:i-1,m:(s+i-1)/2});s=-1}}return L};
+  const hl=cl(rowC,maxR*0.9);
+  if(hl.length<3)return null;
+  const y0=hl[0].a,y1=hl[hl.length-1].b,span=y1-y0;
+  const colC=new Array(W).fill(0);for(let x=0;x<W;x++){let c=0;for(let y=y0;y<=y1;y++)c+=dark[y*W+x];colC[x]=c}
+  const vl=cl(colC,span*0.7);
+  return{W,H,hl,vl,dark};
+}
+async function gridOcrPage(img,recog,prevCols){
+  const g=gridFind(img);if(!g||g.vl.length<4)return{rows:[],cols:prevCols};
+  const cols=[];for(let i=0;i+1<g.vl.length;i++)cols.push({x0:g.vl[i].b+1,x1:g.vl[i+1].a-1});
+  const bands=[];for(let i=0;i+1<g.hl.length;i++)bands.push({y0:g.hl[i].b+1,y1:g.hl[i+1].a-1});
+  const strip=async(ci,opts)=>{const c=cols[ci];if(!c)return[];const ws=await recog({x:c.x0+2,y:bands[0].y0,w:c.x1-c.x0-4,h:bands[bands.length-1].y1-bands[0].y0,lines:g.hl},opts);return ws};
+  // nama kolum ikut header (cari perkataan dalam setiap kolum pada band yang ada "Planned")
+  let names=prevCols&&prevCols.length===cols.length?prevCols.names:null;
+  const hdr=await recog({x:cols[0].x0,y:bands[0].y0,w:cols[cols.length-1].x1-cols[0].x0,h:Math.min(bands[bands.length-1].y1,bands[0].y0+(bands[0].y1-bands[0].y0)*6)-bands[0].y0,lines:g.hl},{psm:'11'});
+  const ph=hdr.filter(w=>/^planned/i.test(w.t))[0];
+  let first=0;
+  if(ph){
+    const hy=(ph.y0+ph.y1)/2;first=bands.findIndex(b=>hy>=b.y0-2&&hy<=b.y1+2)+1;
+    names=cols.map(c=>{const t=hdr.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=c.x0&&cx<=c.x1&&Math.abs(cy-hy)<(bands[first-1].y1-bands[first-1].y0)}).map(w=>w.t).join(' ').toUpperCase();
+      return /PLANNED|QTY/.test(t)&&!/UOM/.test(t)?'qty':/DESC|ITEM D/.test(t)?'desc':/^SET/.test(t)?'set':/^NO\b|^NO$/.test(t)?'no':/CODE/.test(t)?'code':/ORDER/.test(t)?'order':''});
+  }
+  if(!names&&cols.length===9)names=['no','set','desc','code','grp','qty','uom','stock','order'];
+  if(!names)return{rows:[],cols:prevCols};
+  const ix=n=>names.indexOf(n);
+  const body=bands.slice(first);if(!body.length)return{rows:[],cols:{length:cols.length,names}};
+  const sub={y0:body[0].y0,y1:body[body.length-1].y1};
+  const rd=async(n,opts)=>{const ci=ix(n);if(ci<0)return[];const c=cols[ci];return recog({x:c.x0+2,y:sub.y0,w:c.x1-c.x0-4,h:sub.y1-sub.y0,lines:g.hl},opts)};
+  const wDesc=await rd('desc',{psm:'6'});
+  const inB=(w,b)=>{const cy=(w.y0+w.y1)/2;return cy>=b.y0-3&&cy<=b.y1+3};
+  // kolum kecil (set, qty): baca setiap kotak yang ada dakwat sahaja
+  const ink=(ci,b)=>{const c=cols[ci];let n=0;for(let y=b.y0+3;y<b.y1-2;y++)for(let x=c.x0+4;x<c.x1-3;x++)n+=g.dark[y*g.W+x];return n>12};
+  const cell=async(n,b,wl)=>{const ci=ix(n);if(ci<0||!ink(ci,b))return'';const c=cols[ci];const ws=await recog({x:c.x0+3,y:b.y0+2,w:c.x1-c.x0-6,h:b.y1-b.y0-3,lines:[],scale:2},{psm:'7',wl});return ws.map(w=>w.t).join('').trim()};
+  const cellP=async(n,b,psm)=>{const c=cols[ix(n)];const ws=await recog({x:c.x0+3,y:b.y0+2,w:c.x1-c.x0-6,h:b.y1-b.y0-3,lines:[],scale:3},{psm,wl:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'});return ws.map(w=>w.t).join('').trim()};
+  const rows=[];
+  for(const b of body){
+    const desc=wDesc.filter(w=>inB(w,b)).sort((p,q)=>Math.abs(p.y0-q.y0)<8?p.x0-q.x0:p.y0-q.y0).map(w=>w.t).join(' ').trim();
+    if(!desc){const s=await cell('set',b,'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-');rows.push({set:s,desc:'',qty:''});continue}
+    let set=await cell('set',b,'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-');
+    if(!set&&ink(ix('set'),b))set=await cellP('set',b,'10');
+    if(!set&&ink(ix('set'),b))set=await cellP('set',b,'8');
+    let qty=await cell('qty',b,'0123456789.');if(!qty)qty=await cell('order',b,'0123456789.');
+    rows.push({set,desc,qty});
+  }
+  return{rows,cols:{length:cols.length,names}};
+}
+// betulkan typo OCR biasa
+function ocrFix(t){return String(t||'').toUpperCase().replace(/[|]/g,'I').replace(/^[1L]ZL\b/,'IZL').replace(/\b[O0Q9]?([0-9]{1,2})MM\b/g,(m,n)=>{n=n.replace(/^9(9)$/,'9');return n+'MM'}).replace(/\b(\d+)X(\d+)\b/gi,'$1X$2').replace(/\s+/g,' ').trim()}
+function ocrSet(t){t=String(t||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');if(/^8$/.test(t))return'B';if(/^0$/.test(t))return'D';if(/^5$/.test(t))return'S';return t}
+
+var tessW=null;
+function loadTess(){if(window.Tesseract)return Promise.resolve(window.Tesseract);return new Promise(function(ok,no){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=function(){window.Tesseract?ok(window.Tesseract):no(new Error('OCR'))};s.onerror=function(){no(new Error('OCR READER FAILED TO LOAD'))};document.head.appendChild(s)})}
+async function tessWorker(){if(tessW)return tessW;const T=await loadTess();tessW=await T.createWorker('eng',1,Object.assign({cacheMethod:'none'},window.TESS_OPT||{}));return tessW}
+async function ocrRecog(src,r,o){
+  const sc=r.scale||1,c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*sc))+40;c.height=Math.max(1,Math.round(r.h*sc))+40;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;
+  x.drawImage(src,r.x,r.y,r.w,r.h,20,20,r.w*sc,r.h*sc);
+  x.fillStyle='#fff';(r.lines||[]).forEach(function(L){x.fillRect(20,(L.a-2-r.y)*sc+20,r.w*sc,(L.b-L.a+5)*sc)});
+  const w=await tessWorker();await w.setParameters({tessedit_pageseg_mode:o.psm||'6',tessedit_char_whitelist:o.wl||''});
+  const res=await w.recognize(c,{},{blocks:true});const ws=[];
+  (res.data.blocks||[]).forEach(b=>b.paragraphs.forEach(pa=>pa.lines.forEach(l=>l.words.forEach(q=>{if(q.text.trim())ws.push({t:q.text.trim(),x0:(q.bbox.x0-20)/sc+r.x,x1:(q.bbox.x1-20)/sc+r.x,y0:(q.bbox.y0-20)/sc+r.y,y1:(q.bbox.y1-20)/sc+r.y})}))));
+  return ws;
+}
+async function ocrPdf(pdf,meta,st){
+  const K=200/72;let cols=null;
+  for(let p=1;p<=pdf.numPages;p++){
+    busy(t('ocr')+' '+p+'/'+pdf.numPages);
+    const pg=await pdf.getPage(p),vp=pg.getViewport({scale:K}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:vp}).promise;
+    const img=cx.getImageData(0,0,cv.width,cv.height),recog=(r,o)=>ocrRecog(cv,r,o);
+    if(!meta.scNo){const gg=gridFind(img),top=gg?gg.hl[0].a-2:Math.round(cv.height*0.35);
+      if(top>20){const ws=await recog({x:0,y:0,w:cv.width,h:top,lines:[]},{psm:'11'});
+        readMeta(ws.map(w=>({s:w.t,x:w.x0/K,x1:w.x1/K,c:(w.x0+w.x1)/2/K,y:(w.y0+w.y1)/2/K})),meta);
+        if(meta.scNo)meta.scNo=String(meta.scNo).toUpperCase().replace(/\s+/g,'').replace(/^[$5]/,'S').replace(/(\d)[OQ](?=\d)/g,'$10')}}
+    const res=await gridOcrPage(img,recog,cols);cols=res.cols;
+    res.rows.forEach(r=>{const set=ocrSet(r.set);if(set)st.cur=set;const d=ocrFix(r.desc);if(!d)return;
+      st.rows.push({set:st.cur||'-',board:d,code:'',qty:parseInt(String(r.qty).replace(/[^\d]/g,''),10)||0})});
+  }
 }
 /* PARSER-END */
 var pdfLib=null;
@@ -587,6 +676,7 @@ $('#pdfIn').addEventListener('change',function(e){
     ED=old?Object.assign(JSON.parse(JSON.stringify(old)),{sets:sets,remark:rem||old.remark,date:m.date||old.date,src:{file:f.name,exists:true}})
           :{id:'',isNew:true,scNo:scNo,project:'',customer:m.customer||'',date:m.date||today(),remark:rem,sets:sets,src:{file:f.name}};
     renderEditor();$('#edWrap').scrollIntoView({behavior:'smooth'});
+    if(r.ocr)setTimeout(function(){toast(t('ocrchk'))},300);
   }).catch(function(err){busy();toast('PDF: '+errMsg(err),1)});
 });
 
